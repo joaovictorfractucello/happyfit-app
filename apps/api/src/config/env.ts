@@ -1,0 +1,72 @@
+import { z } from "zod";
+import { canonicalEmail } from "@happyfit/shared";
+
+const splitList = (value: string | undefined) =>
+  (value ?? "")
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+
+const rawSchema = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  PORT: z.coerce.number().int().min(1).max(65_535).default(3000),
+  PUBLIC_BASE_URL: z.url().default("http://localhost:3000"),
+  DATABASE_URL: z.string().min(1).optional(),
+  TEST_DATABASE_URL: z.string().min(1).optional(),
+  GMAIL_USER: z.string().min(1).optional(),
+  GMAIL_APP_PASSWORD: z.string().min(1).optional(),
+  EMAIL_DEV_ALLOWLIST: z.string().optional(),
+  GOOGLE_CLIENT_IDS: z.string().optional(),
+  APP_LATEST_VERSION: z.string().min(1).default("0.1.0"),
+  APP_MIN_VERSION: z.string().min(1).default("0.1.0"),
+});
+
+export type Env = ReturnType<typeof parseEnv>;
+
+export function parseEnv(source: NodeJS.ProcessEnv) {
+  const withoutEmpty = Object.fromEntries(
+    Object.entries(source).filter(([, value]) => value !== ""),
+  );
+  const parsed = rawSchema.safeParse(withoutEmpty);
+  if (!parsed.success) {
+    const names = [...new Set(parsed.error.issues.map((issue) => String(issue.path[0])))];
+    throw new Error(`Variáveis de ambiente inválidas: ${names.join(", ")}`);
+  }
+  const raw = parsed.data;
+  const missing: string[] = [];
+  const isTest = raw.NODE_ENV === "test";
+
+  const databaseUrl = isTest ? raw.TEST_DATABASE_URL : raw.DATABASE_URL;
+  if (!databaseUrl) missing.push(isTest ? "TEST_DATABASE_URL" : "DATABASE_URL");
+  if (isTest && databaseUrl && databaseUrl === raw.DATABASE_URL) {
+    throw new Error("TEST_DATABASE_URL não pode ser igual a DATABASE_URL");
+  }
+
+  const gmail =
+    raw.GMAIL_USER && raw.GMAIL_APP_PASSWORD
+      ? { user: raw.GMAIL_USER, appPassword: raw.GMAIL_APP_PASSWORD }
+      : undefined;
+  const emailDevAllowlist = splitList(raw.EMAIL_DEV_ALLOWLIST).map(canonicalEmail);
+  if (!isTest && !gmail) missing.push("GMAIL_USER", "GMAIL_APP_PASSWORD");
+  if (raw.NODE_ENV === "development" && emailDevAllowlist.length === 0) {
+    missing.push("EMAIL_DEV_ALLOWLIST");
+  }
+
+  if (missing.length > 0) {
+    throw new Error(`Variáveis de ambiente ausentes: ${missing.join(", ")}`);
+  }
+
+  return {
+    nodeEnv: raw.NODE_ENV,
+    port: raw.PORT,
+    publicBaseUrl: raw.PUBLIC_BASE_URL.replace(/\/$/, ""),
+    databaseUrl: databaseUrl as string,
+    gmail,
+    emailDevAllowlist,
+    googleClientIds: splitList(raw.GOOGLE_CLIENT_IDS),
+    appLatestVersion: raw.APP_LATEST_VERSION,
+    appMinVersion: raw.APP_MIN_VERSION,
+  };
+}
+
+export const env = parseEnv(process.env);
