@@ -1,0 +1,185 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  user
+  pro
+  admin
+}
+
+enum EmailTokenType {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+}
+
+enum ConsentType {
+  HEALTH
+  TERMS
+  AGE18
+}
+
+enum Sex {
+  male
+  female
+}
+
+enum Activity {
+  low
+  moderate
+  high
+}
+
+enum Objective {
+  gain
+  maintain
+  lose
+}
+
+model User {
+  id              String    @id @default(cuid())
+  name            String
+  email           String
+  emailNormalized String    @unique
+  role            Role      @default(user)
+  passwordHash    String?
+  emailVerifiedAt DateTime?
+  blockedAt       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  oauthAccounts OAuthAccount[]
+  sessions      Session[]
+  emailTokens   EmailToken[]
+  consents      Consent[]
+  profile       Profile?
+  dailyLogs     DailyLog[]
+  meals         Meal[]
+}
+
+model OAuthAccount {
+  id             String   @id @default(cuid())
+  provider       String
+  providerUserId String
+  userId         String
+  createdAt      DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerUserId])
+  @@index([userId])
+}
+
+model Session {
+  id        String   @id
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model EmailToken {
+  id        String         @id @default(cuid())
+  tokenHash String         @unique
+  userId    String
+  type      EmailTokenType
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime       @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+}
+
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+
+  @@index([resetAt])
+}
+
+model Consent {
+  id            String      @id @default(cuid())
+  userId        String
+  type          ConsentType
+  policyVersion String
+  acceptedAt    DateTime    @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, type, policyVersion])
+}
+
+model Profile {
+  userId    String     @id
+  birthDate String?
+  sex       Sex?
+  heightCm  Float?
+  weightKg  Float?
+  activity  Activity?
+  objective Objective?
+  kcal      Int
+  proteinG  Int
+  carbsG    Int
+  fatG      Int
+  waterMl   Int
+  updatedAt DateTime   @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model DailyLog {
+  id          String   @id @default(cuid())
+  userId      String
+  date        String
+  waterMl     Int      @default(0)
+  creatine    Boolean  @default(false)
+  sleepHours  Float?
+  kcalGoal    Int
+  proteinGoal Int
+  waterGoal   Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+}
+
+model Meal {
+  id        String   @id @default(cuid())
+  userId    String
+  date      String
+  source    String
+  createdAt DateTime @default(now())
+
+  user  User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items MealItem[]
+
+  @@index([userId, date])
+}
+
+model MealItem {
+  id       String @id @default(cuid())
+  mealId   String
+  name     String
+  grams    Float
+  kcal     Float
+  proteinG Float
+  carbsG   Float
+  fatG     Float
+
+  meal Meal @relation(fields: [mealId], references: [id], onDelete: Cascade)
+
+  @@index([mealId])
+}
