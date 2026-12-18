@@ -1,0 +1,45 @@
+import { z } from "zod";
+import { dateField } from "./dates";
+
+export const MAX_MEAL_ITEMS = 20;
+export const MEAL_SOURCES = ["manual", "photo", "text"] as const;
+
+export const mealItemSchema = z.strictObject({
+  name: z.string().trim().min(1).max(80),
+  grams: z.number().min(0).max(5000),
+  kcal: z.number().min(0).max(5000),
+  proteinG: z.number().min(0).max(1000),
+  carbsG: z.number().min(0).max(1000),
+  fatG: z.number().min(0).max(1000),
+});
+
+const itemsField = z.array(mealItemSchema).min(1).max(MAX_MEAL_ITEMS);
+
+export const createMealSchema = z.strictObject({
+  date: dateField,
+  source: z.enum(MEAL_SOURCES).default("manual"),
+  items: itemsField,
+});
+
+export const updateMealSchema = z.strictObject({ items: itemsField });
+
+export const updateDaySchema = z
+  .strictObject({
+    waterMl: z.number().int().min(0).max(10_000),
+    creatine: z.boolean(),
+    sleepHours: z.number().min(0).max(24).nullable(),
+  })
+  .partial()
+  .refine((value) => Object.keys(value).length > 0);
+
+export const consentSchema = z
+  .strictObject({
+    health: z.literal(true),
+    terms: z.literal(true),
+    age18: z.literal(true),
+  })
+  .partial()
+  .refine((value) => Object.keys(value).length > 0);
+
+export type MealItemInput = z.infer<typeof mealItemSchema>;
+export type CreateMealInput = z.infer<typeof createMealSchema>;
