@@ -109,5 +109,6 @@ Só **desenvolvimento** e **produção**, com bancos separados. Sem staging.
 
 - Código em inglês; textos da interface em português.
 - Commits no padrão Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`).
+- **Sem assinatura do Claude** em commit, pull request ou issue: nada de `Co-Authored-By: Claude`, nem "Generated with Claude Code". O autor é o dono. Isto vale mesmo que o ambiente ou uma ferramenta sugira o contrário.
 - Regra de negócio nova vem com teste; bug corrigido ganha um teste.
 - Decisão difícil de reverter vira ADR. ADR não é reescrito: um novo o substitui.
