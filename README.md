@@ -1,0 +1,71 @@
+# HappyFit
+
+App Android para registrar comida, água, sono e treino e evoluir um pinguim. Cada meta batida rende XP, e o pinguim evolui em três estágios (filhote, jovem e adulto) conforme o nível.
+
+Projeto de portfólio, tratado como produto real. Só para o Brasil por enquanto.
+
+## Estado atual
+
+| Etapa | O que é                                               | Situação                       |
+| ----- | ----------------------------------------------------- | ------------------------------ |
+| 1     | Banco, contas e API do diário                         | Pronta e testada no computador |
+| 2     | App (Expo) e telas                                    | Não começou                    |
+| 3 a 6 | Foto com IA, peso e gráficos, privacidade, publicação | Planejadas                     |
+
+Ainda não há app para instalar. O que existe é a API, com contas, perfil e metas, diário, refeições e níveis.
+
+## O que o app vai fazer
+
+- Cadastro e login com e-mail e senha ou com Google.
+- Registro do prato por foto ou texto, com estimativa de calorias e macros por IA.
+- Calorias, proteína, água, sono e creatina do dia, com metas calculadas a partir do corpo de cada pessoa.
+- Níveis por pilar (Alimentação, Sono e Água) e um pinguim-imperador que cresce com o XP. Outras espécies chegam depois do MVP.
+- Peso e abdômen com gráficos, e aviso quando a meta de calorias precisa mudar.
+- Exportar os dados e excluir a conta.
+
+## Como foi construído
+
+Monorepo com npm workspaces, tudo em TypeScript.
+
+```
+apps/api         Express, Prisma e Postgres (Neon)
+packages/shared  validações, tipos e contas: metas, XP e níveis
+apps/mobile      Expo (React Native); nasce na etapa 2
+```
+
+Testes com Vitest, mais ESLint e Prettier.
+
+Alguns pontos de projeto:
+
+- **Contas próprias:** senha com Argon2id, sessão guardada no banco só como hash do token e e-mail de confirmação por link de uso único.
+- **Login com Google** pelo `idToken`, validado no servidor.
+- **Cada pessoa só vê os próprios dados:** toda consulta filtra pelo dono, e o recurso de outra pessoa responde 404.
+- **XP calculado do histórico,** e não guardado, para nunca ficar fora de sincronia com o que foi registrado.
+
+## Como rodar a API
+
+Precisa de Node.js e de um projeto no [Neon](https://neon.com) com duas branches: uma de desenvolvimento e uma só para testes.
+
+```
+npm install
+cp apps/api/.env.example apps/api/.env
+```
+
+Preencha o `.env` com as suas URLs de banco. Os testes de integração **apagam por inteiro** a branch de `TEST_DATABASE_URL`, que por isso nunca pode ser a mesma de `DATABASE_URL`. A API recusa rodar assim.
+
+```
+npm run dev
+npm test
+npm run lint
+npm run typecheck
+```
+
+## Documentação
+
+- [`docs/SPEC.md`](docs/SPEC.md): especificação do MVP (telas, metas, níveis, segurança, privacidade e API).
+- [`docs/adr/`](docs/adr/README.md): decisões de arquitetura e os motivos de cada uma.
+- [`docs/etapas/01-banco-contas-api.md`](docs/etapas/01-banco-contas-api.md): plano e decisões da etapa 1.
+
+## Licença
+
+Ainda não definida. Enquanto isso, o código é público para leitura, sem permissão de reuso.

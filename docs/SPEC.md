@@ -10,7 +10,7 @@ Só para o Brasil por enquanto. Aberto a outras pessoas, instalado por APK (sem 
 - Cadastro e login com e-mail e senha ou com Google.
 - Registro do prato por foto ou texto, com estimativa da IA.
 - Calorias, macros, água, creatina e sono do dia.
-- Níveis, títulos e o pinguim.
+- Níveis e um pinguim que evolui.
 - Peso, abdômen e calorias com gráficos, e aviso de peso.
 - Termos, política de privacidade, exportar dados e excluir conta.
 
@@ -34,7 +34,7 @@ Sem confirmar o e-mail e sem o consentimento, o app não abre. As metas podem se
 
 | Aba | O que tem |
 |---|---|
-| **Início** | Anel de nível com pinguim, título e fase; calorias em número grande com barra; os três pilares; macros; refeições do dia; água, creatina e sono |
+| **Início** | Anel de nível com pinguim e estágio; calorias em número grande com barra; os três pilares; macros; refeições do dia; água, creatina e sono |
 | **Registrar** | Câmera ao vivo, galeria ou escrever o prato; conferir e corrigir antes de salvar |
 | **Evolução** | Gráfico de peso e de abdômen; gráfico das calorias dos últimos 7 dias; medir e salvar; histórico; aviso de peso |
 | **Perfil** | Meus dados, trocar nome e senha, metas, recalcular, exportar dados, sair, excluir conta, termos e política |
@@ -46,6 +46,12 @@ A aba Evolução será detalhada depois do restante.
 ## 3. Visual
 
 Escuro, ícones preenchidos sem caixa, fonte Plus Jakarta Sans, sem card dentro de card. Card só onde se mexe para registrar.
+
+**Desempenho** (decidido em 18/12): o app tem de rodar bem em Android simples, e isso não significa interface pobre. A identidade vem de cor, tipografia, ícones preenchidos, anéis e pinguim com contorno grosso, que não custam desempenho.
+- **Rico por padrão, medido no celular fraco.** Qualquer animação ou efeito entra; se travar, se reduz só aquele efeito, não o estilo inteiro. Para saber, testar num Android simples antes de lançar (o celular do dono provavelmente é forte demais para revelar o problema).
+- O pinguim nunca fica parado: respira, pisca, olha em volta e reage ao que a pessoa faz. Celebrações (subir de nível, dia perfeito) podem ser grandes, porque são raras.
+- Preferir movimento só com `transform` e `opacity`. O que realmente pesa, e exige teste: desfoque em tempo real sobre áreas grandes, muitas partículas ao mesmo tempo, vídeo de fundo e 3D em tempo real.
+- **A considerar:** um "modo economia" que desliga o movimento ambiente em aparelhos que sofrerem.
 
 **Marca:** pegada de pinguim e nome em Orbitron (do repositório antigo `HappyFit`, `docs/assets`).
 
@@ -76,7 +82,7 @@ Quem pular usa metas genéricas (2000 kcal, 100 g de proteína, 250 g de carboid
 | Perder gordura | caindo mais de 3 kg por mês | peso parado |
 | Manter | caindo mais de 1 kg por mês | subindo mais de 1 kg por mês |
 
-## 5. Níveis, títulos e pinguins
+## 5. Níveis e pinguim
 
 **Pilares:** Alimentação, Sono e Água (decidido em 18/12; o **Treino** entra como 4º pilar depois do MVP). Cada pilar tem seu nível e seu anel, usando a mesma curva da conta, e o nível da conta soma o XP de todos. Sono e Água são independentes: um não depende do outro. Cada meta vale 20 XP, para os níveis subirem rápido no começo (o primeiro dia perfeito já leva o pinguim ao nível 2) e desacelerarem sozinhos, porque cada nível custa mais que o anterior.
 
@@ -93,27 +99,32 @@ Quem pular usa metas genéricas (2000 kcal, 100 g de proteína, 250 g de carboid
 - Começa no nível 1. Subir do nível n para o n+1 custa 30 + 10×n XP. Total para chegar ao nível N: 30×(N−1) + 5×N×(N−1).
 - Ao subir: comemoração (animação e vibração), uma vez só.
 
-| Título | Cor | Fases V a I (nível) | Com todos os dias completos (80 XP por dia) |
-|---|---|---|---|
-| Filhote | `#B8D8F0` | 1, 3, 5, 7, 9 | começo |
-| Nadador | `#2DD4BF` | 10, 13, 16, 19, 22 | 9 dias |
-| Caçador | `#A78BFA` | 25, 27, 29, 31, 33 | 1,5 mês |
-| Imperador | `#FFCB45` | 35, 38, 41, 44, 47 | 3 meses |
-| Lenda | `#FF4D4D` | 50 (sem fases) | 5,6 meses |
+**Pinguim** (decidido em 18/12). No MVP há **uma espécie só, o pinguim-imperador**, que **evolui em 3 estágios**, como um Pokémon: é o mesmo bicho crescendo, sem acessórios e sem trocar de espécie. O nível do **pinguim** é o XP ganho enquanto ele é o ativo (metas e check-in); o nível da **conta** soma o XP de todos os pinguins. No MVP os dois são iguais.
 
-Depois do 50 o número continua subindo e o título segue Lenda.
+| Estágio | Nível | Cor | Visual | Com dias perfeitos (80 XP por dia) |
+|---|---|---|---|---|
+| Filhote | 1 a 4 | `#B8D8F0` | penugem cinza, rosto branco | começo |
+| Jovem | 5 a 11 | `#2DD4BF` | em muda, meio cinza e meio preto | cerca de 3 dias |
+| Adulto | 12 em diante | `#FFCB45` | imperador adulto | cerca de 12 dias |
 
-**Pinguins:** uma espécie por título, contorno grosso, cores chapadas, de frente, sem itens nem estrelas. Piscam e respiram.
+- O pinguim fica "completo" no nível 20: cerca de 1 mês com dias perfeitos, ou 6 semanas no ritmo real. Depois do 20 o número continua subindo e o pinguim segue Adulto.
+- Os níveis de corte, as cores e a presença de "fases" dentro de cada estágio são **proposta a ajustar** (seção 13).
+- O catálogo de outras espécies fica para depois do MVP (seção 12).
+- **O código da etapa 1 ainda usa os 5 títulos antigos** (`titleForLevel` e a resposta de `GET /levels`). Troca para estágios quando as telas pedirem.
 
-| Título | Espécie | Marcas | Situação |
-|---|---|---|---|
-| Filhote | imperador filhote | penugem cinza, rosto branco | pronto; base nova de 18/12 em `docs/assets/pinguins/filhote` |
-| Nadador | gentoo adulto | rosto escuro, faixa branca larga sobre os olhos, olhar debochado | pronto |
-| Caçador | saltador-das-rochas | rosto escuro, olhos vermelhos, sobrancelha amarela | refazer de frente |
-| Imperador | imperador adulto | | a fazer |
-| Lenda | pinguim gigante pré-histórico | | a fazer |
+**Estilo:** contorno grosso, cores chapadas, de frente, sem itens nem estrelas. Piscam e respiram.
 
-O APK não espera os três que faltam: sem desenho, o anel mostra o número do nível. Eles entram antes de alguém chegar lá (Caçador leva 3 meses).
+**Animação** (decidido em 18/12): o pinguim é **2D no MVP**, sem 3D (seção 12). Como animar fica em aberto (seção 13): o **Rive** (esqueleto 2D, arquivo pequeno, máquina de estados para "parado", "comemorando" etc.) ou os quadros que o Filhote já tem.
+
+| Estágio | Situação |
+|---|---|
+| Filhote | pronto; base nova de 18/12 em `docs/assets/pinguins/filhote` |
+| Jovem | a fazer |
+| Adulto | a fazer |
+
+**O Jovem e o Adulto precisam estar prontos antes do APK sair:** o nível 5 chega em cerca de 3 dias, e o 12 em cerca de 12. Sem desenho, o anel mostra o número do nível.
+
+Já existem o gentoo adulto e o saltador-das-rochas (ainda a refazer de frente), guardados para o catálogo. Cada espécie nova precisa dos 3 estágios.
 
 **Como gerar:** primeiro o desenho em qualquer ângulo; depois uma folha com três quartos e frente; corrigir só cores, um ponto por vez; por último os olhos fechados. Fundo magenta liso.
 
@@ -250,7 +261,7 @@ Tudo em JSON. As rotas de `/auth` são abertas (menos sair); as outras exigem se
 | `POST /analysis` | foto ou texto → estimativa, sem salvar |
 | `GET /body` · `PUT /body/:date` | peso e abdômen |
 | `GET /version` | versão atual e mínima (sem login) |
-| `GET /levels` | XP, níveis, título e fase |
+| `GET /levels` | XP, níveis e estágio do pinguim |
 
 **Erros:** 400 dado inválido, 401 sem login, 403 sem consentimento ou conta bloqueada, 404 não existe ou não é seu, 429 limite, 500 genérico (detalhe só no log).
 
@@ -315,9 +326,15 @@ Tudo em JSON. As rotas de `/auth` são abertas (menos sair); as outras exigem se
   - **Perdão limitado** (decidido em 18/12): dá para **restaurar** um dia perdido e manter a sequência, mas só até uma **cota mensal** de restaurações, não infinitas. O dia perdido volta como um check-in marcado como restaurado em `CheckIn`; a cota usada no mês é contada desses registros (sem contador gravado), no mês de `America/Sao_Paulo`, e não acumula para o mês seguinte. A API recusa quando a cota acabou. Restaurar não dá o prêmio do dia, só mantém a sequência.
   - **Cota e alcance** (decidido em 18/12): **3 restaurações por mês**, e só **1 dia perdido** por vez (o de ontem). Faltar 2 dias seguidos zera a sequência, sem restauração.
   - **A decidir:** (1) se a restauração é automática ao abrir o app depois de faltar, ou a pessoa escolhe usar (proposta: escolhe, para não gastar sem querer); (2) o que é cada prêmio e a tabela de dias (7, 14, 30...), incluindo quanto XP vale cada check-in; (3) aviso de lembrança, que depende de Notificações.
+- **Catálogo de espécies** (decidido em 18/12; fora do MVP): outras espécies de pinguim, cada uma com 3 estágios e o próprio nível. A pessoa escolhe o pinguim ativo e o XP vai para ele, como num Pokémon, mas sem batalhas: o objetivo é dar o que conquistar enquanto registra dieta e treino.
+  - **Base já no MVP:** o `DailyLog` grava a espécie do pinguim ativo do dia (no MVP, sempre imperador), como já grava as metas daquele momento. O XP de cada pinguim continua saindo do histórico (ADR 005), sem contador gravado. **A fazer:** a coluna, na etapa 2.
+  - **A decidir:** como desbloquear as outras espécies (ideias: moedas, chegar ao nível 20 da anterior, sequência de check-in); se a troca de pinguim ativo tem limite; o que fazer com o XP de um pinguim que já está no máximo.
+- **Moedas por nível** (decidido em 18/12): cada nível do pinguim dá moedas de recompensa, junto com as do check-in. Quanto dá e o que se compra ficam para quando o jogo existir; não há moeda no MVP.
 - **Sequência semanal** (com "cubo de gelo") e **ciclos de 8 semanas** com resumo.
 - **Portfólio:** repositório público, README com prints e conta de demonstração.
-- **Animações no corpo dos pinguins:** o Filhote já tem as suas (4 sorteadas com ele parado: olhar em volta, coçar a cabeça, balançar e tremer de frio; mais a dança, guardada para eventos). Método, arquivos e situação em `docs/assets/pinguins/filhote/README.md`. Faltam os outros pinguins (nem todos precisam das mesmas) e outras animações do Filhote. Uso sem internet continua para depois.
+- **Pinguim em 3D** (ideia de 18/12, fora do MVP): um protótipo em Three.js mostrou o visual possível (estágios, gorro, cachecol, óculos, acenar e dançar). Vantagens: girar o pinguim e vestir sem redesenhar. Riscos: bateria, aquecimento e tamanho do APK, que ferem a regra de desempenho (seção 3). Só considerar depois do MVP e testando em Android simples. Roupas por camadas no 2D também funcionam, já que o pinguim aparece de frente.
+- **Cenários** (ideia de 18/12, fora do MVP): imagens de fundo geradas com IA para deixar o app mais bonito, de preferência em estilo vetorial, combinando com o pinguim. O que entra fica para decidir depois. Pontos a cuidar: o texto e os anéis precisam continuar legíveis sobre a imagem (contraste e véu escuro por cima); o mesmo método de geração para o estilo não variar entre cenários; e o tamanho do APK (WebP e poucas imagens, ou baixar sob demanda). Imagem parada é barata para o desempenho (seção 3).
+- **Animações no corpo dos pinguins:** o Filhote já tem as suas (4 sorteadas com ele parado: olhar em volta, coçar a cabeça, balançar e tremer de frio; mais a dança, guardada para eventos). Método, arquivos e situação em `docs/assets/pinguins/filhote/README.md`. Faltam as do Jovem e do Adulto do imperador (nem todos os estágios precisam das mesmas), depois as das outras espécies e outras animações do Filhote. Uso sem internet continua para depois.
 
 ## 13. Decisões em aberto
 
@@ -325,3 +342,5 @@ Tudo em JSON. As rotas de `/auth` são abertas (menos sair); as outras exigem se
 2. **Região dos servidores:** o Neon foi criado em Virgínia (EUA, `us-east-1`); a API na Vercel fica na mesma região.
 3. **Identificador do app** (nome neutro, a escolher): antes de configurar o login do Google.
 4. **CI/CD:** o que o GitHub roda e como a API e o app são publicados.
+5. **Estágios do pinguim:** os níveis de corte (proposta: 1, 5 e 12), as cores e se ainda há "fases" (os 5 traços do anel) dentro de cada estágio. Decidir ao desenhar as telas.
+6. **Como animar o pinguim:** Rive ou quadros. Teste de uma hora: separar o Filhote em 5 ou 6 peças com fundo transparente, montar respirar e piscar no Rive e comparar com o vídeo atual. A confirmar: o que o plano grátis do Rive permite exportar.
