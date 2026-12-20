@@ -8,3 +8,13 @@ coverage/
 .DS_Store
 apps/api/src/generated/
 .vercel/
+
+# Arte dos pinguins: só vai para o Git o que está em final/ (e os scripts .py).
+# Versões antigas, fundos magenta e testes ficam na máquina e no backup.
+docs/assets/pinguins/**/*.png
+docs/assets/pinguins/**/*.mp4
+docs/assets/pinguins/**/*.webp
+docs/assets/pinguins/**/*.npy
+docs/assets/pinguins/**/*.json
+docs/assets/*.png
+!docs/assets/pinguins/*/final/**
