@@ -3,8 +3,8 @@ import {
   MAX_DAILY_XP,
   calculateDayXp,
   levelFromXp,
+  stageForLevel,
   summarizeLevels,
-  titleForLevel,
   xpToReachLevel,
 } from "./levels";
 
@@ -67,22 +67,17 @@ describe("level curve", () => {
   });
 });
 
-describe("titleForLevel", () => {
-  it("returns title and phase from the spec table", () => {
-    expect(titleForLevel(1)).toMatchObject({ title: "Filhote", phase: "V" });
-    expect(titleForLevel(2)).toMatchObject({ title: "Filhote", phase: "V" });
-    expect(titleForLevel(3)).toMatchObject({ title: "Filhote", phase: "IV" });
-    expect(titleForLevel(9)).toMatchObject({ title: "Filhote", phase: "I" });
-    expect(titleForLevel(10)).toMatchObject({ title: "Nadador", phase: "V" });
-    expect(titleForLevel(22)).toMatchObject({ title: "Nadador", phase: "I" });
-    expect(titleForLevel(24)).toMatchObject({ title: "Nadador", phase: "I" });
-    expect(titleForLevel(25)).toMatchObject({ title: "Caçador", phase: "V" });
-    expect(titleForLevel(47)).toMatchObject({ title: "Imperador", phase: "I" });
+describe("stageForLevel", () => {
+  it("grows from Filhote to Jovem at level 5 and to Adulto at level 12", () => {
+    expect(stageForLevel(1).id).toBe("filhote");
+    expect(stageForLevel(4).id).toBe("filhote");
+    expect(stageForLevel(5).id).toBe("jovem");
+    expect(stageForLevel(11).id).toBe("jovem");
+    expect(stageForLevel(12).id).toBe("adulto");
   });
 
-  it("keeps Lenda without phase after level 50", () => {
-    expect(titleForLevel(50)).toMatchObject({ title: "Lenda", phase: null });
-    expect(titleForLevel(80)).toMatchObject({ title: "Lenda", phase: null });
+  it("stays Adulto after level 20", () => {
+    expect(stageForLevel(80)).toMatchObject({ id: "adulto", name: "Adulto", color: "#FFCB45" });
   });
 });
 
@@ -103,7 +98,7 @@ describe("summarizeLevels", () => {
       sleepLevel: 1,
       waterXp: 20,
       waterLevel: 1,
-      title: "Filhote",
+      stage: { id: "filhote" },
     });
   });
 

@@ -11,7 +11,8 @@
     "prisma:migrate": "node --env-file=.env ../../node_modules/prisma/build/index.js migrate dev",
     "prisma:deploy": "node --env-file=.env ../../node_modules/prisma/build/index.js migrate deploy",
     "postinstall": "prisma generate",
-    "prisma:deploy:test": "node --env-file=.env scripts/migrate-test.mjs"
+    "prisma:deploy:test": "node --env-file=.env scripts/migrate-test.mjs",
+    "vercel-build": "prisma generate && node scripts/bundle-vercel.mjs"
   },
   "dependencies": {
     "@happyfit/shared": "*",
@@ -29,6 +30,7 @@
     "@types/express": "^5.0.0",
     "@types/nodemailer": "^8.0.0",
     "@types/supertest": "^7.0.0",
+    "esbuild": "^0.28.2",
     "prisma": "7.10.1",
     "supertest": "^7.0.0",
     "tsx": "^4.0.0",

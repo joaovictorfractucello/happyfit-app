@@ -64,7 +64,7 @@ describe("diary", () => {
     expect(day.body.xp).toEqual({ food: 40, sleep: 20, water: 20, total: 80 });
 
     const levels = await request(app).get("/levels").set("Authorization", user.auth);
-    expect(levels.body).toMatchObject({ totalXp: 80, level: 2, title: "Filhote" });
+    expect(levels.body).toMatchObject({ totalXp: 80, level: 2, stage: { id: "filhote" } });
   });
 
   it("removes the XP when a goal is undone", async () => {

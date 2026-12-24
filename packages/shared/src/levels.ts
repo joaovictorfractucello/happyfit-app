@@ -1,9 +1,9 @@
-const XP_PER_GOAL = 20;
+export const XP_PER_GOAL = 20;
 const GOALS_PER_DAY = 4;
 export const MAX_DAILY_XP = XP_PER_GOAL * GOALS_PER_DAY;
-const MIN_SLEEP_HOURS = 7;
-const PROTEIN_GOAL_SHARE = 0.9;
-const KCAL_TOLERANCE = 0.1;
+export const MIN_SLEEP_HOURS = 7;
+export const PROTEIN_GOAL_SHARE = 0.9;
+export const KCAL_TOLERANCE = 0.1;
 
 export type DayTotals = {
   kcal: number;
@@ -44,35 +44,22 @@ export function levelFromXp(xp: number): number {
   return level;
 }
 
-const TITLES = [
-  { title: "Filhote", color: "#B8D8F0", phases: [1, 3, 5, 7, 9] },
-  { title: "Nadador", color: "#2DD4BF", phases: [10, 13, 16, 19, 22] },
-  { title: "Caçador", color: "#A78BFA", phases: [25, 27, 29, 31, 33] },
-  { title: "Imperador", color: "#FFCB45", phases: [35, 38, 41, 44, 47] },
-  { title: "Lenda", color: "#FF4D4D", phases: [50] },
+export const PENGUIN_STAGES = [
+  { id: "filhote", name: "Filhote", color: "#B8D8F0", fromLevel: 1 },
+  { id: "jovem", name: "Jovem", color: "#2DD4BF", fromLevel: 5 },
+  { id: "adulto", name: "Adulto", color: "#FFCB45", fromLevel: 12 },
 ] as const;
 
-const PHASE_NUMERALS = ["V", "IV", "III", "II", "I"] as const;
+export type PenguinStage = (typeof PENGUIN_STAGES)[number];
 
-export type LevelTitle = {
-  title: string;
-  color: string;
-  phase: string | null;
-};
-
-export function titleForLevel(level: number): LevelTitle {
-  const current = [...TITLES].reverse().find((entry) => level >= entry.phases[0]) ?? TITLES[0];
-  if (current.phases.length === 1)
-    return { title: current.title, color: current.color, phase: null };
-  const phaseIndex = current.phases.filter((start) => level >= start).length - 1;
-  return {
-    title: current.title,
-    color: current.color,
-    phase: PHASE_NUMERALS[phaseIndex] ?? null,
-  };
+export function stageForLevel(level: number): PenguinStage {
+  return (
+    [...PENGUIN_STAGES].reverse().find((stage) => level >= stage.fromLevel) ?? PENGUIN_STAGES[0]
+  );
 }
 
-export type LevelSummary = LevelTitle & {
+export type LevelSummary = {
+  stage: PenguinStage;
   totalXp: number;
   level: number;
   xpIntoLevel: number;
@@ -92,7 +79,7 @@ export function summarizeLevels(days: DayXp[]): LevelSummary {
   const totalXp = foodXp + sleepXp + waterXp;
   const level = levelFromXp(totalXp);
   return {
-    ...titleForLevel(level),
+    stage: stageForLevel(level),
     totalXp,
     level,
     xpIntoLevel: totalXp - xpToReachLevel(level),

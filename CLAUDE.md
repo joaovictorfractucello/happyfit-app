@@ -84,7 +84,8 @@ Em português, curto e didático. Ele decide; você aponta o risco e a alternati
 
 Só **desenvolvimento** e **produção**, com bancos separados. Sem staging.
 
-- Desenvolvimento: banco de dev; e-mails são **enviados de verdade**, só para endereços do dono. Senhas e chaves ficam no `.env` local, fora do Git, digitadas pelo dono.
+- Desenvolvimento: banco de dev; e-mails são **enviados de verdade**, só para endereços do dono. Senhas e chaves ficam no `.env` local, fora do Git, digitadas pelo dono. Também roda na Vercel (projeto `happyfit-api-dev`), com `APP_ENV=development`.
+- `APP_ENV` (não `NODE_ENV`, que a Vercel força para `production`) decide se o e-mail passa pela lista permitida. Só a produção define `APP_ENV=production`.
 - Produção: dados reais de outras pessoas. CI/CD ainda não definido.
 
 ## Pode

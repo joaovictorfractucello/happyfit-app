@@ -9,6 +9,7 @@ const splitList = (value: string | undefined) =>
 
 const rawSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  APP_ENV: z.enum(["development", "production"]).default("development"),
   PORT: z.coerce.number().int().min(1).max(65_535).default(3000),
   PUBLIC_BASE_URL: z.url().default("http://localhost:3000"),
   DATABASE_URL: z.string().min(1).optional(),
@@ -48,7 +49,7 @@ export function parseEnv(source: NodeJS.ProcessEnv) {
       : undefined;
   const emailDevAllowlist = splitList(raw.EMAIL_DEV_ALLOWLIST).map(canonicalEmail);
   if (!isTest && !gmail) missing.push("GMAIL_USER", "GMAIL_APP_PASSWORD");
-  if (raw.NODE_ENV === "development" && emailDevAllowlist.length === 0) {
+  if (!isTest && raw.APP_ENV === "development" && emailDevAllowlist.length === 0) {
     missing.push("EMAIL_DEV_ALLOWLIST");
   }
 
@@ -58,6 +59,7 @@ export function parseEnv(source: NodeJS.ProcessEnv) {
 
   return {
     nodeEnv: raw.NODE_ENV,
+    appEnv: raw.APP_ENV,
     port: raw.PORT,
     publicBaseUrl: raw.PUBLIC_BASE_URL.replace(/\/$/, ""),
     databaseUrl: databaseUrl as string,

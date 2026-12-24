@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { consentSchema, createMealSchema, updateDaySchema } from "./diary";
+import { consentSchema, createMealSchema, scaleNutrients, updateDaySchema } from "./diary";
 
 const item = { name: "Pão francês", grams: 50, kcal: 150, proteinG: 4, carbsG: 29, fatG: 1.5 };
 
@@ -50,5 +50,26 @@ describe("consentSchema", () => {
     expect(consentSchema.safeParse({ health: true }).success).toBe(true);
     expect(consentSchema.safeParse({ health: false }).success).toBe(false);
     expect(consentSchema.safeParse({}).success).toBe(false);
+  });
+});
+
+describe("scaleNutrients", () => {
+  const nutrients = { kcal: 150, proteinG: 4, carbsG: 29, fatG: 1.5 };
+
+  it("scales every nutrient in proportion to the new weight", () => {
+    expect(scaleNutrients(nutrients, 50, 75)).toEqual({
+      kcal: 225,
+      proteinG: 6,
+      carbsG: 43.5,
+      fatG: 2.3,
+    });
+  });
+
+  it("keeps the values when the old weight is zero, so nothing divides by zero", () => {
+    expect(scaleNutrients(nutrients, 0, 100)).toEqual(nutrients);
+  });
+
+  it("goes to zero when the new weight is zero", () => {
+    expect(scaleNutrients(nutrients, 50, 0)).toEqual({ kcal: 0, proteinG: 0, carbsG: 0, fatG: 0 });
   });
 });

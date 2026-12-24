@@ -42,4 +42,23 @@ export const consentSchema = z
   .refine((value) => Object.keys(value).length > 0);
 
 export type MealItemInput = z.infer<typeof mealItemSchema>;
+
+type Nutrients = Pick<MealItemInput, "kcal" | "proteinG" | "carbsG" | "fatG">;
+
+const roundToTenth = (value: number) => Math.round(value * 10) / 10;
+
+export function scaleNutrients(
+  nutrients: Nutrients,
+  fromGrams: number,
+  toGrams: number,
+): Nutrients {
+  if (fromGrams <= 0 || toGrams < 0) return nutrients;
+  const factor = toGrams / fromGrams;
+  return {
+    kcal: roundToTenth(nutrients.kcal * factor),
+    proteinG: roundToTenth(nutrients.proteinG * factor),
+    carbsG: roundToTenth(nutrients.carbsG * factor),
+    fatG: roundToTenth(nutrients.fatG * factor),
+  };
+}
 export type CreateMealInput = z.infer<typeof createMealSchema>;

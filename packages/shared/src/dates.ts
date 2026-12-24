@@ -42,6 +42,13 @@ export function isInDiaryEditWindow(date: string, now: Date = new Date()): boole
   return date >= addDays(today, -DIARY_DAYS_BACK) && date <= addDays(today, DIARY_DAYS_AHEAD);
 }
 
+export function parseDayMonthYear(text: string): string | null {
+  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(text.trim());
+  if (!match) return null;
+  const isoDate = `${match[3]}-${match[2]}-${match[1]}`;
+  return isCalendarDate(isoDate) ? isoDate : null;
+}
+
 export function ageOn(birthDate: string, today: string): number {
   const [birthYear = 0, birthMonth = 0, birthDay = 0] = birthDate.split("-").map(Number);
   const [year = 0, month = 0, day = 0] = today.split("-").map(Number);

@@ -5,8 +5,21 @@ import {
   daysBetween,
   isCalendarDate,
   isInDiaryEditWindow,
+  parseDayMonthYear,
   todayInReferenceZone,
 } from "./dates";
+
+describe("parseDayMonthYear", () => {
+  it("turns DD/MM/YYYY into an ISO date", () => {
+    expect(parseDayMonthYear("05/03/1995")).toBe("1995-03-05");
+  });
+
+  it("rejects impossible or incomplete dates", () => {
+    expect(parseDayMonthYear("31/02/1995")).toBeNull();
+    expect(parseDayMonthYear("5/3/1995")).toBeNull();
+    expect(parseDayMonthYear("")).toBeNull();
+  });
+});
 
 describe("todayInReferenceZone", () => {
   it("uses the Sao Paulo calendar day, not UTC", () => {
