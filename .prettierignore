@@ -6,3 +6,6 @@ package-lock.json
 docs/assets
 docs
 CLAUDE.md
+
+.expo
+expo-env.d.ts

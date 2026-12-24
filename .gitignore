@@ -18,3 +18,6 @@ docs/assets/pinguins/**/*.npy
 docs/assets/pinguins/**/*.json
 docs/assets/*.png
 !docs/assets/pinguins/*/final/**
+
+# Estado local do Expo
+.expo/

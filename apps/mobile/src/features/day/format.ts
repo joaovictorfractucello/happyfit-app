@@ -1,0 +1,51 @@
+import { addDays } from "@happyfit/shared";
+
+const WEEKDAYS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+const MONTHS = [
+  "janeiro",
+  "fevereiro",
+  "março",
+  "abril",
+  "maio",
+  "junho",
+  "julho",
+  "agosto",
+  "setembro",
+  "outubro",
+  "novembro",
+  "dezembro",
+];
+
+export function formatInteger(value: number): string {
+  return String(Math.round(value)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
+export function formatLiters(milliliters: number): string {
+  return `${String(Math.round(milliliters / 10) / 100).replace(".", ",")} L`;
+}
+
+export function formatHours(hours: number): string {
+  const whole = Math.floor(hours);
+  const minutes = Math.round((hours - whole) * 60);
+  return minutes === 0 ? `${whole}h` : `${whole}h${String(minutes).padStart(2, "0")}`;
+}
+
+export function formatClock(isoDate: string): string {
+  const date = new Date(isoDate);
+  return `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+}
+
+function parseDate(date: string) {
+  const [year = 1970, month = 1, day = 1] = date.split("-").map(Number);
+  return { year, month, day, weekday: new Date(Date.UTC(year, month - 1, day)).getUTCDay() };
+}
+
+export function describeDay(date: string, today: string) {
+  const { month, day, weekday } = parseDate(date);
+  const weekdayName = WEEKDAYS[weekday] ?? "";
+  const calendar = `${day} de ${MONTHS[month - 1] ?? ""}`;
+  if (date === today) return { title: "Hoje", subtitle: `${weekdayName}, ${calendar}` };
+  if (date === addDays(today, -1))
+    return { title: "Ontem", subtitle: `${weekdayName}, ${calendar}` };
+  return { title: weekdayName.charAt(0).toUpperCase() + weekdayName.slice(1), subtitle: calendar };
+}
