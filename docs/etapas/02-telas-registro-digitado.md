@@ -1,6 +1,6 @@
 # Etapa 2: telas com registro digitado
 
-- **Status:** em andamento. Fatias 0 a 3 prontas (a 3 ainda não testada no celular); falta o Perfil. API de dev em https://happyfit-api-dev.vercel.app.
+- **Status:** em andamento. Fatias 0 a 4 com código pronto; as 3 e 4 ainda não testadas no celular. API de dev em https://happyfit-api-dev.vercel.app.
 - **Data:** 2026-12-21
 - **Base:** SPEC §2, §3, §5 e §11; artifact HappyFit como referência visual.
 
@@ -43,7 +43,7 @@
 - [x] E-mail de "esqueci a senha" pedido pela Vercel chegou, com link para `happyfit-api-dev.vercel.app`.
 - [x] Fatias 1 e 2.
 - [x] Fatia 3: código pronto, com o app shell de 4 abas.
-- [ ] Testar a Início e o Registrar no celular.
-- [ ] Fatia 4 (Perfil). Hoje há uma tela provisória com metas e sair.
+- [ ] Testar a Início, o Registrar e o Perfil no celular.
+- [x] Fatia 4 (Perfil): dados, nome, senha, metas e sair.
 - [ ] Decidir: o app usa `StyleSheet` com tokens de tema, não o NativeWind que o spec prevê.
 - [ ] Login com Google e GitHub (botões já na tela): fazer os dois juntos, num build próprio (decidido em 23/12).
