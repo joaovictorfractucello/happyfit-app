@@ -50,6 +50,9 @@ export default function AppLayout() {
       <Stack.Protected guard={consented}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="goals" />
+        <Stack.Screen name="edit-name" />
+        <Stack.Screen name="edit-goals" />
+        <Stack.Screen name="change-password" />
         <Stack.Screen name="hatch" options={{ animation: "fade" }} />
       </Stack.Protected>
     </Stack>
