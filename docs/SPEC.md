@@ -7,7 +7,7 @@ Só para o Brasil por enquanto. Aberto a outras pessoas, instalado por APK (sem 
 
 ## 1. O que entra no MVP
 
-- Cadastro e login com e-mail e senha ou com Google.
+- Cadastro e login com e-mail e senha, com Google ou com GitHub.
 - Registro do prato por foto ou texto, com estimativa da IA.
 - Calorias, macros, água, creatina e sono do dia.
 - Níveis e um pinguim que evolui.
@@ -22,10 +22,11 @@ Só para o Brasil por enquanto. Aberto a outras pessoas, instalado por APK (sem 
 
 | Tela | O que tem |
 |---|---|
-| Entrar | E-mail e senha, botão do Google, "criar conta", "esqueci a senha" |
+| Boas-vindas | Ilustração do mar antártico; logo; "Continuar com Google", "Continuar com GitHub" e "Continuar com e-mail"; selo "Último usado" (o celular guarda só qual forma foi usada); política e termos |
+| Entrar | E-mail e senha, "criar conta", "esqueci a senha" |
 | Criar conta | Só nome, e-mail e senha; caixinhas "tenho 18 anos ou mais" e aceite dos termos e da política |
 | Confirmar e-mail | Aviso para abrir o link; reenviar |
-| Primeiro acesso | Consentimento de dados de saúde (separado); quem entrou com Google marca aqui os 18 anos e os termos |
+| Primeiro acesso | Consentimento de dados de saúde (separado); quem entrou com Google ou GitHub marca aqui os 18 anos e os termos |
 | Minhas metas (pode pular) | Nascimento, sexo, altura, peso, atividade e objetivo; mostra as metas calculadas para conferir. Uma pergunta por tela, com barra de progresso, o filhote acompanhando e as metas prontas no final. Depois fica no Perfil |
 
 Sem confirmar o e-mail e sem o consentimento, o app não abre. As metas podem ser preenchidas depois.
@@ -53,7 +54,7 @@ Escuro, ícones preenchidos sem caixa, fonte Plus Jakarta Sans, sem card dentro 
 - Preferir movimento só com `transform` e `opacity`. O que realmente pesa, e exige teste: desfoque em tempo real sobre áreas grandes, muitas partículas ao mesmo tempo, vídeo de fundo e 3D em tempo real.
 - **A considerar:** um "modo economia" que desliga o movimento ambiente em aparelhos que sofrerem.
 
-**Marca:** pegada de pinguim e nome em Orbitron (do repositório antigo `HappyFit`, `docs/assets`).
+**Marca:** pegada de pinguim (do repositório antigo `HappyFit`, `docs/assets`). Nome HappyFit em Orbitron, **só no logo**; todo o resto do app usa uma fonte só, a Plus Jakarta Sans, inclusive os números grandes (decidido em 21/12).
 
 | Azul gelo `#8FCBEA` (marca e navegação) | Cores dos dados |
 |---|---|
@@ -108,13 +109,13 @@ Quem pular usa metas genéricas (2000 kcal, 100 g de proteína, 250 g de carboid
 | Adulto | 12 em diante | `#FFCB45` | imperador adulto | cerca de 12 dias |
 
 - O pinguim fica "completo" no nível 20: cerca de 1 mês com dias perfeitos, ou 6 semanas no ritmo real. Depois do 20 o número continua subindo e o pinguim segue Adulto.
-- Os níveis de corte, as cores e a presença de "fases" dentro de cada estágio são **proposta a ajustar** (seção 13).
+- Níveis de corte, cores e **sem "fases"** dentro do estágio: decididos em 21/12. O anel mostra só o progresso até o próximo nível.
 - O catálogo de outras espécies fica para depois do MVP (seção 12).
-- **O código da etapa 1 ainda usa os 5 títulos antigos** (`titleForLevel` e a resposta de `GET /levels`). Troca para estágios quando as telas pedirem.
+- No código, os estágios ficam em `PENGUIN_STAGES` e `stageForLevel` (`packages/shared`), e `GET /levels` devolve o estágio (trocado em 21/12; os 5 títulos antigos saíram).
 
 **Estilo:** contorno grosso, cores chapadas, de frente, sem itens nem estrelas. Piscam e respiram.
 
-**Animação** (decidido em 18/12): o pinguim é **2D no MVP**, sem 3D (seção 12). Como animar fica em aberto (seção 13): o **Rive** (esqueleto 2D, arquivo pequeno, máquina de estados para "parado", "comemorando" etc.) ou os quadros que o Filhote já tem.
+**Animação** (decidido em 18/12): o pinguim é **2D no MVP**, sem 3D (seção 12). No app da etapa 2, por **camadas**, como no artifact (decidido em 21/12): respira, pisca e olha em volta com Reanimated, e as animações em webp do Filhote entram de vez em quando. O **Rive** fica para testar depois (seção 13).
 
 | Estágio | Situação |
 |---|---|
@@ -140,7 +141,8 @@ Base: o repositório `daily-coffee-store` (`auth.service.ts`, `session.service.t
 - **Google:** login nativo do Android. A API verifica assinatura, emissor, público (`aud`), validade e `email_verified` do token.
   - Conta existente **com e-mail confirmado**: o Google é ligado a ela.
   - Conta existente **sem confirmação**: fica com quem entrou pelo Google e a senha cadastrada é apagada (senão quem cadastrou o e-mail de outra pessoa entraria na conta dela).
-- **Uma conta por pessoa:** cada conta Google liga a uma só conta do app. No Gmail (`gmail.com` e `googlemail.com`), a API ignora pontos e `+...` antes de comparar, no cadastro, no login e no Google. Outros provedores não mudam.
+- **GitHub** (decidido em 21/12; ADR 010): OAuth com `state` e PKCE; o app recebe o código e a API faz a troca com o segredo, que nunca vai no APK. Só vale o e-mail principal e confirmado do GitHub. Ligação de contas igual à do Google.
+- **Uma conta por pessoa:** cada conta Google ou GitHub liga a uma só conta do app. No Gmail (`gmail.com` e `googlemail.com`), a API ignora pontos e `+...` antes de comparar, no cadastro, no login e no Google. Outros provedores não mudam.
 - **IA só com e-mail confirmado** (o do Google já vem confirmado).
 - **Sessão:** token aleatório de 256 bits, só o hash no banco, vale 30 dias e renova quando faltar menos de 15. Sair, trocar a senha e excluir a conta apagam a sessão no banco. No celular fica no `expo-secure-store`.
 - **Dono do dado:** toda consulta filtra pelo usuário da sessão. Registro de outra pessoa responde 404. Há teste para isso.
@@ -216,6 +218,8 @@ O identificador do app não muda depois de publicado (ver seção 13).
 
 Deploy automático e CI/CD no GitHub serão definidos depois.
 
+**API de desenvolvimento na Vercel** (decidido em 21/12, para testar o app fora de casa): projeto `happyfit-api-dev`, ligado ao banco de dev. A Vercel força `NODE_ENV=production`, por isso a lista de e-mails permitidos depende de `APP_ENV` (`development` por padrão; só a produção define `production`). A produção será outro projeto, na etapa 6.
+
 ## 9. Banco
 
 | Tabela | Campos |
@@ -245,7 +249,7 @@ Tudo em JSON. As rotas de `/auth` são abertas (menos sair); as outras exigem se
 
 | Rota | Faz |
 |---|---|
-| `POST /auth/register` · `/auth/login` · `/auth/google` | cria conta ou entra |
+| `POST /auth/register` · `/auth/login` · `/auth/google` · `/auth/github` | cria conta ou entra |
 | `POST /auth/resend-verification` | reenvia o e-mail de confirmação |
 | `POST /auth/forgot-password` | pede o link para trocar a senha |
 | `GET` e `POST /auth/verify-email` · `/auth/reset-password` | páginas HTML abertas pelo link do e-mail (o `GET` mostra o botão; o `POST` gasta o token) |
@@ -288,7 +292,7 @@ Tudo em JSON. As rotas de `/auth` são abertas (menos sair); as outras exigem se
 
 ## 11. Pronto quando
 
-- [ ] Crio conta, confirmo o e-mail e entro; também entro com Google.
+- [ ] Crio conta, confirmo o e-mail e entro; também entro com Google e com GitHub.
 - [ ] Recupero a senha pelo link.
 - [ ] Depois de 5 senhas erradas, o app manda esperar.
 - [ ] Um usuário não consegue ler nem mudar dado de outro.
@@ -327,8 +331,9 @@ Tudo em JSON. As rotas de `/auth` são abertas (menos sair); as outras exigem se
   - **Cota e alcance** (decidido em 18/12): **3 restaurações por mês**, e só **1 dia perdido** por vez (o de ontem). Faltar 2 dias seguidos zera a sequência, sem restauração.
   - **A decidir:** (1) se a restauração é automática ao abrir o app depois de faltar, ou a pessoa escolhe usar (proposta: escolhe, para não gastar sem querer); (2) o que é cada prêmio e a tabela de dias (7, 14, 30...), incluindo quanto XP vale cada check-in; (3) aviso de lembrança, que depende de Notificações.
 - **Catálogo de espécies** (decidido em 18/12; fora do MVP): outras espécies de pinguim, cada uma com 3 estágios e o próprio nível. A pessoa escolhe o pinguim ativo e o XP vai para ele, como num Pokémon, mas sem batalhas: o objetivo é dar o que conquistar enquanto registra dieta e treino.
-  - **Base já no MVP:** o `DailyLog` grava a espécie do pinguim ativo do dia (no MVP, sempre imperador), como já grava as metas daquele momento. O XP de cada pinguim continua saindo do histórico (ADR 005), sem contador gravado. **A fazer:** a coluna, na etapa 2.
+  - **Base já no MVP:** o `DailyLog` grava a espécie do pinguim ativo do dia (no MVP, sempre imperador), como já grava as metas daquele momento. O XP de cada pinguim continua saindo do histórico (ADR 005), sem contador gravado. Coluna `DailyLog.species` (padrão `emperor`) criada em 21/12.
   - **A decidir:** como desbloquear as outras espécies (ideias: **baús com ovos**, descritos abaixo; moedas; chegar ao nível 20 da anterior; sequência de check-in); se a troca de pinguim ativo tem limite; o que fazer com o XP de um pinguim que já está no máximo.
+- **Apelido do pinguim** (decidido em 21/12; fora do MVP): a pessoa dá um nome próprio ao pinguim (ex.: "Pingo", "Floco"), com um nome sugerido e um botão para sortear outro, sem travar quem não quiser escolher. No MVP o app mostra só a espécie (pinguim-imperador). Proposta para quando entrar: tabela `UserPenguin` (usuário, espécie, apelido, data em que chocou), que também leva para a API a marca de "ovo chocado" (hoje guardada só no celular) e serve de base à tabela de desbloqueios dos baús. Apelido validado na API (1 a 20 caracteres, sem caracteres de controle), só o dono vê, fora dos logs.
 - **Baús e ovos de pinguim** (ideia de 20/12; fora do MVP; é a forma de ganhar espécies do catálogo acima): a pessoa abre **baús com ovos** e cada um sorteia um pinguim para desbloquear. Cada espécie ganha uma **raridade**: comum, incomum, raro, épico, lendário, etc. (a lista final e os nomes ficam para decidir). Pinguins mais raros saem com menos chance.
   - **Depende de:** catálogo de espécies (cada espécie com 3 estágios e o próprio nível) e moedas (o jogo precisa existir). Sem eles não há o que sortear nem como ganhar baús.
   - **Regra para não fugir do resto do app:** o sorteio é feito **pela API**, nunca no celular (senão dá para forçar o resultado), e cada abertura vira uma linha num extrato, como as moedas. O pinguim ganho entra numa tabela de desbloqueios do usuário, apagada junto com a conta e incluída em "Exportar".
@@ -337,7 +342,7 @@ Tudo em JSON. As rotas de `/auth` são abertas (menos sair); as outras exigem se
   - **Quais espécies entram** (decidido em 20/12, para depois): na vida real existem cerca de **18 espécies** de pinguim (pesquisa do dono), e elas formam a primeira leva do catálogo. Depois delas vêm **espécies exclusivas do HappyFit**, que não existem na natureza e só este app terá, para o catálogo continuar crescendo. Nada disso entra antes de o MVP, as moedas e o catálogo existirem. Cada espécie nova precisa dos 3 estágios (seção 5) e de uma raridade.
   - **Pinguim repetido** (direção de 20/12, **ainda não decidido**): se o baú sortear um pinguim que a pessoa já tem, há dois caminhos: (a) ela **ganha uma recompensa** (moedas, ou outra coisa) **que depende da raridade** do pinguim, e quanto mais raro, maior; (b) o sorteio **nunca repete**, só sai pinguim que ela ainda não tem. A preferência do dono é o caminho (a), repetir e dar recompensa. Trade-off: (a) faz o baú sempre valer algo, mas gera moedas que pedem controle da economia; (b) é mais simples de explicar, mas o baú fica inútil quando a pessoa completa a coleção, e a raridade perde sentido porque os pinguins comuns acabam primeiro. A tabela de recompensas por raridade fica para quando as moedas existirem.
   - **A decidir:** (1) quais dias do check-in dão baú e o preço de um baú em moedas (depende da tabela de prêmios e da economia das moedas, itens acima); (2) novas formas de ganhar baús; (3) a lista de raridades e a chance de cada uma; (4) a decisão final do pinguim repetido e a recompensa de cada raridade; (5) o que cada tipo novo de baú muda nas chances; (6) **baú nunca comprado com dinheiro real**: sorteio pago tem regras próprias (e risco de aprovação nas lojas), então a proposta é só moedas ganhas no uso, o que mantém o app fora de pagamentos.
-- **Moedas por nível** (decidido em 18/12): cada nível do pinguim dá moedas de recompensa, junto com as do check-in. Quanto dá e o que se compra ficam para quando o jogo existir; não há moeda no MVP.
+- **Moedas por nível** (decidido em 18/12): cada nível do pinguim dá moedas de recompensa, junto com as do check-in. **Uma moeda só** (a padrão do jogo, usada para comprar tudo) e **sem nome por enquanto**: no app e na especificação chama-se só "moeda". A arte está pronta (20/12): moeda dourada em 3/4 com a patinha do logo em relevo no centro liso, em `docs/assets/moeda/final`. A patinha só se lê a partir de uns 32 px; abaixo disso usar `moeda-lisa.png`. Quanto dá e o que se compra ficam para quando o jogo existir; não há moeda no MVP.
 - **Sequência semanal** (com "cubo de gelo") e **ciclos de 8 semanas** com resumo.
 - **Portfólio:** repositório público, README com prints e conta de demonstração.
 - **Pinguim em 3D** (ideia de 18/12, fora do MVP): um protótipo em Three.js mostrou o visual possível (estágios, gorro, cachecol, óculos, acenar e dançar). Vantagens: girar o pinguim e vestir sem redesenhar. Riscos: bateria, aquecimento e tamanho do APK, que ferem a regra de desempenho (seção 3). Só considerar depois do MVP e testando em Android simples. Roupas por camadas no 2D também funcionam, já que o pinguim aparece de frente.
@@ -350,5 +355,5 @@ Tudo em JSON. As rotas de `/auth` são abertas (menos sair); as outras exigem se
 2. **Região dos servidores:** o Neon foi criado em Virgínia (EUA, `us-east-1`); a API na Vercel fica na mesma região.
 3. **Identificador do app** (nome neutro, a escolher): antes de configurar o login do Google.
 4. **CI/CD:** o que o GitHub roda e como a API e o app são publicados.
-5. **Estágios do pinguim:** os níveis de corte (proposta: 1, 5 e 12), as cores e se ainda há "fases" (os 5 traços do anel) dentro de cada estágio. Decidir ao desenhar as telas.
-6. **Como animar o pinguim:** Rive ou quadros. Teste de uma hora: separar o Filhote em 5 ou 6 peças com fundo transparente, montar respirar e piscar no Rive e comparar com o vídeo atual. A confirmar: o que o plano grátis do Rive permite exportar.
+5. ~~**Estágios do pinguim**~~: decidido em 21/12: 1, 5 e 12, sem fases (seção 5).
+6. **Como animar o pinguim:** no MVP, por camadas (decidido em 21/12). Fica em aberto se o Rive substitui depois. Teste de uma hora: separar o Filhote em 5 ou 6 peças com fundo transparente, montar respirar e piscar no Rive e comparar com o vídeo atual. A confirmar: o que o plano grátis do Rive permite exportar.
