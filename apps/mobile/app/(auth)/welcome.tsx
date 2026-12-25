@@ -1,4 +1,3 @@
-import { useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Alert, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
@@ -20,7 +19,6 @@ function announceSoon(feature: string) {
 
 export default function WelcomeScreen() {
   const { height } = useWindowDimensions();
-  const { sheet } = useLocalSearchParams<{ sheet?: string }>();
   const [lastMethod, setLastMethod] = useState<SignInMethod | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [sheetMode, setSheetMode] = useState<AuthMode>("sign-in");
@@ -29,12 +27,6 @@ export default function WelcomeScreen() {
   useEffect(() => {
     void readLastSignIn().then(setLastMethod);
   }, []);
-
-  useEffect(() => {
-    if (sheet !== "sign-in" && sheet !== "sign-up") return;
-    setSheetMode(sheet);
-    setSheetOpen(true);
-  }, [sheet]);
 
   function openSheet() {
     setSheetMode("sign-in");

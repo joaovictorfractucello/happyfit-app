@@ -6,12 +6,12 @@ export function TextLink({ label, onPress }: { label: string; onPress: () => voi
   const ink = useInk();
   return (
     <Pressable accessibilityRole="link" onPress={onPress} style={styles.link}>
-      <Text style={[styles.label, { color: ink.accent }]}>{label}</Text>
+      <Text style={[styles.label, { color: ink.textMuted }]}>{label}</Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   link: { minHeight: 44, alignItems: "center", justifyContent: "center" },
-  label: { fontFamily: fonts.semiBold, fontSize: 15 },
+  label: { fontFamily: fonts.medium, fontSize: 13 },
 });

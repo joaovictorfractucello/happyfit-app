@@ -17,8 +17,10 @@ export default function EditNameScreen() {
   const updateName = useUpdateName();
   const [name, setName] = useState(account.data?.name ?? "");
   const [fieldError, setFieldError] = useState<string>();
+  const [attempt, setAttempt] = useState(0);
 
   function save() {
+    setAttempt((current) => current + 1);
     const parsed = updateNameSchema.safeParse({ name });
     if (!parsed.success) {
       setFieldError("Digite seu nome (de 2 a 80 letras).");
@@ -37,11 +39,13 @@ export default function EditNameScreen() {
       <FormHeader title="Seu nome" />
       <Field
         label="Nome"
+        placeholder="Como quer ser chamado"
         value={name}
         onChangeText={(text) => {
           setName(text);
           setFieldError(undefined);
         }}
+        shakeOn={attempt}
         error={fieldError}
         autoCapitalize="words"
         autoComplete="name"

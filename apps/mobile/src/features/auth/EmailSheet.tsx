@@ -23,23 +23,35 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { InkProvider, useInk } from "../../ui/ink";
-import { colors, fonts, radius, spacing } from "../../ui/theme";
+import { fonts, radius, spacing } from "../../ui/theme";
+import { CheckEmailForm } from "./CheckEmailForm";
+import { ForgotPasswordForm } from "./ForgotPasswordForm";
+import { SheetHeader } from "./SheetHeader";
 import { SignInForm } from "./SignInForm";
 import { SignUpForm } from "./SignUpForm";
 
-export type AuthMode = "sign-in" | "sign-up";
+export type AuthMode = "sign-in" | "sign-up" | "forgot-password" | "check-email";
+type FormMode = Extract<AuthMode, "sign-in" | "sign-up">;
 
 const DRAWER_EASING = Easing.bezier(0.32, 0.72, 0, 1);
 const OPEN_MS = 480;
 const CLOSE_MS = 300;
 const RESIZE_MS = 280;
 const SHADOW_ROOM = 40;
-const SWITCH_PADDING = 4;
-const MODES: AuthMode[] = ["sign-in", "sign-up"];
-const MODE_LABELS: Record<AuthMode, string> = { "sign-in": "Entrar", "sign-up": "Criar conta" };
-const MODE_SUBTITLES: Record<AuthMode, string> = {
-  "sign-in": "Bem-vindo de volta. Seu pinguim sentiu sua falta.",
-  "sign-up": "Leva menos de um minuto.",
+const MIN_HEIGHT_RATIO = 0.66;
+const COPY: Record<FormMode, { title: string; subtitle: string; ask: string; other: string }> = {
+  "sign-in": {
+    title: "Bem-vindo de volta",
+    subtitle: "Seu pinguim sentiu sua falta.",
+    ask: "Ainda não tem conta?",
+    other: "Criar conta",
+  },
+  "sign-up": {
+    title: "Criar conta",
+    subtitle: "Leva menos de um minuto.",
+    ask: "Já tem conta?",
+    other: "Entrar",
+  },
 };
 
 type EmailSheetProps = {
@@ -57,6 +69,14 @@ export function EmailSheet({ open, mode, onModeChange, onClose }: EmailSheetProp
   const sheetHeight = useSharedValue(windowHeight);
   const [screenFocused, setScreenFocused] = useState(true);
   const active = open && screenFocused;
+  const [pendingEmail, setPendingEmail] = useState("");
+  const secondary = mode === "forgot-password" || mode === "check-email";
+  const backToSignIn = useCallback(() => onModeChange("sign-in"), [onModeChange]);
+
+  function awaitConfirmation(email: string) {
+    setPendingEmail(email);
+    onModeChange("check-email");
+  }
 
   useFocusEffect(
     useCallback(() => {
@@ -76,22 +96,27 @@ export function EmailSheet({ open, mode, onModeChange, onClose }: EmailSheetProp
   useEffect(() => {
     if (!active) return;
     const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
-      onClose();
+      if (secondary) backToSignIn();
+      else onClose();
       return true;
     });
     return () => subscription.remove();
-  }, [active, onClose]);
+  }, [active, secondary, backToSignIn, onClose]);
 
   const backdropStyle = useAnimatedStyle(() => ({ opacity: progress.value }));
-  const sheetStyle = useAnimatedStyle(() => ({
-    maxHeight: windowHeight - keyboard.height.value - insets.top - spacing.md,
-    transform: [
-      {
-        translateY:
-          (1 - progress.value) * (sheetHeight.value + SHADOW_ROOM) - keyboard.height.value,
-      },
-    ],
-  }));
+  const sheetStyle = useAnimatedStyle(() => {
+    const maxHeight = windowHeight - keyboard.height.value - insets.top - spacing.md;
+    return {
+      maxHeight,
+      minHeight: Math.min(windowHeight * MIN_HEIGHT_RATIO, maxHeight),
+      transform: [
+        {
+          translateY:
+            (1 - progress.value) * (sheetHeight.value + SHADOW_ROOM) - keyboard.height.value,
+        },
+      ],
+    };
+  });
   const contentStyle = useAnimatedStyle(() => ({
     opacity: interpolate(progress.value, [0.4, 1], [0, 1], Extrapolation.CLAMP),
     transform: [
@@ -121,7 +146,7 @@ export function EmailSheet({ open, mode, onModeChange, onClose }: EmailSheetProp
         onLayout={(event) => {
           sheetHeight.value = event.nativeEvent.layout.height;
         }}
-        style={[styles.sheet, { paddingBottom: insets.bottom + spacing.md }, sheetStyle]}
+        style={[styles.sheet, { paddingBottom: insets.bottom + spacing.xl }, sheetStyle]}
       >
         <Pressable
           onPress={onClose}
@@ -134,15 +159,35 @@ export function EmailSheet({ open, mode, onModeChange, onClose }: EmailSheetProp
 
         <InkProvider tone="light">
           <Animated.View style={[styles.content, contentStyle]}>
-            <ModeSwitch mode={mode} onChange={onModeChange} />
-            <Subtitle text={MODE_SUBTITLES[mode]} />
             <ScrollView
               style={styles.scroll}
+              contentContainerStyle={styles.scrollContent}
               keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={false}
             >
               <Animated.View key={mode} entering={FadeIn.duration(220)}>
-                {mode === "sign-in" ? <SignInForm /> : <SignUpForm />}
+                {mode === "forgot-password" ? <ForgotPasswordForm onBack={backToSignIn} /> : null}
+                {mode === "check-email" ? (
+                  <CheckEmailForm email={pendingEmail} onBack={backToSignIn} />
+                ) : null}
+                {mode === "sign-in" || mode === "sign-up" ? (
+                  <>
+                    <SheetHeader title={COPY[mode].title} subtitle={COPY[mode].subtitle} />
+                    {mode === "sign-in" ? (
+                      <SignInForm
+                        onForgotPassword={() => onModeChange("forgot-password")}
+                        onEmailNotVerified={awaitConfirmation}
+                      />
+                    ) : (
+                      <SignUpForm onRegistered={awaitConfirmation} />
+                    )}
+                    <ModeFooter
+                      ask={COPY[mode].ask}
+                      action={COPY[mode].other}
+                      onPress={() => onModeChange(mode === "sign-in" ? "sign-up" : "sign-in")}
+                    />
+                  </>
+                ) : null}
               </Animated.View>
             </ScrollView>
           </Animated.View>
@@ -152,60 +197,22 @@ export function EmailSheet({ open, mode, onModeChange, onClose }: EmailSheetProp
   );
 }
 
-function Subtitle({ text }: { text: string }) {
+function ModeFooter({
+  ask,
+  action,
+  onPress,
+}: {
+  ask: string;
+  action: string;
+  onPress: () => void;
+}) {
   const ink = useInk();
-  return <Text style={[styles.subtitle, { color: ink.textMuted }]}>{text}</Text>;
-}
-
-function ModeSwitch({ mode, onChange }: { mode: AuthMode; onChange: (mode: AuthMode) => void }) {
-  const ink = useInk();
-  const [width, setWidth] = useState(0);
-  const position = useSharedValue(mode === "sign-in" ? 0 : 1);
-  const segmentWidth = (width - SWITCH_PADDING * 2) / 2;
-
-  useEffect(() => {
-    position.value = withTiming(mode === "sign-in" ? 0 : 1, {
-      duration: RESIZE_MS,
-      easing: DRAWER_EASING,
-    });
-  }, [mode, position]);
-
-  const pillStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: position.value * segmentWidth }],
-  }));
-
   return (
-    <View
-      accessibilityRole="tablist"
-      style={styles.switch}
-      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
-    >
-      {width > 0 ? (
-        <Animated.View style={[styles.pill, { width: segmentWidth }, pillStyle]} />
-      ) : null}
-      {MODES.map((option) => {
-        const selected = option === mode;
-        return (
-          <Pressable
-            key={option}
-            accessibilityRole="tab"
-            accessibilityState={{ selected }}
-            onPress={() => onChange(option)}
-            style={styles.segment}
-          >
-            <Text
-              style={[
-                styles.segmentLabel,
-                { color: selected ? ink.text : ink.textMuted },
-                selected && styles.segmentLabelSelected,
-              ]}
-            >
-              {MODE_LABELS[option]}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </View>
+    <Pressable accessibilityRole="button" onPress={onPress} style={styles.footer}>
+      <Text style={[styles.footerText, { color: ink.textMuted }]}>
+        {ask} <Text style={[styles.footerAction, { color: ink.text }]}>{action}</Text>
+      </Text>
+    </Pressable>
   );
 }
 
@@ -226,31 +233,12 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: -8 },
     elevation: 16,
   },
-  content: { flexShrink: 1, gap: spacing.md },
-  subtitle: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 22 },
-  scroll: { flexGrow: 0, flexShrink: 1 },
-  switch: {
-    flexDirection: "row",
-    padding: SWITCH_PADDING,
-    borderRadius: radius.pill,
-    backgroundColor: "#EEF3F7",
-  },
-  pill: {
-    position: "absolute",
-    top: SWITCH_PADDING,
-    bottom: SWITCH_PADDING,
-    left: SWITCH_PADDING,
-    borderRadius: radius.pill,
-    backgroundColor: "#FFFFFF",
-    shadowColor: colors.night,
-    shadowOpacity: 0.12,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 2,
-  },
-  segment: { flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center" },
-  segmentLabel: { fontFamily: fonts.semiBold, fontSize: 15 },
-  segmentLabelSelected: { fontFamily: fonts.bold },
+  content: { flexGrow: 1, flexShrink: 1, gap: spacing.md },
+  footer: { minHeight: 48, alignItems: "center", justifyContent: "center", marginTop: spacing.sm },
+  footerText: { fontFamily: fonts.regular, fontSize: 13 },
+  footerAction: { fontFamily: fonts.bold },
+  scroll: { flexGrow: 1, flexShrink: 1 },
+  scrollContent: { flexGrow: 1, justifyContent: "center" },
   handleArea: { alignItems: "center", paddingTop: spacing.sm + 4, paddingBottom: spacing.md },
   handle: { width: 40, height: 5, borderRadius: radius.pill, backgroundColor: "#C9D4DC" },
 });

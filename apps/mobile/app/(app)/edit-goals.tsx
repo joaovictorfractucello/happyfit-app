@@ -72,6 +72,7 @@ export default function EditGoalsScreen() {
             setTexts((current) => ({ ...current, [key]: text }));
             setErrors({});
           }}
+          shakeOn={errors}
           error={errors[key]}
           keyboardType="number-pad"
           maxLength={5}

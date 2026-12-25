@@ -1,6 +1,5 @@
 import { registerSchema } from "@happyfit/shared";
 import { useMutation } from "@tanstack/react-query";
-import { useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { FormError } from "./AuthHeader";
@@ -12,8 +11,7 @@ import { CheckRow } from "../../ui/CheckRow";
 import { Field } from "../../ui/Field";
 import { spacing } from "../../ui/theme";
 
-export function SignUpForm() {
-  const router = useRouter();
+export function SignUpForm({ onRegistered }: { onRegistered: (email: string) => void }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -26,7 +24,7 @@ export function SignUpForm() {
     mutationFn: authApi.register,
     onSuccess: (_result, variables) => {
       pendingCredentials.hold({ email: variables.email, password: variables.password });
-      router.push({ pathname: "/check-email", params: { email: variables.email } });
+      onRegistered(variables.email);
     },
     onError: (error) => setFormError(describeError(error)),
   });
@@ -46,26 +44,34 @@ export function SignUpForm() {
     <View style={styles.form}>
       <Field
         label="Nome"
+        placeholder="Como quer ser chamado"
+        icon="user"
         value={name}
         onChangeText={setName}
         autoCapitalize="words"
         autoComplete="name"
         textContentType="name"
         maxLength={80}
+        shakeOn={fieldErrors}
         error={fieldErrors.name}
       />
       <Field
         label="E-mail"
+        placeholder="seu@email.com"
+        icon="mail"
         value={email}
         onChangeText={setEmail}
         keyboardType="email-address"
         autoCapitalize="none"
         autoComplete="email"
         textContentType="emailAddress"
+        shakeOn={fieldErrors}
         error={fieldErrors.email}
       />
       <Field
         label="Senha"
+        placeholder="Pelo menos 8 caracteres"
+        icon="lock"
         value={password}
         onChangeText={setPassword}
         secureTextEntry
@@ -73,14 +79,23 @@ export function SignUpForm() {
         autoComplete="new-password"
         textContentType="newPassword"
         maxLength={128}
+        shakeOn={fieldErrors}
         error={fieldErrors.password}
       />
-      <CheckRow label="Tenho 18 anos ou mais" checked={age18} onToggle={() => setAge18(!age18)} />
+      <CheckRow
+        label="Tenho 18 anos ou mais"
+        checked={age18}
+        onToggle={() => setAge18(!age18)}
+        error={fieldErrors.age18}
+        shakeOn={fieldErrors}
+      />
       {fieldErrors.age18 ? <FormError message={fieldErrors.age18} /> : null}
       <CheckRow
         label="Li e aceito os termos de uso e a política de privacidade"
         checked={terms}
         onToggle={() => setTerms(!terms)}
+        error={fieldErrors.terms}
+        shakeOn={fieldErrors}
       />
       {fieldErrors.terms ? <FormError message={fieldErrors.terms} /> : null}
       <FormError message={formError} />

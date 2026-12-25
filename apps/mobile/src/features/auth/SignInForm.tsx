@@ -1,6 +1,5 @@
 import { loginSchema } from "@happyfit/shared";
 import { useMutation } from "@tanstack/react-query";
-import { useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { FormError } from "./AuthHeader";
@@ -14,8 +13,12 @@ import { Field } from "../../ui/Field";
 import { spacing } from "../../ui/theme";
 import { TextLink } from "../../ui/TextLink";
 
-export function SignInForm() {
-  const router = useRouter();
+type SignInFormProps = {
+  onForgotPassword: () => void;
+  onEmailNotVerified: (email: string) => void;
+};
+
+export function SignInForm({ onForgotPassword, onEmailNotVerified }: SignInFormProps) {
   const { signIn } = useSession();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -31,7 +34,7 @@ export function SignInForm() {
     onError: (error, variables) => {
       if (isEmailNotVerified(error)) {
         pendingCredentials.hold(variables);
-        router.push({ pathname: "/check-email", params: { email: variables.email } });
+        onEmailNotVerified(variables.email);
         return;
       }
       setFormError(describeError(error));
@@ -53,16 +56,21 @@ export function SignInForm() {
     <View style={styles.form}>
       <Field
         label="E-mail"
+        placeholder="seu@email.com"
+        icon="mail"
         value={email}
         onChangeText={setEmail}
         keyboardType="email-address"
         autoCapitalize="none"
         autoComplete="email"
         textContentType="emailAddress"
+        shakeOn={fieldErrors}
         error={fieldErrors.email}
       />
       <Field
         label="Senha"
+        placeholder="Sua senha"
+        icon="lock"
         value={password}
         onChangeText={setPassword}
         secureTextEntry
@@ -71,15 +79,19 @@ export function SignInForm() {
         textContentType="password"
         returnKeyType="go"
         onSubmitEditing={submit}
+        shakeOn={fieldErrors}
         error={fieldErrors.password ? "Digite sua senha." : undefined}
       />
+      <View style={styles.forgot}>
+        <TextLink label="Esqueci minha senha" onPress={onForgotPassword} />
+      </View>
       <FormError message={formError} />
       <Button label="Entrar" onPress={submit} loading={login.isPending} />
-      <TextLink label="Esqueci a senha" onPress={() => router.push("/forgot-password")} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   form: { gap: spacing.md },
+  forgot: { alignSelf: "flex-end", marginTop: -spacing.sm },
 });

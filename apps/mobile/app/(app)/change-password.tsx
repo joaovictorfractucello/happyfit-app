@@ -59,8 +59,10 @@ export default function ChangePasswordScreen() {
       <FormHeader title="Trocar senha" subtitle="Os outros aparelhos serão desconectados." />
       <Field
         label="Senha atual"
+        placeholder="A senha que você usa hoje"
         value={current}
         onChangeText={edit(setCurrent)}
+        shakeOn={errors}
         error={errors.current}
         secureTextEntry
         autoCapitalize="none"
@@ -70,8 +72,10 @@ export default function ChangePasswordScreen() {
       />
       <Field
         label="Nova senha"
+        placeholder="Pelo menos 8 caracteres"
         value={next}
         onChangeText={edit(setNext)}
+        shakeOn={errors}
         error={errors.next}
         secureTextEntry
         autoCapitalize="none"
@@ -81,8 +85,10 @@ export default function ChangePasswordScreen() {
       />
       <Field
         label="Repita a nova senha"
+        placeholder="Digite a nova senha de novo"
         value={repeat}
         onChangeText={edit(setRepeat)}
+        shakeOn={errors}
         error={errors.repeat}
         secureTextEntry
         autoCapitalize="none"

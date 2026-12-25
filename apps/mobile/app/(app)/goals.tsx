@@ -118,6 +118,7 @@ export default function GoalsScreen() {
   const [activity, setActivity] = useState<Activity | null>(null);
   const [birthText, setBirthText] = useState("");
   const [birthError, setBirthError] = useState<string | undefined>();
+  const [birthAttempt, setBirthAttempt] = useState(0);
   const [heightCm, setHeightCm] = useState(170);
   const [weightKg, setWeightKg] = useState(70);
   const [goals, setGoals] = useState<Goals | null>(null);
@@ -174,6 +175,7 @@ export default function GoalsScreen() {
     const birth = validateBirthDate(birthText);
     if ("error" in birth) {
       setBirthError(birth.error);
+      setBirthAttempt((current) => current + 1);
       return;
     }
     setBirthError(undefined);
@@ -287,12 +289,14 @@ export default function GoalsScreen() {
       {step === "birth" && (
         <Field
           label="Data de nascimento"
+          placeholder="dd/mm/aaaa"
           value={birthText}
           onChangeText={(text) => setBirthText(maskBirthDate(text))}
           keyboardType="number-pad"
           maxLength={10}
           returnKeyType="next"
           onSubmitEditing={submitBirthDate}
+          shakeOn={birthAttempt}
           error={birthError}
         />
       )}
