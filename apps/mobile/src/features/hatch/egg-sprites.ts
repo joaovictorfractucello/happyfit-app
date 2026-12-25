@@ -6,7 +6,9 @@ import shellBottom from "../../../assets/hatch/shell-bottom.png";
 import shellTop from "../../../assets/hatch/shell-top.png";
 
 export const EGG_FRAMES = [egg0, egg1, egg2, egg3] as const;
+export const FULLY_CRACKED = egg3;
 export const SHELL_TOP = shellTop;
 export const SHELL_BOTTOM = shellBottom;
 
 export const EGG_SPRITE_ASPECT_RATIO = 996 / 668;
+export const EGG_CENTER_Y = 0.57;

@@ -6,6 +6,7 @@ import { authApi } from "../../../src/features/auth/auth-api";
 import { useSession } from "../../../src/features/auth/session";
 import { formatInteger, formatLiters } from "../../../src/features/day/format";
 import { useResetHatched } from "../../../src/features/hatch/hatch-store";
+import { RARITIES, RARITY_LOOKS } from "../../../src/features/hatch/rarity";
 import { Stroke } from "../../../src/features/home/HomeIcons";
 import { SnowBackdrop } from "../../../src/ui/SnowBackdrop";
 import { colors, fonts, spacing } from "../../../src/ui/theme";
@@ -89,11 +90,24 @@ export default function ProfileScreen() {
             ) : (
               <Text style={styles.muted}>Você entra com o Google, sem senha no app.</Text>
             )}
-            {__DEV__ ? (
-              <Row label="Chocar de novo (só em teste)" onPress={() => void replayHatching()} />
-            ) : null}
             <Row label="Sair" color={colors.danger} onPress={confirmLeave} />
           </View>
+
+          {__DEV__ ? (
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Testar ovos</Text>
+              <Text style={styles.muted}>Só aparece em desenvolvimento.</Text>
+              {RARITIES.map((rarity) => (
+                <Row
+                  key={rarity}
+                  label={RARITY_LOOKS[rarity].label}
+                  color={RARITY_LOOKS[rarity].color}
+                  onPress={() => router.push({ pathname: "/hatch", params: { rarity } })}
+                />
+              ))}
+              <Row label="Primeiro ovo da conta" onPress={() => void replayHatching()} />
+            </View>
+          ) : null}
         </ScrollView>
       </SafeAreaView>
     </View>

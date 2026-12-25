@@ -28,7 +28,9 @@ function idleWobble() {
   );
 }
 
-export function Egg({ width, stage }: { width: number; stage: number }) {
+type EggProps = { width: number; stage: number; still: boolean; onShown: () => void };
+
+export function Egg({ width, stage, still, onShown }: EggProps) {
   const reducedMotion = useReducedMotion();
   const tilt = useSharedValue(0);
   const squash = useSharedValue(1);
@@ -55,6 +57,12 @@ export function Egg({ width, stage }: { width: number; stage: number }) {
     );
   }, [stage, reducedMotion, squash, tilt]);
 
+  useEffect(() => {
+    if (!still) return;
+    tilt.value = withTiming(0, { duration: 200 });
+    squash.value = withTiming(1, { duration: 200 });
+  }, [still, squash, tilt]);
+
   const eggStyle = useAnimatedStyle(() => ({
     transform: [
       { translateY: (1 - squash.value) * height * 0.3 },
@@ -68,7 +76,12 @@ export function Egg({ width, stage }: { width: number; stage: number }) {
     <Animated.View style={[{ width, height, transformOrigin: "bottom" }, eggStyle]}>
       {EGG_FRAMES.map((frame, index) => (
         <View key={index} style={[StyleSheet.absoluteFill, { opacity: index === stage ? 1 : 0 }]}>
-          <Image source={frame} style={StyleSheet.absoluteFill} contentFit="contain" />
+          <Image
+            source={frame}
+            style={StyleSheet.absoluteFill}
+            contentFit="contain"
+            onDisplay={index === 0 ? onShown : undefined}
+          />
         </View>
       ))}
     </Animated.View>
