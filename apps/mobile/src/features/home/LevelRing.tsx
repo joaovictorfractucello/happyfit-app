@@ -38,7 +38,11 @@ export function LevelRing({ levels, reactionKey }: LevelRingProps) {
           trackColor={colors.line}
         />
         <View style={[styles.penguin, { paddingBottom: size * PENGUIN_BOTTOM_SHARE }]}>
-          <Penguin mood="idle" size={size * PENGUIN_SHARE} reactionKey={reactionKey} />
+          <Penguin
+            stage={levels?.stage.id ?? "filhote"}
+            size={size * PENGUIN_SHARE}
+            reactionKey={reactionKey}
+          />
         </View>
       </View>
       <Text style={styles.title}>

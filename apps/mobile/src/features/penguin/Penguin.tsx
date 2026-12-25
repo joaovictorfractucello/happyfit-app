@@ -1,5 +1,7 @@
+import type { PenguinStage } from "@happyfit/shared";
 import { Image } from "expo-image";
 import { useEffect, useState } from "react";
+import { StyleSheet } from "react-native";
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -10,46 +12,37 @@ import Animated, {
   withSpring,
   withTiming,
 } from "react-native-reanimated";
-import SWAY from "../../../assets/penguin/balanco-leve.webp";
-import DANCE from "../../../assets/penguin/danca-leve.webp";
-import BLINK from "../../../assets/penguin/filhote-piscando.png";
-import STILL from "../../../assets/penguin/filhote.png";
+import { STAGE_LOOKS, type StageLook } from "./penguin-stages";
 
-const STILL_ASPECT_RATIO = 450 / 577;
+const BREATH_MS = 1800;
+const BREATH_EASING = Easing.bezier(0.42, 0, 0.58, 1);
+const BREATH_WIDEN = 0.015;
+const BREATH_STRETCH = 0.03;
 const BLINK_DURATION_MS = 140;
 const BLINK_MIN_GAP_MS = 2500;
 const BLINK_EXTRA_GAP_MS = 2500;
 
 type PenguinProps = {
-  mood: "idle" | "sway" | "dance";
+  stage: PenguinStage["id"];
   size: number;
+  look?: StageLook;
   reactionKey?: number;
 };
 
-export function Penguin({ mood, size, reactionKey = 0 }: PenguinProps) {
-  if (mood === "idle") return <IdlePenguin size={size} reactionKey={reactionKey} />;
-  return (
-    <Image
-      accessibilityLabel="Filhote, o pinguim do HappyFit"
-      source={mood === "dance" ? DANCE : SWAY}
-      style={{ width: size, height: size }}
-      contentFit="contain"
-    />
-  );
-}
-
-function IdlePenguin({ size, reactionKey }: { size: number; reactionKey: number }) {
+export function Penguin({ stage, size, look = STAGE_LOOKS[stage], reactionKey = 0 }: PenguinProps) {
+  const { source, blinkSource, aspectRatio, heightScale } = look;
+  const height = size * heightScale;
   const reducedMotion = useReducedMotion();
   const [blinking, setBlinking] = useState(false);
-  const breath = useSharedValue(1);
+  const breath = useSharedValue(0);
   const hop = useSharedValue(0);
 
   useEffect(() => {
     if (reducedMotion) return;
     breath.value = withRepeat(
       withSequence(
-        withTiming(1.025, { duration: 1800, easing: Easing.inOut(Easing.quad) }),
-        withTiming(1, { duration: 1800, easing: Easing.inOut(Easing.quad) }),
+        withTiming(1, { duration: BREATH_MS, easing: BREATH_EASING }),
+        withTiming(0, { duration: BREATH_MS, easing: BREATH_EASING }),
       ),
       -1,
     );
@@ -80,23 +73,29 @@ function IdlePenguin({ size, reactionKey }: { size: number; reactionKey: number 
   useEffect(() => {
     if (reactionKey === 0 || reducedMotion) return;
     hop.value = withSequence(
-      withTiming(-size * 0.06, { duration: 120, easing: Easing.out(Easing.quad) }),
+      withTiming(-height * 0.06, { duration: 120, easing: Easing.out(Easing.quad) }),
       withSpring(0, { damping: 9, stiffness: 220 }),
     );
-  }, [reactionKey, reducedMotion, hop, size]);
+  }, [reactionKey, reducedMotion, hop, height]);
 
   const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: hop.value }, { scale: breath.value }],
+    transform: [
+      { translateY: hop.value },
+      { scaleX: 1 + breath.value * BREATH_WIDEN },
+      { scaleY: 1 + breath.value * BREATH_STRETCH },
+    ],
   }));
 
   return (
-    <Animated.View style={animatedStyle}>
+    <Animated.View style={[styles.fromFeet, animatedStyle]}>
       <Image
-        accessibilityLabel="Filhote, o pinguim do HappyFit"
-        source={blinking ? BLINK : STILL}
-        style={{ width: size * STILL_ASPECT_RATIO, height: size }}
+        accessibilityLabel={`Pinguim do HappyFit, estágio ${stage}`}
+        source={blinking ? blinkSource : source}
+        style={{ width: height * aspectRatio, height }}
         contentFit="contain"
       />
     </Animated.View>
   );
 }
+
+const styles = StyleSheet.create({ fromFeet: { transformOrigin: "50% 100%" } });
