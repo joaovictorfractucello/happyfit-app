@@ -36,7 +36,7 @@ Sem confirmar o e-mail e sem o consentimento, o app não abre. As metas podem se
 | Aba | O que tem |
 |---|---|
 | **Início** | Anel de nível com pinguim e estágio; calorias em número grande com barra; os três pilares; macros; refeições do dia; água, creatina e sono |
-| **Registrar** | Câmera ao vivo, galeria ou escrever o prato; conferir e corrigir antes de salvar |
+| **Registrar** | Câmera ao vivo ocupando a aba, com galeria e escrever; prévia da foto com um campo opcional; espera com uma varredura de luz sobre a foto; conferir e corrigir antes de salvar. "Digitar os valores" sempre disponível |
 | **Evolução** | Gráfico de peso e de abdômen; gráfico das calorias dos últimos 7 dias; medir e salvar; histórico; aviso de peso |
 | **Perfil** | Meus dados, trocar nome e senha, metas, recalcular, exportar dados, sair, excluir conta, termos e política |
 
@@ -168,6 +168,7 @@ Base: o repositório `daily-coffee-store` (`auth.service.ts`, `session.service.t
 | E-mails (confirmação, recuperação) | 3 por endereço e 10 por IP por hora |
 | Usar link do e-mail | 10 por IP a cada 15 min |
 | Troca de senha | 5 por usuário a cada 15 min |
+| Análise por IA | 10 por usuário a cada 15 min, além da cota do dia |
 | Qualquer escrita de dados | 60 por usuário a cada 15 min |
 
 ## 7. Privacidade (LGPD)
@@ -182,7 +183,8 @@ Base: o repositório `daily-coffee-store` (`auth.service.ts`, `session.service.t
 | IP e id do usuário nos registros de segurança | impedir ataque |
 
 - Dado de saúde é sensível: consentimento próprio, com destaque. Sem ele a API não grava esses dados.
-- Os termos avisam que, no nível gratuito, o Google **pode usar fotos e textos para melhorar os produtos dele, e pessoas podem lê-los**. Pedem para não fotografar rosto nem documentos.
+- **IA com aceite próprio** (decidido em 25/12): pedido na primeira análise e gravado pela API, que recusa a análise sem ele. Quem não aceita usa o app inteiro digitando. Retirar o aceite pelo Perfil entra na etapa 5.
+- O aviso da IA e os termos dizem que, no nível gratuito, o Google **pode usar fotos e textos para melhorar os produtos dele, e pessoas podem lê-los**. Pedem para não fotografar rosto nem documentos.
 - **Excluir conta:** pede confirmação e apaga na hora tudo daquele usuário no banco e o login no celular. Não dá para apagar o que já foi ao Gemini, e as cópias de segurança do banco expiram sozinhas.
 - **Exportar:** baixa um arquivo JSON com todos os dados da pessoa.
 - **Revogar o consentimento de saúde** (Perfil): explica que o app não funciona sem ele e leva à exclusão da conta.
@@ -201,10 +203,10 @@ apps/api         Express + Prisma
 packages/shared  validações Zod, tipos e contas (metas, níveis)
 ```
 
-- **App:** Expo Router, `StyleSheet` com tema (ADR 011), TanStack Query, react-native-svg (anel e gráficos), Reanimated (pinguim), `expo-camera`, `expo-secure-store`, login do Google nativo (pede build próprio, não roda no Expo Go).
+- **App:** Expo Router, `StyleSheet` com tema (ADR 011), TanStack Query, react-native-svg (anel e gráficos), Reanimated (pinguim), `expo-camera`, `expo-image-picker` (galeria), `expo-image-manipulator` (reduzir a foto), `expo-secure-store`, login do Google nativo (pede build próprio, não roda no Expo Go).
 - **API:** Node na Vercel, com Helmet. Rota → middleware → controller → service → Prisma. O service não conhece HTTP; repository só quando uma consulta se repetir.
 - **Banco:** Neon Postgres, pela conexão com pooler (cada chamada da Vercel abre conexão nova). O app nunca fala direto com o banco. Só dois ambientes: **desenvolvimento** e **produção**, cada um com seu banco. Sem staging (ver ADR 008). Os dois enviam e-mail de verdade; em desenvolvimento, só para os endereços listados em `EMAIL_DEV_ALLOWLIST` (os outros são descartados e registrados no log). Os testes automáticos usam uma branch descartável `test` no Neon, que não é um ambiente: nenhum app aponta para ela.
-- **IA:** Gemini, modelo Flash gratuito.
+- **IA:** Gemini, modelo `gemini-3.5-flash-lite` gratuito, chamado sem SDK (ADR 012).
 - **APK:** EAS Build gratuito.
 - **Custo zero:** o plano grátis da Vercel é para uso não comercial. Se virar produto pago, a API passa para um plano pago.
 - **Qualidade:** TypeScript, Vitest nas regras (metas, XP) e no acesso entre usuários, ESLint e Prettier.
@@ -265,12 +267,13 @@ Tudo em JSON. As rotas de `/auth` são abertas (menos sair); as outras exigem se
 | `GET /days/:date` · `PATCH /days/:date` | o dia; água, creatina e sono |
 | `GET /days?from&to` | resumo por período (gráfico) |
 | `POST /meals` · `PATCH` e `DELETE /meals/:id` | refeições |
-| `POST /analysis` | foto ou texto → estimativa, sem salvar |
+| `GET /analysis` | limite do dia e quantas análises restam |
+| `POST /analysis` | foto, texto ou os dois → estimativa, sem salvar |
 | `GET /body` · `PUT /body/:date` | peso e abdômen |
 | `GET /version` | versão atual e mínima (sem login) |
 | `GET /levels` | XP, níveis e estágio do pinguim |
 
-**Erros:** 400 dado inválido, 401 sem login, 403 sem consentimento ou conta bloqueada, 404 não existe ou não é seu, 429 limite, 500 genérico (detalhe só no log).
+**Erros:** 400 dado inválido, 401 sem login, 403 sem consentimento ou conta bloqueada, 404 não existe ou não é seu, 429 limite, 500 genérico (detalhe só no log), 503 IA indisponível.
 
 **Análise por IA**
 
@@ -279,7 +282,7 @@ Tudo em JSON. As rotas de `/auth` são abertas (menos sair); as outras exigem se
 - Ao Gemini vai só a foto ou o texto, sem nome, e-mail ou id da pessoa.
 - A resposta do Gemini é validada com Zod e com as faixas acima; fora disso, vira erro e a pessoa digita.
 - O texto da pessoa vai marcado como dado, nunca como instrução, no pedido ao Gemini.
-- A cota é reservada antes da chamada, numa operação só no banco, para duas análises ao mesmo tempo não passarem do limite. Se o Gemini falhar, a análise é devolvida.
+- A cota é reservada antes da chamada, numa operação só no banco, para duas análises ao mesmo tempo não passarem do limite. Se o Gemini falhar, a análise é devolvida; se a foto for bloqueada ou não tiver comida, não.
 
 **Limites da IA**
 
@@ -287,10 +290,10 @@ Tudo em JSON. As rotas de `/auth` são abertas (menos sair); as outras exigem se
 |---|---|---|
 | `admin` | o dono | 20, com cota reservada |
 | `pro` | quem o dono liberar | 10 |
-| `user` | todo cadastro novo | 3 |
+| `user` | todo cadastro novo | 5 |
 
-- Há também um teto diário somando todos menos o `admin`, ajustado à cota gratuita do Gemini. Os números ficam em variáveis de ambiente.
-- Acabou o limite: o registro digitado continua funcionando e o app diz quando a IA volta.
+- Há também um teto diário de 400 somando todos menos o `admin`, ajustado à cota gratuita do Gemini. Os números ficam em variáveis de ambiente.
+- Acabou o limite: o registro digitado continua funcionando e o app diz quando a IA volta. A câmera e a galeria ficam com cadeado, e "Escrever" vira "Digitar" (decidido em 26/12).
 - Planos pagos ficam para se o app virar produto.
 
 ## 11. Pronto quando

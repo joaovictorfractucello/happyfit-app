@@ -533,6 +533,78 @@
           }
         }
       ]
+    },
+    {
+      "name": "4 - Analise por IA",
+      "item": [
+        {
+          "name": "Aceitar o uso da IA",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/me/consents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "consents"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ai\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Cota do dia",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/analysis",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "analysis"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Estimar por texto (gasta 1 analise)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/analysis",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "analysis"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"1 pão francês com 2 ovos mexidos\"\n}"
+            }
+          }
+        }
+      ]
     }
   ]
 }
