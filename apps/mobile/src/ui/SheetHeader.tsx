@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
-import { useInk } from "../../ui/ink";
-import { fonts, spacing } from "../../ui/theme";
+import { useInk } from "./ink";
+import { fonts, spacing } from "./theme";
 
 export function SheetHeader({ title, subtitle }: { title: string; subtitle: string }) {
   const ink = useInk();

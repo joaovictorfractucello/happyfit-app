@@ -2,7 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { AppState, StyleSheet, Text, View } from "react-native";
 import { FormError } from "./AuthHeader";
-import { SheetHeader } from "./SheetHeader";
+import { SheetHeader } from "../../ui/SheetHeader";
 import { authApi, describeError, isEmailNotVerified } from "./auth-api";
 import { pendingCredentials } from "./pending-credentials";
 import { rememberLogin } from "./remembered-login";

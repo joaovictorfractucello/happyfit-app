@@ -8,7 +8,7 @@ import { spacing } from "../../ui/theme";
 import { TextLink } from "../../ui/TextLink";
 import { FormError } from "./AuthHeader";
 import { authApi, describeError } from "./auth-api";
-import { SheetHeader } from "./SheetHeader";
+import { SheetHeader } from "../../ui/SheetHeader";
 import { collectFieldErrors, type FieldErrors } from "./validation";
 
 export function ForgotPasswordForm({ onBack }: { onBack: () => void }) {
