@@ -1,6 +1,7 @@
 import express from "express";
 import helmet from "helmet";
 import type { Deps } from "./deps";
+import { createAnalysisRoutes } from "./features/analysis/analysis.routes";
 import { createAuthRoutes } from "./features/auth/auth.routes";
 import { createAuthService } from "./features/auth/auth.service";
 import { createDaysRoutes } from "./features/days/days.routes";
@@ -31,6 +32,8 @@ export function createApp(deps: Deps) {
     response.setHeader("Cache-Control", "no-store");
     next();
   });
+  // Before the global parser: photos need a larger body limit, applied only after authentication.
+  app.use("/analysis", createAnalysisRoutes(deps.mealEstimator));
   app.use(express.json({ limit: "100kb" }));
 
   app.use("/auth", createAuthRoutes(authService));

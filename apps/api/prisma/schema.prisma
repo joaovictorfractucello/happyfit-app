@@ -22,6 +22,7 @@ enum ConsentType {
   HEALTH
   TERMS
   AGE18
+  AI
 }
 
 enum Sex {
@@ -60,6 +61,7 @@ model User {
   profile       Profile?
   dailyLogs     DailyLog[]
   meals         Meal[]
+  aiUsage       AiUsage[]
 }
 
 model OAuthAccount {
@@ -155,6 +157,17 @@ model DailyLog {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, date])
+}
+
+model AiUsage {
+  userId String
+  date   String
+  count  Int    @default(0)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, date])
+  @@index([date])
 }
 
 model Meal {

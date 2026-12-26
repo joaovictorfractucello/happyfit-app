@@ -23,6 +23,7 @@ const CONSENT_TYPES: Record<string, ConsentType> = {
   health: "HEALTH",
   terms: "TERMS",
   age18: "AGE18",
+  ai: "AI",
 };
 
 type ConsentInput = z.output<typeof consentSchema>;

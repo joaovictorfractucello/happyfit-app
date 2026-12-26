@@ -1,4 +1,5 @@
-export type ErrorKind = "VALIDATION" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "RATE_LIMITED";
+export type ErrorKind =
+  "VALIDATION" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "RATE_LIMITED" | "UNAVAILABLE";
 
 export const STATUS_BY_KIND: Record<ErrorKind, number> = {
   VALIDATION: 400,
@@ -6,6 +7,7 @@ export const STATUS_BY_KIND: Record<ErrorKind, number> = {
   FORBIDDEN: 403,
   NOT_FOUND: 404,
   RATE_LIMITED: 429,
+  UNAVAILABLE: 503,
 };
 
 export class AppError extends Error {
@@ -111,5 +113,47 @@ export class DateOutOfWindowError extends AppError {
 export class RateLimitedError extends AppError {
   constructor(readonly retryAfterSeconds: number) {
     super("RATE_LIMITED", "RATE_LIMITED", "Muitas tentativas. Aguarde um pouco e tente de novo.");
+  }
+}
+
+export class InvalidPhotoError extends AppError {
+  constructor() {
+    super("VALIDATION", "INVALID_PHOTO", "Não consegui ler essa foto. Tente outra.");
+  }
+}
+
+export class AnalysisQuotaExceededError extends AppError {
+  constructor(limit: number) {
+    super(
+      "RATE_LIMITED",
+      "ANALYSIS_QUOTA_EXCEEDED",
+      `Suas ${limit} análises de hoje acabaram. Elas voltam à meia-noite.`,
+    );
+  }
+}
+
+export class GlobalAnalysisQuotaExceededError extends AppError {
+  constructor() {
+    super(
+      "RATE_LIMITED",
+      "GLOBAL_ANALYSIS_QUOTA_EXCEEDED",
+      "A IA chegou ao limite de hoje para todo mundo. Ela volta à meia-noite.",
+    );
+  }
+}
+
+export type AiFailureReason =
+  "not_configured" | "timeout" | "network" | "rejected" | "invalid_response";
+
+export class AiUnavailableError extends AppError {
+  constructor(
+    readonly reason: AiFailureReason,
+    readonly providerStatus?: number,
+  ) {
+    super(
+      "UNAVAILABLE",
+      "AI_UNAVAILABLE",
+      "A análise não funcionou agora. Tente de novo ou digite os valores.",
+    );
   }
 }

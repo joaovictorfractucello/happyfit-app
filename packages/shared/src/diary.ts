@@ -37,6 +37,7 @@ export const consentSchema = z
     health: z.literal(true),
     terms: z.literal(true),
     age18: z.literal(true),
+    ai: z.literal(true),
   })
   .partial()
   .refine((value) => Object.keys(value).length > 0);
@@ -45,7 +46,7 @@ export type MealItemInput = z.infer<typeof mealItemSchema>;
 
 type Nutrients = Pick<MealItemInput, "kcal" | "proteinG" | "carbsG" | "fatG">;
 
-const roundToTenth = (value: number) => Math.round(value * 10) / 10;
+export const roundToTenth = (value: number) => Math.round(value * 10) / 10;
 
 export function scaleNutrients(
   nutrients: Nutrients,

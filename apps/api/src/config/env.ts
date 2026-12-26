@@ -7,6 +7,8 @@ const splitList = (value: string | undefined) =>
     .map((entry) => entry.trim())
     .filter(Boolean);
 
+const dailyLimit = (fallback: number) => z.coerce.number().int().min(0).default(fallback);
+
 const rawSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   APP_ENV: z.enum(["development", "production"]).default("development"),
@@ -18,6 +20,11 @@ const rawSchema = z.object({
   GMAIL_APP_PASSWORD: z.string().min(1).optional(),
   EMAIL_DEV_ALLOWLIST: z.string().optional(),
   GOOGLE_CLIENT_IDS: z.string().optional(),
+  GEMINI_API_KEY: z.string().min(1).optional(),
+  AI_LIMIT_USER: dailyLimit(5),
+  AI_LIMIT_PRO: dailyLimit(10),
+  AI_LIMIT_ADMIN: dailyLimit(20),
+  AI_LIMIT_GLOBAL: dailyLimit(400),
   APP_LATEST_VERSION: z.string().min(1).default("0.1.0"),
   APP_MIN_VERSION: z.string().min(1).default("0.1.0"),
 });
@@ -66,6 +73,9 @@ export function parseEnv(source: NodeJS.ProcessEnv) {
     gmail,
     emailDevAllowlist,
     googleClientIds: splitList(raw.GOOGLE_CLIENT_IDS),
+    geminiApiKey: raw.GEMINI_API_KEY,
+    aiDailyLimits: { user: raw.AI_LIMIT_USER, pro: raw.AI_LIMIT_PRO, admin: raw.AI_LIMIT_ADMIN },
+    aiGlobalDailyLimit: raw.AI_LIMIT_GLOBAL,
     appLatestVersion: raw.APP_LATEST_VERSION,
     appMinVersion: raw.APP_MIN_VERSION,
   };
