@@ -9,12 +9,12 @@ App Android para registrar comida, água e rotina e evoluir um pinguim. Projeto 
 Monorepo com npm workspaces, tudo em TypeScript.
 
 ```
-apps/mobile      Expo (React Native), Expo Router, NativeWind, TanStack Query, Reanimated
+apps/mobile      Expo (React Native), Expo Router, StyleSheet com tema, TanStack Query, Reanimated
 apps/api         Express + Prisma + Neon (Postgres), na Vercel
 packages/shared  validações Zod, tipos e contas (metas, XP, níveis)
 ```
 
-Testes com Vitest, ESLint e Prettier. O `apps/mobile` nasce na etapa 2.
+Testes com Vitest, ESLint e Prettier.
 
 ## Comandos
 

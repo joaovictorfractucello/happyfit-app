@@ -9,10 +9,10 @@ Projeto de portfólio, tratado como produto real. Só para o Brasil por enquanto
 | Etapa | O que é                                               | Situação                       |
 | ----- | ----------------------------------------------------- | ------------------------------ |
 | 1     | Banco, contas e API do diário                         | Pronta e testada no computador |
-| 2     | App (Expo) e telas                                    | Não começou                    |
+| 2     | App (Expo) e telas                                    | Pronta e testada no celular    |
 | 3 a 6 | Foto com IA, peso e gráficos, privacidade, publicação | Planejadas                     |
 
-Ainda não há app para instalar. O que existe é a API, com contas, perfil e metas, diário, refeições e níveis.
+Ainda não há app para instalar: ele roda pelo Expo Go, em desenvolvimento. Já existem as contas, as metas, o registro digitado do dia, os níveis e o perfil.
 
 ## O que o app vai fazer
 
@@ -30,7 +30,7 @@ Monorepo com npm workspaces, tudo em TypeScript.
 ```
 apps/api         Express, Prisma e Postgres (Neon)
 packages/shared  validações, tipos e contas: metas, XP e níveis
-apps/mobile      Expo (React Native); nasce na etapa 2
+apps/mobile      Expo (React Native)
 ```
 
 Testes com Vitest, mais ESLint e Prettier.

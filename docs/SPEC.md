@@ -201,7 +201,7 @@ apps/api         Express + Prisma
 packages/shared  validações Zod, tipos e contas (metas, níveis)
 ```
 
-- **App:** Expo Router, NativeWind, TanStack Query, react-native-svg (anel e gráficos), Reanimated (pinguim), `expo-camera`, `expo-secure-store`, login do Google nativo (pede build próprio, não roda no Expo Go).
+- **App:** Expo Router, `StyleSheet` com tema (ADR 011), TanStack Query, react-native-svg (anel e gráficos), Reanimated (pinguim), `expo-camera`, `expo-secure-store`, login do Google nativo (pede build próprio, não roda no Expo Go).
 - **API:** Node na Vercel, com Helmet. Rota → middleware → controller → service → Prisma. O service não conhece HTTP; repository só quando uma consulta se repetir.
 - **Banco:** Neon Postgres, pela conexão com pooler (cada chamada da Vercel abre conexão nova). O app nunca fala direto com o banco. Só dois ambientes: **desenvolvimento** e **produção**, cada um com seu banco. Sem staging (ver ADR 008). Os dois enviam e-mail de verdade; em desenvolvimento, só para os endereços listados em `EMAIL_DEV_ALLOWLIST` (os outros são descartados e registrados no log). Os testes automáticos usam uma branch descartável `test` no Neon, que não é um ambiente: nenhum app aponta para ela.
 - **IA:** Gemini, modelo Flash gratuito.

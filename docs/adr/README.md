@@ -16,3 +16,4 @@ Vira ADR a decisão difícil de reverter ou que alguém questionaria. Um ADR nã
 | [008](008-dois-ambientes.md) | Só desenvolvimento e produção |
 | [009](009-login-google-por-id-token.md) | Login com Google por `idToken`, com `google-auth-library` |
 | [010](010-login-github-com-troca-na-api.md) | Login com GitHub, com a troca do código feita na API |
+| [011](011-estilos-com-stylesheet.md) | Estilos com `StyleSheet` e tema, sem NativeWind |

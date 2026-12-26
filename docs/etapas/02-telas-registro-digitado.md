@@ -1,6 +1,6 @@
 # Etapa 2: telas com registro digitado
 
-- **Status:** em andamento. Fatias 0 a 4 com código pronto; as 3 e 4 ainda não testadas no celular. API de dev em https://happyfit-api-dev.vercel.app.
+- **Status:** concluída em 25/12. Fatias 0 a 4 prontas e validadas pelo dono no celular. API de dev em https://happyfit-api-dev.vercel.app.
 - **Data:** 2026-12-21
 - **Base:** SPEC §2, §3, §5 e §11; artifact HappyFit como referência visual.
 
@@ -37,13 +37,17 @@
 - Variáveis no painel (o dono digita): `DATABASE_URL` (dev, com pooler), `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `EMAIL_DEV_ALLOWLIST`, `APP_ENV=development`, `PUBLIC_BASE_URL` (a URL do deploy).
 - **Risco aceito:** a URL é pública. Os limites valem, o e-mail só sai para a lista permitida e quem não confirma o e-mail não entra. Não há dado real no banco de dev.
 
-## Falta
+## Entregue
 
 - [x] Deploy de dev: `/version` 200, rotas protegidas 401, login errado 401, e-mail fora da lista barrado (`email_blocked_by_allowlist`), função em `iad1`.
 - [x] E-mail de "esqueci a senha" pedido pela Vercel chegou, com link para `happyfit-api-dev.vercel.app`.
 - [x] Fatias 1 e 2.
 - [x] Fatia 3: código pronto, com o app shell de 4 abas.
-- [ ] Testar a Início, o Registrar e o Perfil no celular.
+- [x] Testar a Início, o Registrar e o Perfil no celular.
 - [x] Fatia 4 (Perfil): dados, nome, senha, metas e sair.
-- [ ] Decidir: o app usa `StyleSheet` com tokens de tema, não o NativeWind que o spec prevê.
+- [x] Estilos com `StyleSheet` e tema, sem NativeWind ([ADR 011](../adr/011-estilos-com-stylesheet.md)).
+
+## Fica para depois
+
+- [ ] Excluir a conta e exportar os dados, antes de publicar.
 - [ ] Login com Google e GitHub (botões já na tela): fazer os dois juntos, num build próprio (decidido em 23/12).
