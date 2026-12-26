@@ -21,3 +21,10 @@ docs/assets/*.png
 
 # Estado local do Expo
 .expo/
+
+# Rascunhos de design ficam só na máquina
+docs/assets/marca/*
+!docs/assets/marca/logo-simbolo.svg
+docs/assets/moeda/*.png
+docs/assets/pinguins/**/scripts-v*/
+docs/assets/pinguins/jovem/jovem5.py
