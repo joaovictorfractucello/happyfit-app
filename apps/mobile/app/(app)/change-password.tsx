@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { FormError } from "../../src/features/auth/AuthHeader";
 import { describeError } from "../../src/features/auth/auth-api";
+import { replaceRememberedPassword } from "../../src/features/auth/remembered-login";
 import { FormHeader } from "../../src/features/profile/FormHeader";
 import { useChangePassword } from "../../src/features/profile/profile-api";
 import { Button } from "../../src/ui/Button";
@@ -38,7 +39,10 @@ export default function ChangePasswordScreen() {
     if (Object.keys(found).length > 0) return;
 
     changePassword.mutate(input, {
-      onSuccess: () => void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success),
+      onSuccess: () => {
+        void replaceRememberedPassword(next);
+        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      },
     });
   }
 

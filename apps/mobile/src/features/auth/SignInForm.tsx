@@ -1,14 +1,16 @@
 import { loginSchema } from "@happyfit/shared";
 import { useMutation } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { FormError } from "./AuthHeader";
 import { authApi, describeError, isEmailNotVerified } from "./auth-api";
 import { rememberSignIn } from "./last-sign-in";
+import { readRememberedLogin, rememberLogin } from "./remembered-login";
 import { useSession } from "./session";
 import { pendingCredentials } from "./pending-credentials";
 import { collectFieldErrors, type FieldErrors } from "./validation";
 import { Button } from "../../ui/Button";
+import { CheckRow } from "../../ui/CheckRow";
 import { Field } from "../../ui/Field";
 import { spacing } from "../../ui/theme";
 import { TextLink } from "../../ui/TextLink";
@@ -24,16 +26,26 @@ export function SignInForm({ onForgotPassword, onEmailNotVerified }: SignInFormP
   const [password, setPassword] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
+  const [keepSignedIn, setKeepSignedIn] = useState(true);
+
+  useEffect(() => {
+    void readRememberedLogin().then((remembered) => {
+      if (!remembered) return;
+      setEmail(remembered.email);
+      setPassword(remembered.password);
+    });
+  }, []);
 
   const login = useMutation({
     mutationFn: authApi.login,
-    onSuccess: async ({ token }) => {
+    onSuccess: async ({ token }, variables) => {
       await rememberSignIn("email");
-      await signIn(token);
+      await signIn(token, keepSignedIn);
+      await rememberLogin(variables, keepSignedIn);
     },
     onError: (error, variables) => {
       if (isEmailNotVerified(error)) {
-        pendingCredentials.hold(variables);
+        pendingCredentials.hold(variables, keepSignedIn);
         onEmailNotVerified(variables.email);
         return;
       }
@@ -82,7 +94,14 @@ export function SignInForm({ onForgotPassword, onEmailNotVerified }: SignInFormP
         shakeOn={fieldErrors}
         error={fieldErrors.password ? "Digite sua senha." : undefined}
       />
-      <View style={styles.forgot}>
+      <View style={styles.options}>
+        <View style={styles.remember}>
+          <CheckRow
+            label="Lembrar de mim"
+            checked={keepSignedIn}
+            onToggle={() => setKeepSignedIn((current) => !current)}
+          />
+        </View>
         <TextLink label="Esqueci minha senha" onPress={onForgotPassword} />
       </View>
       <FormError message={formError} />
@@ -93,5 +112,6 @@ export function SignInForm({ onForgotPassword, onEmailNotVerified }: SignInFormP
 
 const styles = StyleSheet.create({
   form: { gap: spacing.md },
-  forgot: { alignSelf: "flex-end", marginTop: -spacing.sm },
+  options: { flexDirection: "row", alignItems: "center", marginTop: -spacing.sm },
+  remember: { flex: 1 },
 });

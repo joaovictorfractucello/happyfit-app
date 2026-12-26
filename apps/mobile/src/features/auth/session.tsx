@@ -15,7 +15,7 @@ import { sessionStore } from "../../lib/session-store";
 type SessionState = { status: "loading" | "signedOut" | "signedIn" };
 
 type SessionContextValue = SessionState & {
-  signIn: (token: string) => Promise<void>;
+  signIn: (token: string, keepSignedIn?: boolean) => Promise<void>;
   signOut: () => Promise<void>;
 };
 
@@ -33,18 +33,22 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     await sessionStore.clear();
   }, [queryClient]);
 
-  const signIn = useCallback(async (token: string) => {
-    await sessionStore.save(token);
+  const signIn = useCallback(async (token: string, keepSignedIn = true) => {
+    if (keepSignedIn) await sessionStore.save(token);
+    else await sessionStore.clear();
     tokenRef.current = token;
     setStatus("signedIn");
   }, []);
 
   useEffect(() => {
     connectSession({ getToken: () => tokenRef.current, onUnauthorized: () => void signOut() });
-    sessionStore.read().then((token) => {
-      tokenRef.current = token;
-      setStatus(token ? "signedIn" : "signedOut");
-    });
+    sessionStore
+      .read()
+      .catch(() => null)
+      .then((token) => {
+        tokenRef.current = token;
+        setStatus(token ? "signedIn" : "signedOut");
+      });
   }, [signOut]);
 
   const value = useMemo(() => ({ status, signIn, signOut }), [status, signIn, signOut]);

@@ -5,6 +5,7 @@ import { FormError } from "./AuthHeader";
 import { SheetHeader } from "./SheetHeader";
 import { authApi, describeError, isEmailNotVerified } from "./auth-api";
 import { pendingCredentials } from "./pending-credentials";
+import { rememberLogin } from "./remembered-login";
 import { useSession } from "./session";
 import { Button } from "../../ui/Button";
 import { rememberSignIn } from "./last-sign-in";
@@ -30,8 +31,8 @@ export function CheckEmailForm({ email, onBack }: { email: string; onBack: () =>
   });
 
   async function tryEnter(): Promise<void> {
-    const credentials = pendingCredentials.take();
-    if (!credentials) {
+    const waiting = pendingCredentials.take();
+    if (!waiting) {
       onBack();
       return;
     }
@@ -39,10 +40,11 @@ export function CheckEmailForm({ email, onBack }: { email: string; onBack: () =>
     attempting.current = true;
     setFormError(null);
     try {
-      const { token } = await authApi.login(credentials);
+      const { token } = await authApi.login(waiting.credentials);
       pendingCredentials.clear();
       await rememberSignIn("email");
-      await signIn(token);
+      await signIn(token, waiting.keepSignedIn);
+      await rememberLogin(waiting.credentials, waiting.keepSignedIn);
     } catch (error) {
       if (isEmailNotVerified(error)) setNotConfirmedYet(true);
       else setFormError(describeError(error));
