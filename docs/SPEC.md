@@ -23,7 +23,7 @@ Só para o Brasil por enquanto. Aberto a outras pessoas, instalado por APK (sem 
 | Tela | O que tem |
 |---|---|
 | Boas-vindas | Ilustração do mar antártico; logo; "Continuar com Google", "Continuar com GitHub" e "Continuar com e-mail"; selo "Último usado" (o celular guarda só qual forma foi usada); política e termos |
-| Entrar | E-mail e senha, "criar conta", "esqueci a senha" |
+| Entrar | E-mail e senha, "lembrar de mim", "criar conta", "esqueci a senha" |
 | Criar conta | Só nome, e-mail e senha; caixinhas "tenho 18 anos ou mais" e aceite dos termos e da política |
 | Confirmar e-mail | Aviso para abrir o link; reenviar |
 | Primeiro acesso | Consentimento de dados de saúde (separado); quem entrou com Google ou GitHub marca aqui os 18 anos e os termos |
@@ -55,6 +55,8 @@ Escuro, ícones preenchidos sem caixa, fonte Plus Jakarta Sans, sem card dentro 
 - **A considerar:** um "modo economia" que desliga o movimento ambiente em aparelhos que sofrerem.
 
 **Marca:** pinguim abstrato em diagonal (decidido em 23/12; `docs/assets/marca/logo-simbolo.svg`), no lugar da pegada, que fica guardada em `apps/mobile/assets/brand/paw.png`. Nome HappyFit em Orbitron, **só no logo**; todo o resto do app usa uma fonte só, a Plus Jakarta Sans, inclusive os números grandes (decidido em 21/12).
+
+**Abertura** (decidido em 25/12): sobre o fundo `#0B1620`, uma linha azul gelo desenha o pinguim e depois o nome, letra por letra, e os dois se preenchem de branco. Em seguida a logo dá um zoom até a tela ficar branca, e o branco some revelando a autenticação (ou o Início, para quem já está logado). Toca em toda abertura do zero (cerca de 3 s), um toque pula, e com "remover animações" vira um fade.
 
 | Azul gelo `#8FCBEA` (marca e navegação) | Cores dos dados |
 |---|---|
@@ -145,6 +147,7 @@ Base: o repositório `daily-coffee-store` (`auth.service.ts`, `session.service.t
 - **Uma conta por pessoa:** cada conta Google ou GitHub liga a uma só conta do app. No Gmail (`gmail.com` e `googlemail.com`), a API ignora pontos e `+...` antes de comparar, no cadastro, no login e no Google. Outros provedores não mudam.
 - **IA só com e-mail confirmado** (o do Google já vem confirmado).
 - **Sessão:** token aleatório de 256 bits, só o hash no banco, vale 30 dias e renova quando faltar menos de 15. Sair, trocar a senha e excluir a conta apagam a sessão no banco. No celular fica no `expo-secure-store`.
+- **Lembrar de mim** (decidido em 25/12): vem marcado; guarda no `expo-secure-store` (criptografado) a sessão, o e-mail e a senha, que voltam preenchidos depois de sair. A senha preenchida pode ser revelada pelo botão do olho, como qualquer senha digitada. Trocar a senha no app atualiza a guardada, e excluir a conta apaga o que foi guardado. Desmarcado, nada é guardado e fechar o app encerra o acesso. **Risco aceito:** quem pegar o celular desbloqueado consegue entrar mesmo depois de "Sair" e ler a senha.
 - **Dono do dado:** toda consulta filtra pelo usuário da sessão. Registro de outra pessoa responde 404. Há teste para isso.
 - **Entrada:** validada com Zod na API; só os campos permitidos são gravados. Números em faixas possíveis (peso 25 a 350 kg, altura 100 a 250 cm, abdômen 40 a 250 cm, sono 0 a 24 h, água até 10 L, item até 5 kg e 5000 kcal). Nome até 80 caracteres.
 - **Datas do diário** (refeições, água, creatina, sono): criar, editar e apagar só de 7 dias atrás até hoje. A API aceita 1 dia à frente, por causa do fuso. O "hoje" da API é o de `America/Sao_Paulo`. Consultas por período até 366 dias.
