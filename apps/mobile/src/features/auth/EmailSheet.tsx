@@ -16,7 +16,6 @@ import Animated, {
   FadeIn,
   LinearTransition,
   interpolate,
-  useAnimatedKeyboard,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
@@ -24,6 +23,7 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { InkProvider, useInk } from "../../ui/ink";
 import { fonts, radius, spacing } from "../../ui/theme";
+import { useKeyboardHeight } from "../../ui/useKeyboardHeight";
 import { CheckEmailForm } from "./CheckEmailForm";
 import { ForgotPasswordForm } from "./ForgotPasswordForm";
 import { SheetHeader } from "./SheetHeader";
@@ -64,7 +64,7 @@ type EmailSheetProps = {
 export function EmailSheet({ open, mode, onModeChange, onClose }: EmailSheetProps) {
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
-  const keyboard = useAnimatedKeyboard();
+  const keyboardHeight = useKeyboardHeight();
   const progress = useSharedValue(0);
   const sheetHeight = useSharedValue(windowHeight);
   const [screenFocused, setScreenFocused] = useState(true);
@@ -105,14 +105,14 @@ export function EmailSheet({ open, mode, onModeChange, onClose }: EmailSheetProp
 
   const backdropStyle = useAnimatedStyle(() => ({ opacity: progress.value }));
   const sheetStyle = useAnimatedStyle(() => {
-    const maxHeight = windowHeight - keyboard.height.value - insets.top - spacing.md;
+    const maxHeight = windowHeight - keyboardHeight.value - insets.top - spacing.md;
     return {
       maxHeight,
       minHeight: Math.min(windowHeight * MIN_HEIGHT_RATIO, maxHeight),
       transform: [
         {
           translateY:
-            (1 - progress.value) * (sheetHeight.value + SHADOW_ROOM) - keyboard.height.value,
+            (1 - progress.value) * (sheetHeight.value + SHADOW_ROOM) - keyboardHeight.value,
         },
       ],
     };
