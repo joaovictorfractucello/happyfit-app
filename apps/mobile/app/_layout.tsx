@@ -9,11 +9,17 @@ import {
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
+import { useCallback, useState } from "react";
+import { StyleSheet, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ApiError } from "../src/lib/api-client";
 import { SessionProvider, useSession } from "../src/features/auth/session";
+import { AnimatedSplash } from "../src/features/splash/AnimatedSplash";
 import { colors } from "../src/ui/theme";
+
+void SplashScreen.preventAutoHideAsync();
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -42,8 +48,21 @@ function Gate() {
   );
 }
 
+function GateBehindSplash() {
+  const { status } = useSession();
+  const [splashDone, setSplashDone] = useState(false);
+  const finishSplash = useCallback(() => setSplashDone(true), []);
+
+  return (
+    <View style={styles.root}>
+      <Gate />
+      {splashDone ? null : <AnimatedSplash ready={status !== "loading"} onFinish={finishSplash} />}
+    </View>
+  );
+}
+
 export default function RootLayout() {
-  const [fontsLoaded] = useFonts({
+  const [fontsLoaded, fontsError] = useFonts({
     PlusJakartaSans_400Regular,
     PlusJakartaSans_500Medium,
     PlusJakartaSans_600SemiBold,
@@ -52,15 +71,19 @@ export default function RootLayout() {
     Orbitron_700Bold,
   });
 
-  if (!fontsLoaded) return null;
+  if (!fontsLoaded && !fontsError) return null;
   return (
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
         <SessionProvider>
           <StatusBar style="light" />
-          <Gate />
+          <GateBehindSplash />
         </SessionProvider>
       </QueryClientProvider>
     </SafeAreaProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.background },
+});
