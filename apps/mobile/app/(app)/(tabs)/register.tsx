@@ -1,174 +1,145 @@
-import { MAX_MEAL_ITEMS } from "@happyfit/shared";
 import * as Haptics from "expo-haptics";
-import { useRouter } from "expo-router";
-import { useState } from "react";
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { describeError } from "../../../src/features/auth/auth-api";
+import { useIsFocused, useNavigation, useRouter } from "expo-router";
+import { useEffect, useLayoutEffect } from "react";
+import { Alert, BackHandler, StyleSheet, View } from "react-native";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { DayHeader } from "../../../src/features/day/DayHeader";
-import { formatInteger } from "../../../src/features/day/format";
 import { useSelectedDay } from "../../../src/features/day/selected-day";
-import { Glyph } from "../../../src/features/home/HomeIcons";
-import { CaptureOptions } from "../../../src/features/meals/CaptureOptions";
-import { MealItemCard } from "../../../src/features/meals/MealItemCard";
-import {
-  checkDraft,
-  draftTotals,
-  emptyDraftItem,
-  type DraftItem,
-} from "../../../src/features/meals/meal-draft";
-import { useCreateMeal } from "../../../src/features/meals/meals-api";
-import { Button } from "../../../src/ui/Button";
+import { AiNotice } from "../../../src/features/meals/AiNotice";
+import { AnalyzingMeal } from "../../../src/features/meals/AnalyzingMeal";
+import { CameraCapture } from "../../../src/features/meals/CameraCapture";
+import { DescribeForm } from "../../../src/features/meals/DescribeForm";
+import { MealReview } from "../../../src/features/meals/MealReview";
+import { PhotoPreview } from "../../../src/features/meals/PhotoPreview";
+import { useMealCapture } from "../../../src/features/meals/useMealCapture";
+import { BottomSheet } from "../../../src/ui/BottomSheet";
 import { SnowBackdrop } from "../../../src/ui/SnowBackdrop";
-import { colors, fonts, spacing } from "../../../src/ui/theme";
+import { tabDockHeight } from "../../../src/ui/TabBar";
+import { spacing } from "../../../src/ui/theme";
 
 export default function RegisterScreen() {
   const router = useRouter();
+  const navigation = useNavigation();
+  const insets = useSafeAreaInsets();
+  const focused = useIsFocused();
   const { date, markMealSaved } = useSelectedDay();
-  const createMeal = useCreateMeal(date);
-  const [items, setItems] = useState<DraftItem[]>(() => [emptyDraftItem()]);
-  const [problem, setProblem] = useState<string | null>(null);
-  const totals = draftTotals(items);
+  const meal = useMealCapture(date, () => {
+    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    markMealSaved();
+    router.navigate("/");
+  });
+  const { moment, sheet, sheetOpen } = meal;
+  const hidesTabBar = sheetOpen || moment === "preview" || moment === "analyzing";
+  const heldDockSpace = sheetOpen && moment === "capture" ? tabDockHeight(insets) : 0;
 
-  function updateItem(next: DraftItem) {
-    setProblem(null);
-    setItems((current) => current.map((item) => (item.key === next.key ? next : item)));
-  }
+  useLayoutEffect(() => {
+    navigation.setOptions({ tabBarStyle: hidesTabBar ? { display: "none" } : undefined });
+  }, [navigation, hidesTabBar]);
 
-  function removeItem(key: string) {
-    setItems((current) => current.filter((item) => item.key !== key));
+  function confirmDiscard() {
+    Alert.alert("Descartar este prato?", "O que está na tela não foi salvo.", [
+      { text: "Continuar editando", style: "cancel" },
+      { text: "Descartar", style: "destructive", onPress: meal.startOver },
+    ]);
   }
 
   function save() {
-    const check = checkDraft(items);
-    if (!check.ok) {
-      setProblem(check.message);
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-      return;
-    }
-    createMeal.mutate(check.items, {
-      onSuccess: () => {
-        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        setItems([emptyDraftItem()]);
-        markMealSaved();
-        router.navigate("/");
-      },
-      onError: (error) => setProblem(describeError(error)),
-    });
+    if (!meal.save()) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
   }
+
+  useEffect(() => {
+    if (!focused || sheetOpen || moment === "capture") return;
+    const goBack = {
+      preview: meal.startOver,
+      analyzing: meal.cancelAnalysis,
+      review: confirmDiscard,
+    }[moment];
+    const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+      goBack();
+      return true;
+    });
+    return () => subscription.remove();
+  });
 
   return (
     <View style={styles.root}>
       <SnowBackdrop />
-      <SafeAreaView edges={["top"]} style={styles.root}>
-        <KeyboardAvoidingView
-          style={styles.root}
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
-        >
-          <ScrollView
-            contentContainerStyle={styles.content}
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
+      {moment === "review" ? (
+        <SafeAreaView edges={["top"]} style={styles.root}>
+          <MealReview
+            items={meal.items}
+            estimated={meal.source !== "manual"}
+            problem={meal.problem}
+            saving={meal.saving}
+            onChange={meal.changeItems}
+            onSave={save}
+            onDiscard={confirmDiscard}
+          />
+        </SafeAreaView>
+      ) : (
+        <>
+          <SafeAreaView
+            edges={hidesTabBar && !heldDockSpace ? ["top", "bottom"] : ["top"]}
+            style={styles.root}
           >
-            <DayHeader title="Registrar" />
-            <CaptureOptions />
-
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Digite o prato</Text>
-              {items.map((item, index) => (
-                <MealItemCard
-                  key={item.key}
-                  item={item}
-                  position={index + 1}
-                  onChange={updateItem}
-                  onRemove={items.length > 1 ? () => removeItem(item.key) : undefined}
+            <View style={[styles.stage, { paddingBottom: heldDockSpace }]}>
+              <DayHeader title="Registrar" />
+              {moment === "capture" ? (
+                <CameraCapture
+                  problem={sheetOpen ? null : meal.problem}
+                  onPhoto={meal.choosePhoto}
+                  onProblem={meal.setProblem}
+                  onWrite={meal.openDescription}
+                  onType={meal.typeValues}
                 />
-              ))}
-              {items.length < MAX_MEAL_ITEMS ? (
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => setItems((current) => [...current, emptyDraftItem()])}
-                  style={({ pressed }) => [styles.addItem, pressed && styles.pressed]}
-                >
-                  <Glyph name="plus" color={colors.brand} size={16} />
-                  <Text style={styles.addItemLabel}>Adicionar item</Text>
-                </Pressable>
+              ) : null}
+              {moment === "preview" && meal.photo ? (
+                <PhotoPreview
+                  photo={meal.photo}
+                  description={meal.description}
+                  problem={sheetOpen ? null : meal.problem}
+                  onDescribe={meal.describe}
+                  onAnalyze={meal.analyze}
+                  onRetake={meal.startOver}
+                  onTypeValues={meal.typeValues}
+                />
+              ) : null}
+              {moment === "analyzing" ? (
+                <AnalyzingMeal
+                  photo={meal.photo}
+                  description={meal.description}
+                  onCancel={meal.cancelAnalysis}
+                />
               ) : null}
             </View>
-          </ScrollView>
-
-          <View style={styles.footer}>
-            <View style={styles.totals} accessible accessibilityLiveRegion="polite">
-              <Text style={styles.totalKcal}>{formatInteger(totals.kcal)} kcal</Text>
-              <Text style={styles.totalProtein}>
-                {formatInteger(totals.proteinG)} g de proteína
-              </Text>
-            </View>
-            {problem ? <Text style={styles.problem}>{problem}</Text> : null}
-            <Button label="Salvar refeição" onPress={save} loading={createMeal.isPending} />
-          </View>
-        </KeyboardAvoidingView>
-      </SafeAreaView>
+          </SafeAreaView>
+          {focused ? (
+            <BottomSheet open={sheetOpen} onClose={meal.closeSheet}>
+              {sheet === "ai-notice" ? (
+                <AiNotice
+                  problem={meal.problem}
+                  accepting={meal.accepting}
+                  onAccept={meal.acceptAiAndAnalyze}
+                  onTypeValues={meal.typeValues}
+                />
+              ) : (
+                <DescribeForm
+                  description={meal.description}
+                  problem={meal.problem}
+                  onDescribe={meal.describe}
+                  onAnalyze={meal.analyze}
+                  onTypeValues={meal.typeValues}
+                />
+              )}
+            </BottomSheet>
+          ) : null}
+        </>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1 },
-  content: {
-    paddingHorizontal: spacing.lg - 4,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.lg,
-    gap: 24,
-  },
-  section: { gap: 12 },
-  sectionTitle: {
-    fontFamily: fonts.bold,
-    fontSize: 18,
-    color: colors.text,
-    letterSpacing: -0.3,
-    paddingHorizontal: 4,
-  },
-  addItem: {
-    minHeight: 52,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    borderRadius: 16,
-    backgroundColor: `${colors.brand}1A`,
-  },
-  addItemLabel: { fontFamily: fonts.bold, fontSize: 15, color: colors.brand },
-  pressed: { opacity: 0.6 },
-  footer: {
-    gap: 10,
-    paddingHorizontal: spacing.lg - 4,
-    paddingTop: 12,
-    paddingBottom: 4,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.line,
-    backgroundColor: colors.background,
-  },
-  totals: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between" },
-  totalKcal: {
-    fontFamily: fonts.extraBold,
-    fontSize: 22,
-    color: colors.text,
-    fontVariant: ["tabular-nums"],
-  },
-  totalProtein: {
-    fontFamily: fonts.semiBold,
-    fontSize: 14,
-    color: colors.textMuted,
-    fontVariant: ["tabular-nums"],
-  },
-  problem: { fontFamily: fonts.medium, fontSize: 13, color: colors.danger },
+  root: { flex: 1, overflow: "hidden" },
+  stage: { flex: 1, gap: spacing.md, paddingHorizontal: spacing.lg - 4, paddingTop: spacing.md },
 });

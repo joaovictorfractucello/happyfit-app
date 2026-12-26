@@ -11,8 +11,14 @@ export class ApiError extends Error {
 }
 
 export class NetworkError extends Error {
+  constructor(message = "Sem conexão com a internet.") {
+    super(message);
+  }
+}
+
+export class TimeoutError extends NetworkError {
   constructor() {
-    super("Sem conexão com a internet.");
+    super("Demorou demais para responder. Tente de novo.");
   }
 }
 
@@ -33,8 +39,11 @@ export async function apiRequest<T>(
   method: "GET" | "POST" | "PATCH" | "DELETE",
   path: string,
   body?: unknown,
+  timeoutMs?: number,
 ): Promise<T> {
   const token = tokenSource.getToken();
+  const controller = new AbortController();
+  const timer = timeoutMs && setTimeout(() => controller.abort(), timeoutMs);
   let response: Response;
   try {
     response = await fetch(`${API_URL}${path}`, {
@@ -44,9 +53,12 @@ export async function apiRequest<T>(
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
+      signal: controller.signal,
     });
   } catch {
-    throw new NetworkError();
+    throw controller.signal.aborted ? new TimeoutError() : new NetworkError();
+  } finally {
+    if (timer) clearTimeout(timer);
   }
 
   const payload: unknown = await response.json().catch(() => null);
@@ -63,7 +75,8 @@ export async function apiRequest<T>(
 
 export const api = {
   get: <T>(path: string) => apiRequest<T>("GET", path),
-  post: <T>(path: string, body?: unknown) => apiRequest<T>("POST", path, body ?? {}),
+  post: <T>(path: string, body?: unknown, timeoutMs?: number) =>
+    apiRequest<T>("POST", path, body ?? {}, timeoutMs),
   patch: <T>(path: string, body: unknown) => apiRequest<T>("PATCH", path, body),
   delete: <T>(path: string) => apiRequest<T>("DELETE", path),
 };

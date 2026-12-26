@@ -21,6 +21,18 @@ export function emptyDraftItem(): DraftItem {
   };
 }
 
+export function draftFromEstimate(items: MealItemInput[]): DraftItem[] {
+  return items.map((item) => ({
+    ...emptyDraftItem(),
+    name: item.name,
+    grams: formatDecimal(item.grams),
+    kcal: formatDecimal(item.kcal),
+    proteinG: formatDecimal(item.proteinG),
+    carbsG: formatDecimal(item.carbsG),
+    fatG: formatDecimal(item.fatG),
+  }));
+}
+
 export function parseDecimal(text: string): number {
   const trimmed = text.trim().replace(",", ".");
   return trimmed === "" ? 0 : Number(trimmed);

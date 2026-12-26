@@ -22,6 +22,15 @@
       "expo-secure-store",
       "expo-font",
       "expo-image",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "O HappyFit usa a câmera para você fotografar o prato.",
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": false
+        }
+      ],
+      ["expo-image-picker", { "microphonePermission": false }],
       ["expo-splash-screen", { "backgroundColor": "#0B1620" }]
     ],
     "experiments": {

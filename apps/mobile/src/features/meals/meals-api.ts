@@ -1,4 +1,4 @@
-import type { MealItemInput } from "@happyfit/shared";
+import type { CreateMealInput } from "@happyfit/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "../../lib/api-client";
 
@@ -14,8 +14,8 @@ function useRefreshDay(date: string) {
 export function useCreateMeal(date: string) {
   const refreshDay = useRefreshDay(date);
   return useMutation({
-    mutationFn: (items: MealItemInput[]) =>
-      api.post<unknown>("/meals", { date, source: "manual", items }),
+    mutationFn: (meal: Pick<CreateMealInput, "source" | "items">) =>
+      api.post<unknown>("/meals", { date, ...meal }),
     onSuccess: refreshDay,
   });
 }

@@ -1,7 +1,7 @@
 import * as Haptics from "expo-haptics";
 import type { BottomTabBarProps } from "expo-router/tabs";
 import { useEffect, useState } from "react";
-import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
+import { Keyboard, Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -10,6 +10,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import Svg, { Circle, Path } from "react-native-svg";
+import type { EdgeInsets } from "react-native-safe-area-context";
 import { colors, fonts } from "./theme";
 
 const TAB_ICONS: Record<string, string> = {
@@ -20,8 +21,16 @@ const TAB_ICONS: Record<string, string> = {
 };
 
 const BAR_HEIGHT = 64;
+const DOCK_PADDING_TOP = 8;
+const DOCK_MIN_PADDING_BOTTOM = 12;
 const INDICATOR_INSET = 6;
 const SPRING = { damping: 18, stiffness: 220, mass: 0.8 };
+
+const dockPaddingBottom = (insets: EdgeInsets) => Math.max(insets.bottom, DOCK_MIN_PADDING_BOTTOM);
+
+export function tabDockHeight(insets: EdgeInsets) {
+  return DOCK_PADDING_TOP + BAR_HEIGHT + dockPaddingBottom(insets);
+}
 
 export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: BottomTabBarProps) {
   const [barWidth, setBarWidth] = useState(0);
@@ -38,10 +47,14 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
     transform: [{ translateX: indicatorX.value }],
   }));
 
-  if (keyboardVisible) return null;
+  const focusedKey = state.routes[state.index]?.key ?? "";
+  const barStyle = StyleSheet.flatten(descriptors[focusedKey]?.options.tabBarStyle);
+  const hiddenByScreen = (barStyle as ViewStyle | undefined)?.display === "none";
+
+  if (keyboardVisible || hiddenByScreen) return null;
 
   return (
-    <View style={[styles.dock, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+    <View style={[styles.dock, { paddingBottom: dockPaddingBottom(insets) }]}>
       <View
         role="tablist"
         style={styles.bar}
@@ -138,7 +151,7 @@ function TabIcon({ name, color }: { name: string; color: string }) {
 }
 
 const styles = StyleSheet.create({
-  dock: { paddingHorizontal: 16, paddingTop: 8, backgroundColor: colors.background },
+  dock: { paddingHorizontal: 16, paddingTop: DOCK_PADDING_TOP, backgroundColor: colors.background },
   bar: {
     height: BAR_HEIGHT,
     flexDirection: "row",
