@@ -82,22 +82,24 @@ export function SignUpForm({ onRegistered }: { onRegistered: (email: string) => 
         shakeOn={fieldErrors}
         error={fieldErrors.password}
       />
-      <CheckRow
-        label="Tenho 18 anos ou mais"
-        checked={age18}
-        onToggle={() => setAge18(!age18)}
-        error={fieldErrors.age18}
-        shakeOn={fieldErrors}
-      />
-      {fieldErrors.age18 ? <FormError message={fieldErrors.age18} /> : null}
-      <CheckRow
-        label="Li e aceito os termos de uso e a política de privacidade"
-        checked={terms}
-        onToggle={() => setTerms(!terms)}
-        error={fieldErrors.terms}
-        shakeOn={fieldErrors}
-      />
-      {fieldErrors.terms ? <FormError message={fieldErrors.terms} /> : null}
+      <View>
+        <CheckRow
+          label="Tenho 18 anos ou mais"
+          checked={age18}
+          onToggle={() => setAge18(!age18)}
+          error={fieldErrors.age18}
+          shakeOn={fieldErrors}
+        />
+        {fieldErrors.age18 ? <FormError message={fieldErrors.age18} /> : null}
+        <CheckRow
+          label="Li e aceito os termos de uso e a política de privacidade"
+          checked={terms}
+          onToggle={() => setTerms(!terms)}
+          error={fieldErrors.terms}
+          shakeOn={fieldErrors}
+        />
+        {fieldErrors.terms ? <FormError message={fieldErrors.terms} /> : null}
+      </View>
       <FormError message={formError} />
       <Button label="Criar conta" onPress={submit} loading={register.isPending} />
     </View>

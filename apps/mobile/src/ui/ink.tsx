@@ -21,7 +21,7 @@ const inks: Record<Tone, Ink> = {
     textMuted: colors.textMuted,
     field: colors.surface,
     line: colors.line,
-    control: colors.line,
+    control: colors.textMuted,
     accent: colors.brand,
     action: colors.brand,
     onAction: colors.onBrand,
