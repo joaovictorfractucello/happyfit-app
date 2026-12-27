@@ -45,9 +45,9 @@ export function levelFromXp(xp: number): number {
 }
 
 export const PENGUIN_STAGES = [
-  { id: "filhote", name: "Filhote", color: "#B8D8F0", fromLevel: 1 },
-  { id: "jovem", name: "Jovem", color: "#2DD4BF", fromLevel: 5 },
-  { id: "adulto", name: "Adulto", color: "#FFCB45", fromLevel: 12 },
+  { id: "filhote", name: "Filhote", fromLevel: 1 },
+  { id: "jovem", name: "Jovem", fromLevel: 5 },
+  { id: "adulto", name: "Adulto", fromLevel: 12 },
 ] as const;
 
 export type PenguinStage = (typeof PENGUIN_STAGES)[number];

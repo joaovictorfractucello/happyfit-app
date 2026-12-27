@@ -8,7 +8,11 @@ import {
 
 // O Reanimated entrega a altura antiga a uma tela nova quando a anterior saiu com o teclado aberto.
 export function useKeyboardHeight() {
-  const keyboard = useAnimatedKeyboard();
+  // Sem isto o Reanimated põe margens na janela e o app inteiro se desloca.
+  const keyboard = useAnimatedKeyboard({
+    isStatusBarTranslucentAndroid: true,
+    isNavigationBarTranslucentAndroid: true,
+  });
   const hasMoved = useSharedValue(false);
 
   useAnimatedReaction(

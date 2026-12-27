@@ -1,17 +1,19 @@
-import { Tabs } from "expo-router/tabs";
+import { TopTabs } from "expo-router/js-top-tabs";
 import { TabBar } from "../../../src/ui/TabBar";
 import { colors } from "../../../src/ui/theme";
 
 export default function TabsLayout() {
   return (
-    <Tabs
+    <TopTabs
+      tabBarPosition="bottom"
       tabBar={(props) => <TabBar {...props} />}
-      screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.background } }}
+      screenOptions={{ sceneStyle: { backgroundColor: colors.background } }}
     >
-      <Tabs.Screen name="index" options={{ title: "Início" }} />
-      <Tabs.Screen name="register" options={{ title: "Registrar" }} />
-      <Tabs.Screen name="progress" options={{ title: "Evolução" }} />
-      <Tabs.Screen name="profile" options={{ title: "Perfil" }} />
-    </Tabs>
+      <TopTabs.Screen name="index" options={{ title: "Início" }} />
+      <TopTabs.Screen name="training" options={{ title: "Treino" }} />
+      <TopTabs.Screen name="register" options={{ title: "Registrar" }} />
+      <TopTabs.Screen name="progress" options={{ title: "Evolução" }} />
+      <TopTabs.Screen name="collection" options={{ title: "Coleção" }} />
+    </TopTabs>
   );
 }

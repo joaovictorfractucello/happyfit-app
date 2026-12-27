@@ -1,36 +1,38 @@
 import { mealItemSchema, scaleNutrients, type MealItemInput } from "@happyfit/shared";
 
-export const NUTRIENT_FIELDS = ["kcal", "proteinG", "carbsG", "fatG"] as const;
+const MAX_NAME_LENGTH = 80;
 
-type NumberField = "grams" | (typeof NUTRIENT_FIELDS)[number];
+export type DraftItem = { key: string; name: string; grams: string; reference: MealItemInput };
 
-export type DraftItem = { key: string; name: string } & Record<NumberField, string>;
+export type LabelValues = { kcal: string; proteinG: string; carbsG: string; fatG: string };
+
+export const EMPTY_LABEL: LabelValues = { kcal: "", proteinG: "", carbsG: "", fatG: "" };
 
 let nextKey = 0;
 
-export function emptyDraftItem(): DraftItem {
-  nextKey += 1;
-  return {
-    key: `item-${nextKey}`,
-    name: "",
-    grams: "",
-    kcal: "",
-    proteinG: "",
-    carbsG: "",
-    fatG: "",
-  };
+export function draftFromItems(items: MealItemInput[]): DraftItem[] {
+  return items.map((item) => {
+    nextKey += 1;
+    return {
+      key: `item-${nextKey}`,
+      name: item.name,
+      grams: formatDecimal(item.grams),
+      reference: item,
+    };
+  });
 }
 
-export function draftFromEstimate(items: MealItemInput[]): DraftItem[] {
-  return items.map((item) => ({
-    ...emptyDraftItem(),
-    name: item.name,
-    grams: formatDecimal(item.grams),
-    kcal: formatDecimal(item.kcal),
-    proteinG: formatDecimal(item.proteinG),
-    carbsG: formatDecimal(item.carbsG),
-    fatG: formatDecimal(item.fatG),
-  }));
+export function draftFromLabel(name: string, label: LabelValues): DraftItem[] {
+  return draftFromItems([
+    {
+      name,
+      grams: 0,
+      kcal: parseDecimal(label.kcal),
+      proteinG: parseDecimal(label.proteinG),
+      carbsG: parseDecimal(label.carbsG),
+      fatG: parseDecimal(label.fatG),
+    },
+  ]);
 }
 
 export function parseDecimal(text: string): number {
@@ -38,62 +40,56 @@ export function parseDecimal(text: string): number {
   return trimmed === "" ? 0 : Number(trimmed);
 }
 
-function formatDecimal(value: number): string {
+export function formatDecimal(value: number): string {
   return String(value).replace(".", ",");
 }
 
-export function rescaleToGrams(item: DraftItem, previousGrams: number): DraftItem {
+export function hasWeight({ reference }: DraftItem): boolean {
+  return reference.grams > 0;
+}
+
+export function nutrientsOf(item: DraftItem) {
   const grams = parseDecimal(item.grams);
-  if (!Number.isFinite(grams) || previousGrams <= 0 || grams === previousGrams) return item;
-  const scaled = scaleNutrients(
-    {
-      kcal: parseDecimal(item.kcal),
-      proteinG: parseDecimal(item.proteinG),
-      carbsG: parseDecimal(item.carbsG),
-      fatG: parseDecimal(item.fatG),
-    },
-    previousGrams,
-    grams,
+  const { kcal, proteinG, carbsG, fatG, grams: referenceGrams } = item.reference;
+  return scaleNutrients(
+    { kcal, proteinG, carbsG, fatG },
+    referenceGrams,
+    Number.isFinite(grams) ? Math.max(grams, 0) : 0,
   );
-  return {
-    ...item,
-    kcal: formatDecimal(scaled.kcal),
-    proteinG: formatDecimal(scaled.proteinG),
-    carbsG: formatDecimal(scaled.carbsG),
-    fatG: formatDecimal(scaled.fatG),
-  };
 }
 
 function toMealItem(item: DraftItem) {
-  return {
-    name: item.name,
-    grams: parseDecimal(item.grams),
-    kcal: parseDecimal(item.kcal),
-    proteinG: parseDecimal(item.proteinG),
-    carbsG: parseDecimal(item.carbsG),
-    fatG: parseDecimal(item.fatG),
-  };
+  return { name: item.name, grams: parseDecimal(item.grams), ...nutrientsOf(item) };
 }
 
 export function draftTotals(items: DraftItem[]) {
-  return items.map(toMealItem).reduce(
-    (total, item) => ({
-      kcal: total.kcal + (Number.isFinite(item.kcal) ? item.kcal : 0),
-      proteinG: total.proteinG + (Number.isFinite(item.proteinG) ? item.proteinG : 0),
-    }),
-    { kcal: 0, proteinG: 0 },
-  );
+  const total = { kcal: 0, proteinG: 0, carbsG: 0, fatG: 0 };
+  for (const nutrients of items.map(nutrientsOf)) {
+    total.kcal += nutrients.kcal;
+    total.proteinG += nutrients.proteinG;
+    total.carbsG += nutrients.carbsG;
+    total.fatG += nutrients.fatG;
+  }
+  return total;
+}
+
+function findProblem(item: DraftItem): string | null {
+  const name = item.name.trim();
+  if (name === "") return "Dê um nome a cada alimento.";
+  if (name.length > MAX_NAME_LENGTH) return `Use um nome com até ${MAX_NAME_LENGTH} letras.`;
+  if (hasWeight(item) && !(parseDecimal(item.grams) > 0)) return "Diga quantos gramas de cada um.";
+  if (mealItemSchema.safeParse(toMealItem(item)).success) return null;
+  return "Confira os números: algum valor está fora do limite.";
+}
+
+export function isValidDraftItem(item: DraftItem): boolean {
+  return findProblem(item) === null;
 }
 
 export type DraftCheck = { ok: true; items: MealItemInput[] } | { ok: false; message: string };
 
 export function checkDraft(items: DraftItem[]): DraftCheck {
-  if (items.some((item) => item.name.trim() === "")) {
-    return { ok: false, message: "Dê um nome a cada item do prato." };
-  }
-  const parsed = items.map((item) => mealItemSchema.safeParse(toMealItem(item)));
-  if (parsed.some((result) => !result.success)) {
-    return { ok: false, message: "Confira os números: algum valor está fora do limite." };
-  }
-  return { ok: true, items: parsed.flatMap((result) => (result.success ? [result.data] : [])) };
+  const problem = items.map(findProblem).find((found) => found !== null);
+  if (problem) return { ok: false, message: problem };
+  return { ok: true, items: items.map((item) => mealItemSchema.parse(toMealItem(item))) };
 }

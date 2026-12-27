@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { calculateDayXp, type Goals, type LevelSummary } from "@happyfit/shared";
+import { calculateDayXp, type Goals, type LevelSummary, type MealSource } from "@happyfit/shared";
+import { useCallback, useEffect, useRef } from "react";
 import { api } from "../../lib/api-client";
 
 export type MealItem = {
@@ -14,7 +15,7 @@ export type MealItem = {
 export type Meal = {
   id: string;
   date: string;
-  source: "manual" | "photo" | "text";
+  source: MealSource;
   createdAt: string;
   items: MealItem[];
 };
@@ -30,10 +31,20 @@ export type Day = {
   xp: { food: number; sleep: number; water: number; total: number };
 };
 
+export type RecordedDay = {
+  date: string;
+  kcal: number;
+  kcalGoal: number;
+  waterMl: number;
+  sleepHours: number | null;
+};
+
 export type DayChanges = Partial<Pick<Day, "waterMl" | "creatine" | "sleepHours">>;
 
 const dayQueryKey = (date: string) => ["day", date] as const;
+const SAVE_DELAY_MS = 800;
 const levelsQueryKey = ["levels"] as const;
+const recordedDaysQueryKey = ["recorded-days"] as const;
 
 export function useDay(date: string) {
   return useQuery({
@@ -41,6 +52,22 @@ export function useDay(date: string) {
     queryFn: () => api.get<Day>(`/days/${date}`),
     placeholderData: keepPreviousData,
   });
+}
+
+export function useRecordedDays(from: string, to: string) {
+  return useQuery({
+    queryKey: [...recordedDaysQueryKey, from, to],
+    queryFn: () => api.get<RecordedDay[]>(`/days?from=${from}&to=${to}`),
+  });
+}
+
+export function useRefreshSummaries() {
+  const queryClient = useQueryClient();
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: levelsQueryKey }),
+      queryClient.invalidateQueries({ queryKey: recordedDaysQueryKey }),
+    ]);
 }
 
 export function useLevels() {
@@ -63,26 +90,40 @@ function applyChanges(day: Day, changes: DayChanges): Day {
 
 export function useUpdateDay(date: string) {
   const queryClient = useQueryClient();
-  const queryKey = dayQueryKey(date);
-  return useMutation({
-    mutationKey: queryKey,
+  const refreshSummaries = useRefreshSummaries();
+  const pending = useRef<DayChanges>({});
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const hasPending = () => Object.keys(pending.current).length > 0;
+  const { mutate, isError, error } = useMutation({
+    mutationKey: dayQueryKey(date),
     scope: { id: `day-${date}` },
     mutationFn: (changes: DayChanges) => api.patch<Day>(`/days/${date}`, changes),
-    onMutate: async (changes) => {
-      await queryClient.cancelQueries({ queryKey });
-      const previous = queryClient.getQueryData<Day>(queryKey);
-      if (previous) queryClient.setQueryData(queryKey, applyChanges(previous, changes));
-      return { previous };
-    },
-    onError: (_error, _changes, context) => {
-      if (context?.previous) queryClient.setQueryData(queryKey, context.previous);
-    },
     onSuccess: (day) => {
-      // Quick taps queue up; only the last answer may replace the optimistic value, or the number flickers back.
-      if (queryClient.isMutating({ mutationKey: queryKey }) <= 1) {
-        queryClient.setQueryData(queryKey, day);
+      // An older answer must not replace what was tapped after it was sent.
+      if (!hasPending() && queryClient.isMutating({ mutationKey: dayQueryKey(date) }) <= 1) {
+        queryClient.setQueryData(dayQueryKey(date), day);
       }
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: levelsQueryKey }),
+    onError: () => queryClient.invalidateQueries({ queryKey: dayQueryKey(date) }),
+    onSettled: refreshSummaries,
   });
+
+  const flush = useCallback(() => {
+    clearTimeout(timer.current);
+    if (!hasPending()) return;
+    mutate(pending.current);
+    pending.current = {};
+  }, [mutate]);
+
+  useEffect(() => flush, [flush]);
+
+  function save(changes: DayChanges) {
+    void queryClient.cancelQueries({ queryKey: dayQueryKey(date) });
+    queryClient.setQueryData<Day>(dayQueryKey(date), (day) => day && applyChanges(day, changes));
+    pending.current = { ...pending.current, ...changes };
+    clearTimeout(timer.current);
+    timer.current = setTimeout(flush, SAVE_DELAY_MS);
+  }
+
+  return { mutate: save, isError, error };
 }

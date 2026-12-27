@@ -40,10 +40,20 @@ function parseDate(date: string) {
   return { year, month, day, weekday: new Date(Date.UTC(year, month - 1, day)).getUTCDay() };
 }
 
+export function formatCalendarDay(date: string): string {
+  const { month, day } = parseDate(date);
+  return `${day} de ${MONTHS[month - 1] ?? ""}`;
+}
+
+export function formatDateRange(from: string, to: string): string {
+  const start = parseDate(from);
+  const sameMonth = start.month === parseDate(to).month;
+  return `${sameMonth ? start.day : formatCalendarDay(from)} a ${formatCalendarDay(to)}`;
+}
+
 export function describeDay(date: string, today: string) {
-  const { month, day, weekday } = parseDate(date);
-  const weekdayName = WEEKDAYS[weekday] ?? "";
-  const calendar = `${day} de ${MONTHS[month - 1] ?? ""}`;
+  const weekdayName = WEEKDAYS[parseDate(date).weekday] ?? "";
+  const calendar = formatCalendarDay(date);
   if (date === today) return { title: "Hoje", subtitle: `${weekdayName}, ${calendar}` };
   if (date === addDays(today, -1))
     return { title: "Ontem", subtitle: `${weekdayName}, ${calendar}` };

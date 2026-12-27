@@ -1,143 +1,158 @@
-import { useRef } from "react";
+import * as Haptics from "expo-haptics";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { colors, fonts } from "../../ui/theme";
+import { colors, fonts, radius } from "../../ui/theme";
+import { formatInteger } from "../day/format";
 import { Glyph } from "../home/HomeIcons";
-import { parseDecimal, rescaleToGrams, type DraftItem } from "./meal-draft";
+import { formatDecimal, hasWeight, nutrientsOf, parseDecimal, type DraftItem } from "./meal-draft";
+
+const GRAMS_STEP = 10;
 
 type MealItemCardProps = {
   item: DraftItem;
-  position: number;
   onChange: (item: DraftItem) => void;
   onRemove?: () => void;
 };
 
-export function MealItemCard({ item, position, onChange, onRemove }: MealItemCardProps) {
-  const itemOnFocus = useRef(item);
-  const set = (field: keyof DraftItem) => (text: string) => onChange({ ...item, [field]: text });
+export function MealItemCard({ item, onChange, onRemove }: MealItemCardProps) {
+  const grams = parseDecimal(item.grams);
+  const changeGrams = (nextGrams: string) => onChange({ ...item, grams: nextGrams });
+
+  function stepGrams(step: number) {
+    const current = Number.isFinite(grams) ? grams : 0;
+    changeGrams(formatDecimal(Math.round((current + step) * 10) / 10));
+  }
 
   return (
-    <View style={styles.card}>
+    <View style={styles.item}>
       <View style={styles.nameRow}>
-        <Text style={styles.position}>{position}</Text>
         <TextInput
           value={item.name}
-          onChangeText={set("name")}
+          onChangeText={(name) => onChange({ ...item, name })}
           placeholder="Ex.: Arroz branco"
           placeholderTextColor={colors.textMuted}
-          accessibilityLabel={`Nome do item ${position}`}
+          accessibilityLabel="Nome do alimento"
           autoCapitalize="sentences"
           maxLength={80}
           style={styles.name}
         />
+        <Text style={styles.kcal}>{formatInteger(nutrientsOf(item).kcal)} kcal</Text>
         {onRemove ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Remover item ${position}`}
+            accessibilityLabel={`Remover ${item.name || "alimento"}`}
             onPress={onRemove}
-            hitSlop={8}
+            hitSlop={4}
             style={({ pressed }) => [styles.remove, pressed && styles.pressed]}
           >
-            <Glyph name="trash" color={colors.textMuted} size={18} />
+            <Glyph name="trash" color={colors.textMuted} size={24} />
           </Pressable>
         ) : null}
       </View>
-      <View style={styles.grid}>
-        <NumberField
-          label="Gramas"
-          value={item.grams}
-          onChangeText={(grams) => {
-            const base = itemOnFocus.current;
-            onChange(rescaleToGrams({ ...base, grams }, parseDecimal(base.grams)));
-          }}
-          onFocus={() => {
-            itemOnFocus.current = item;
-          }}
-        />
-        <NumberField label="kcal" value={item.kcal} onChangeText={set("kcal")} />
-        <NumberField label="Proteína" value={item.proteinG} onChangeText={set("proteinG")} />
-      </View>
-      <View style={styles.grid}>
-        <NumberField label="Carbo" value={item.carbsG} onChangeText={set("carbsG")} />
-        <NumberField label="Gordura" value={item.fatG} onChangeText={set("fatG")} />
-        <View style={styles.cell} />
-      </View>
+
+      {hasWeight(item) ? (
+        <View style={styles.stepper}>
+          <StepButton
+            label={`Menos ${GRAMS_STEP} gramas`}
+            sign="−"
+            disabled={!(grams > GRAMS_STEP)}
+            onPress={() => stepGrams(-GRAMS_STEP)}
+          />
+          <View style={styles.grams}>
+            <TextInput
+              value={item.grams}
+              onChangeText={changeGrams}
+              placeholder="0"
+              placeholderTextColor={colors.textMuted}
+              accessibilityLabel="Gramas"
+              keyboardType="decimal-pad"
+              maxLength={7}
+              style={[styles.gramsInput, !Number.isFinite(grams) && styles.gramsInvalid]}
+            />
+            <Text style={styles.unit}>g</Text>
+          </View>
+          <StepButton
+            label={`Mais ${GRAMS_STEP} gramas`}
+            sign="+"
+            onPress={() => stepGrams(GRAMS_STEP)}
+          />
+        </View>
+      ) : null}
     </View>
   );
 }
 
-type NumberFieldProps = {
-  label: string;
-  value: string;
-  onChangeText: (text: string) => void;
-  onFocus?: () => void;
-};
+type StepButtonProps = { label: string; sign: string; disabled?: boolean; onPress: () => void };
 
-function NumberField({ label, value, onChangeText, onFocus }: NumberFieldProps) {
-  const invalid = !Number.isFinite(parseDecimal(value));
+function StepButton({ label, sign, disabled, onPress }: StepButtonProps) {
   return (
-    <View style={styles.cell}>
-      <Text style={styles.label}>{label}</Text>
-      <TextInput
-        value={value}
-        onChangeText={onChangeText}
-        onFocus={onFocus}
-        placeholder="0"
-        placeholderTextColor={colors.textMuted}
-        accessibilityLabel={label}
-        keyboardType="decimal-pad"
-        maxLength={7}
-        style={[styles.number, invalid && styles.invalid]}
-      />
-    </View>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={() => {
+        void Haptics.selectionAsync();
+        onPress();
+      }}
+      style={({ pressed }) => [
+        styles.step,
+        disabled && styles.stepDisabled,
+        pressed && styles.pressed,
+      ]}
+    >
+      <Text style={styles.stepSign}>{sign}</Text>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    gap: 12,
-    padding: 16,
-    borderRadius: 20,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
+  item: {
+    gap: 10,
+    paddingHorizontal: 4,
+    paddingTop: 8,
+    paddingBottom: 16,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.line,
   },
   nameRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  position: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    overflow: "hidden",
-    textAlign: "center",
-    lineHeight: 24,
-    fontFamily: fonts.bold,
-    fontSize: 13,
-    color: colors.onBrand,
-    backgroundColor: colors.food,
-  },
   name: {
     flex: 1,
-    minHeight: 44,
-    fontFamily: fonts.bold,
-    fontSize: 17,
-    color: colors.text,
+    minHeight: 48,
+    paddingHorizontal: 0,
     paddingVertical: 0,
+    fontFamily: fonts.bold,
+    fontSize: 18,
+    color: colors.text,
   },
-  remove: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
-  grid: { flexDirection: "row", gap: 8 },
-  cell: { flex: 1, gap: 4 },
-  label: { fontFamily: fonts.semiBold, fontSize: 12, color: colors.textMuted },
-  number: {
-    minHeight: 46,
-    paddingHorizontal: 12,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.background,
-    fontFamily: fonts.semiBold,
+  kcal: {
+    fontFamily: fonts.bold,
     fontSize: 16,
     color: colors.text,
     fontVariant: ["tabular-nums"],
   },
-  invalid: { borderColor: colors.danger },
+  remove: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  stepper: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  step: {
+    width: 56,
+    height: 56,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radius.pill,
+    backgroundColor: colors.raise,
+  },
+  stepDisabled: { opacity: 0.4 },
+  stepSign: { fontFamily: fonts.bold, fontSize: 28, color: colors.text },
+  grams: { flexDirection: "row", alignItems: "baseline", gap: 4 },
+  gramsInput: {
+    minWidth: 72,
+    padding: 0,
+    textAlign: "center",
+    fontFamily: fonts.extraBold,
+    fontSize: 32,
+    color: colors.text,
+    fontVariant: ["tabular-nums"],
+  },
+  gramsInvalid: { color: colors.danger },
+  unit: { fontFamily: fonts.semiBold, fontSize: 18, color: colors.textMuted },
   pressed: { opacity: 0.5 },
 });

@@ -1,15 +1,17 @@
 import { useRouter } from "expo-router";
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useAccount } from "../../../src/features/auth/account";
-import { authApi } from "../../../src/features/auth/auth-api";
-import { useSession } from "../../../src/features/auth/session";
-import { formatInteger, formatLiters } from "../../../src/features/day/format";
-import { useResetHatched } from "../../../src/features/hatch/hatch-store";
-import { RARITIES, RARITY_LOOKS } from "../../../src/features/hatch/rarity";
-import { Stroke } from "../../../src/features/home/HomeIcons";
-import { SnowBackdrop } from "../../../src/ui/SnowBackdrop";
-import { colors, fonts, spacing } from "../../../src/ui/theme";
+import { useAccount } from "../../src/features/auth/account";
+import { authApi } from "../../src/features/auth/auth-api";
+import { useSession } from "../../src/features/auth/session";
+import { formatInteger, formatLiters } from "../../src/features/day/format";
+import { useResetHatched } from "../../src/features/hatch/hatch-store";
+import { RARITIES, RARITY_LOOKS } from "../../src/features/hatch/rarity";
+import { Stroke } from "../../src/features/home/HomeIcons";
+import { Avatar } from "../../src/ui/Avatar";
+import { ScreenHeader } from "../../src/ui/ScreenHeader";
+import { SnowBackdrop } from "../../src/ui/SnowBackdrop";
+import { colors, fonts, spacing } from "../../src/ui/theme";
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -39,16 +41,15 @@ export default function ProfileScreen() {
   return (
     <View style={styles.root}>
       <SnowBackdrop />
-      <SafeAreaView edges={["top"]} style={styles.root}>
+      <SafeAreaView edges={["top", "bottom"]} style={styles.root}>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-          <Text style={styles.title} accessibilityRole="header">
-            Perfil
-          </Text>
+          <ScreenHeader
+            title="Perfil"
+            back={{ label: "Início", onPress: () => router.dismissTo("/") }}
+          />
 
           <View style={styles.identity}>
-            <View style={styles.avatar}>
-              <Text style={styles.initial}>{name.trim().charAt(0).toUpperCase()}</Text>
-            </View>
+            <Avatar size={64} />
             <View style={styles.identityText}>
               <Text style={styles.name} numberOfLines={1}>
                 {name}
@@ -92,6 +93,18 @@ export default function ProfileScreen() {
             )}
             <Row label="Sair" color={colors.danger} onPress={confirmLeave} />
           </View>
+
+          {__DEV__ ? (
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Testar onboarding</Text>
+              <Text style={styles.muted}>Do começo ao ovo, sem mudar suas metas.</Text>
+              <Row
+                label="Ver onboarding completo"
+                color={colors.brand}
+                onPress={() => router.push({ pathname: "/goals", params: { rehearsal: "1" } })}
+              />
+            </View>
+          ) : null}
 
           {__DEV__ ? (
             <View style={styles.section}>
@@ -144,17 +157,7 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.lg,
     gap: 28,
   },
-  title: { fontFamily: fonts.extraBold, fontSize: 28, color: colors.text, letterSpacing: -0.8 },
   identity: { flexDirection: "row", alignItems: "center", gap: 14 },
-  avatar: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.brand,
-  },
-  initial: { fontFamily: fonts.extraBold, fontSize: 24, color: colors.onBrand },
   identityText: { flex: 1, gap: 2 },
   name: { fontFamily: fonts.bold, fontSize: 20, color: colors.text },
   muted: { fontFamily: fonts.medium, fontSize: 14, color: colors.textMuted },

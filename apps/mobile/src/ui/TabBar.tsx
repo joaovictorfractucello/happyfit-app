@@ -1,7 +1,15 @@
 import * as Haptics from "expo-haptics";
-import type { BottomTabBarProps } from "expo-router/tabs";
+import type { MaterialTopTabBarProps } from "expo-router/js-top-tabs";
 import { useEffect, useState } from "react";
-import { Keyboard, Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native";
+import {
+  Animated as NativeAnimated,
+  Keyboard,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  type ViewStyle,
+} from "react-native";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -9,7 +17,7 @@ import Animated, {
   withSpring,
   withTiming,
 } from "react-native-reanimated";
-import Svg, { Circle, Path } from "react-native-svg";
+import Svg, { Path } from "react-native-svg";
 import type { EdgeInsets } from "react-native-safe-area-context";
 import { colors, fonts } from "./theme";
 
@@ -18,9 +26,13 @@ const TAB_ICONS: Record<string, string> = {
   register:
     "M8.5 3h7l2 3H22v15H2V6h4.5zM12 8.5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 10.5a3 3 0 1 1 0 6 3 3 0 0 1 0-6z",
   progress: "M3 12h4.5v9H3zM9.8 3h4.4v18H9.8zM16.5 8H21v13h-4.5z",
+  collection: "M12 2c4.5 0 8 7 8 12a8 8 0 0 1-16 0c0-5 3.5-12 8-12z",
+  training: "M2 9h2V6.5h4v11H4V15H2zM9 10h6v4H9zM16 6.5h4V9h2v6h-2v2.5h-4z",
 };
 
+const CENTER_TAB = "register";
 const BAR_HEIGHT = 64;
+const CENTER_BUTTON_SIZE = 50;
 const DOCK_PADDING_TOP = 8;
 const DOCK_MIN_PADDING_BOTTOM = 12;
 const INDICATOR_INSET = 6;
@@ -32,22 +44,36 @@ export function tabDockHeight(insets: EdgeInsets) {
   return DOCK_PADDING_TOP + BAR_HEIGHT + dockPaddingBottom(insets);
 }
 
-export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: BottomTabBarProps) {
+export function TabBar({
+  state,
+  descriptors,
+  emitter,
+  navigateToTab,
+  insets,
+  position,
+}: MaterialTopTabBarProps) {
   const [barWidth, setBarWidth] = useState(0);
   const tabWidth = barWidth / state.routes.length;
-  const indicatorX = useSharedValue(0);
   const keyboardVisible = useKeyboardVisible();
 
-  useEffect(() => {
-    if (tabWidth === 0) return;
-    indicatorX.value = withSpring(state.index * tabWidth + INDICATOR_INSET, SPRING);
-  }, [indicatorX, state.index, tabWidth]);
+  const pages = state.routes.map((_, index) => index);
+  const indicatorStyle = {
+    opacity: position.interpolate({
+      inputRange: pages,
+      outputRange: state.routes.map((route) => (route.name === CENTER_TAB ? 0 : 1)),
+    }),
+    transform: [
+      {
+        translateX: position.interpolate({
+          inputRange: pages,
+          outputRange: pages.map((page) => page * tabWidth + INDICATOR_INSET),
+        }),
+      },
+    ],
+  };
 
-  const indicatorStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: indicatorX.value }],
-  }));
-
-  const focusedKey = state.routes[state.index]?.key ?? "";
+  const focusedRoute = state.routes[state.index];
+  const focusedKey = focusedRoute?.key ?? "";
   const barStyle = StyleSheet.flatten(descriptors[focusedKey]?.options.tabBarStyle);
   const hiddenByScreen = (barStyle as ViewStyle | undefined)?.display === "none";
 
@@ -61,7 +87,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
         onLayout={(event) => setBarWidth(event.nativeEvent.layout.width)}
       >
         {tabWidth > 0 ? (
-          <Animated.View
+          <NativeAnimated.View
             style={[styles.indicator, { width: tabWidth - INDICATOR_INSET * 2 }, indicatorStyle]}
           />
         ) : null}
@@ -78,8 +104,9 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
             void Haptics.selectionAsync();
             navigateToTab(route.key);
           };
+          const TabButton = route.name === CENTER_TAB ? CenterTab : Tab;
           return (
-            <Tab
+            <TabButton
               key={route.key}
               name={route.name}
               label={label}
@@ -135,17 +162,34 @@ function Tab({ name, label, focused, onPress }: TabProps) {
   );
 }
 
+function CenterTab({ name, label, focused, onPress }: TabProps) {
+  return (
+    <Pressable
+      role="tab"
+      accessibilityState={{ selected: focused }}
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={styles.tab}
+    >
+      {({ pressed }) => (
+        <View
+          style={[
+            styles.centerButton,
+            focused && styles.centerButtonFocused,
+            pressed && styles.centerButtonPressed,
+          ]}
+        >
+          <TabIcon name={name} color={colors.onBrand} />
+        </View>
+      )}
+    </Pressable>
+  );
+}
+
 function TabIcon({ name, color }: { name: string; color: string }) {
   return (
-    <Svg width={24} height={24} viewBox="0 0 24 24" accessibilityElementsHidden>
-      {name === "profile" ? (
-        <>
-          <Circle cx={12} cy={7} r={4.5} fill={color} />
-          <Path d="M3 22c0-6 4-9.5 9-9.5s9 3.5 9 9.5z" fill={color} />
-        </>
-      ) : (
-        <Path d={TAB_ICONS[name] ?? ""} fill={color} fillRule="evenodd" />
-      )}
+    <Svg width={26} height={26} viewBox="0 0 24 24" accessibilityElementsHidden>
+      <Path d={TAB_ICONS[name] ?? ""} fill={color} fillRule="evenodd" />
     </Svg>
   );
 }
@@ -168,6 +212,18 @@ const styles = StyleSheet.create({
     backgroundColor: `${colors.brand}24`,
   },
   tab: { flex: 1, alignItems: "center", justifyContent: "center", gap: 2 },
-  label: { fontFamily: fonts.semiBold, fontSize: 11 },
+  centerButton: {
+    width: CENTER_BUTTON_SIZE,
+    height: CENTER_BUTTON_SIZE,
+    borderRadius: CENTER_BUTTON_SIZE / 2,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 3,
+    borderColor: colors.brand,
+    backgroundColor: colors.brand,
+  },
+  centerButtonFocused: { borderColor: colors.text },
+  centerButtonPressed: { transform: [{ scale: 0.95 }] },
+  label: { fontFamily: fonts.semiBold, fontSize: 12 },
   labelFocused: { fontFamily: fonts.bold },
 });

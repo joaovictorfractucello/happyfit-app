@@ -33,7 +33,7 @@ export function CaloriesBlock({ kcal, goal }: { kcal: number; goal: number }) {
       />
       <Text style={[styles.status, onTarget && styles.onTarget]}>
         {onTarget
-          ? "Na meta de hoje"
+          ? "Na meta do dia"
           : left >= 0
             ? `Faltam ${formatInteger(left)} kcal`
             : `Passou ${formatInteger(-left)} kcal`}

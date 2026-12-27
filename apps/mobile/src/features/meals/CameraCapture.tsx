@@ -1,7 +1,7 @@
 import { CameraView, useCameraPermissions } from "expo-camera";
 import * as Haptics from "expo-haptics";
 import { useFocusEffect, useIsFocused } from "expo-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ActivityIndicator,
   AppState,
@@ -11,41 +11,56 @@ import {
   Text,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "../../ui/Button";
 import { colors, fonts, radius, spacing } from "../../ui/theme";
 import { useAnalysisQuota } from "./analysis-api";
 import { CaptureIcon, type CaptureIconName } from "./CaptureIcon";
 import { pickMealPhoto, prepareMealPhoto, type MealPhoto } from "./photo";
+import { scrim } from "./scrim";
+
+const SCREEN_TRANSITION_MS = 300;
+
+const FEW_ANALYSES = 3;
 
 type CameraCaptureProps = {
+  header: ReactNode;
   problem: string | null;
   onPhoto: (photo: MealPhoto) => void;
   onProblem: (message: string | null) => void;
   onWrite: () => void;
-  onType: () => void;
 };
 
 export function CameraCapture({
+  header,
   problem,
   onPhoto,
   onProblem,
   onWrite,
-  onType,
 }: CameraCaptureProps) {
   const camera = useRef<CameraView>(null);
+  const insets = useSafeAreaInsets();
   const focused = useIsFocused();
   const [permission, requestPermission, refreshPermission] = useCameraPermissions();
   const [cameraReady, setCameraReady] = useState(false);
+  const [screenSettled, setScreenSettled] = useState(false);
   const [working, setWorking] = useState(false);
   const { data: quota, refetch: refreshQuota } = useAnalysisQuota();
   const locked = quota?.remaining === 0;
+  const notice = problem ?? (quota ? describeQuota(quota.remaining) : null);
   const granted = permission?.granted === true;
   const canShoot = granted && focused && cameraReady && !working && !locked;
 
   useFocusEffect(
     useCallback(() => {
       void refreshQuota();
-      return () => setCameraReady(false);
+      // Opening the camera while the screen is still sliding in drops frames.
+      const settling = setTimeout(() => setScreenSettled(true), SCREEN_TRANSITION_MS);
+      return () => {
+        clearTimeout(settling);
+        setScreenSettled(false);
+        setCameraReady(false);
+      };
     }, [refreshQuota]),
   );
 
@@ -81,71 +96,77 @@ export function CameraCapture({
 
   return (
     <View style={styles.root}>
-      <View style={styles.frame}>
-        {granted && focused ? (
-          <CameraView
-            ref={camera}
-            style={StyleSheet.absoluteFill}
-            facing="back"
-            onCameraReady={() => setCameraReady(true)}
-            onMountError={() => onProblem("A câmera não abriu. Use a galeria ou escreva o prato.")}
-          />
-        ) : null}
-        {permission && !granted ? (
-          <PermissionRequest
-            canAsk={permission.canAskAgain}
-            onAsk={() => void requestPermission()}
-          />
-        ) : null}
-        {working ? (
-          <View style={styles.working}>
-            <ActivityIndicator color={colors.text} />
-          </View>
-        ) : null}
+      {granted && focused && screenSettled ? (
+        <CameraView
+          ref={camera}
+          style={StyleSheet.absoluteFill}
+          facing="back"
+          onCameraReady={() => setCameraReady(true)}
+          onMountError={() => onProblem("A câmera não abriu. Use a galeria ou escreva o prato.")}
+        />
+      ) : null}
+      {permission && !granted ? (
+        <PermissionRequest canAsk={permission.canAskAgain} onAsk={() => void requestPermission()} />
+      ) : null}
+      {working ? (
+        <View style={styles.working}>
+          <ActivityIndicator color={colors.text} />
+        </View>
+      ) : null}
+
+      <View style={[styles.top, { paddingTop: insets.top + spacing.md }]} pointerEvents="box-none">
+        {header}
       </View>
 
-      {problem ? (
-        <Text style={styles.problem} accessibilityLiveRegion="polite">
-          {problem}
-        </Text>
-      ) : (
-        <Text style={styles.quota}>{quota ? describeQuota(quota.remaining) : " "}</Text>
-      )}
+      <View style={[styles.bottom, scrim]} pointerEvents="box-none">
+        {notice ? (
+          <Text
+            style={[styles.message, problem && styles.problem]}
+            accessibilityLiveRegion="polite"
+          >
+            {notice}
+          </Text>
+        ) : null}
 
-      <View style={styles.controls}>
-        <SideButton
-          icon={locked ? "lock" : "gallery"}
-          label="Galeria"
-          disabled={working || locked}
-          onPress={() =>
-            void loadPhoto(pickMealPhoto, "Não consegui abrir essa foto. Tente outra.")
-          }
-        />
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={locked ? "Câmera bloqueada até a meia-noite" : "Tirar foto do prato"}
-          accessibilityState={{ disabled: !canShoot }}
-          disabled={!canShoot}
-          onPress={shoot}
-          style={({ pressed }) => [
-            styles.shutter,
-            !canShoot && !locked && styles.disabled,
-            locked && styles.shutterLocked,
-            pressed && styles.pressed,
-          ]}
-        >
-          <View style={[styles.shutterCore, locked && styles.shutterCoreLocked]}>
-            {locked ? <CaptureIcon name="lock" size={26} color={colors.textMuted} /> : null}
-          </View>
-        </Pressable>
-        {locked ? (
-          <SideButton icon="text" label="Digitar" disabled={working} onPress={onType} />
-        ) : (
-          <SideButton icon="text" label="Escrever" disabled={working} onPress={onWrite} />
-        )}
+        <View style={styles.controls}>
+          <SideButton
+            icon={locked ? "lock" : "gallery"}
+            label="Galeria"
+            disabled={working || locked}
+            onPress={() =>
+              void loadPhoto(pickMealPhoto, "Não consegui abrir essa foto. Tente outra.")
+            }
+          />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={
+              locked ? "Câmera bloqueada até a meia-noite" : "Tirar foto do prato"
+            }
+            accessibilityState={{ disabled: !canShoot }}
+            disabled={!canShoot}
+            onPress={shoot}
+            style={({ pressed }) => [
+              styles.shutter,
+              !canShoot && !locked && styles.disabled,
+              locked && styles.shutterLocked,
+              pressed && styles.pressed,
+            ]}
+          >
+            <View style={[styles.shutterCore, locked && styles.shutterCoreLocked]}>
+              {locked ? <CaptureIcon name="lock" size={28} color={colors.textMuted} /> : null}
+            </View>
+          </Pressable>
+          <SideButton icon="pencil" label="Escrever" disabled={working} onPress={onWrite} />
+        </View>
       </View>
     </View>
   );
+}
+
+function describeQuota(remaining: number) {
+  if (remaining === 0) return "A IA volta à meia-noite";
+  if (remaining === 1) return "Resta 1 análise hoje";
+  return remaining <= FEW_ANALYSES ? `Restam ${remaining} análises hoje` : null;
 }
 
 function PermissionRequest({ canAsk, onAsk }: { canAsk: boolean; onAsk: () => void }) {
@@ -167,11 +188,6 @@ function PermissionRequest({ canAsk, onAsk }: { canAsk: boolean; onAsk: () => vo
   );
 }
 
-function describeQuota(remaining: number): string {
-  if (remaining === 0) return "A IA volta à meia-noite. Você ainda pode digitar.";
-  return remaining === 1 ? "1 análise hoje" : `${remaining} análises hoje`;
-}
-
 type SideButtonProps = {
   icon: CaptureIconName;
   label: string;
@@ -188,21 +204,22 @@ function SideButton({ icon, label, disabled, onPress }: SideButtonProps) {
       onPress={onPress}
       style={({ pressed }) => [styles.side, disabled && styles.disabled, pressed && styles.pressed]}
     >
-      <CaptureIcon name={icon} size={24} color={colors.text} />
+      <CaptureIcon name={icon} size={34} color={colors.text} />
       <Text style={styles.sideLabel}>{label}</Text>
     </Pressable>
   );
 }
 
-const SHUTTER_SIZE = 76;
+const SHUTTER_SIZE = 82;
 
 const styles = StyleSheet.create({
-  root: { flex: 1, gap: 12, paddingBottom: spacing.sm },
-  frame: {
-    flex: 1,
-    overflow: "hidden",
-    borderRadius: 28,
-    backgroundColor: colors.surface,
+  root: { flex: 1, justifyContent: "space-between", backgroundColor: colors.night },
+  top: { gap: spacing.sm, paddingHorizontal: spacing.lg - 4 },
+  bottom: {
+    gap: spacing.md,
+    paddingHorizontal: spacing.lg - 4,
+    paddingTop: spacing.xl,
+    paddingBottom: spacing.md,
   },
   working: {
     ...StyleSheet.absoluteFill,
@@ -211,11 +228,12 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(2, 10, 16, 0.5)",
   },
   permission: {
-    flex: 1,
+    ...StyleSheet.absoluteFill,
     alignItems: "center",
     justifyContent: "center",
     gap: 12,
     padding: spacing.lg,
+    paddingBottom: 180,
   },
   permissionTitle: { fontFamily: fonts.extraBold, fontSize: 20, color: colors.text },
   permissionText: {
@@ -226,22 +244,16 @@ const styles = StyleSheet.create({
     textAlign: "center",
     color: colors.textMuted,
   },
-  quota: {
-    fontFamily: fonts.semiBold,
-    fontSize: 14,
+  message: {
+    fontFamily: fonts.bold,
+    fontSize: 16,
     textAlign: "center",
-    color: colors.textMuted,
-    fontVariant: ["tabular-nums"],
+    color: colors.text,
   },
-  problem: {
-    fontFamily: fonts.semiBold,
-    fontSize: 14,
-    textAlign: "center",
-    color: colors.danger,
-  },
+  problem: { color: colors.danger },
   controls: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  side: { width: 96, minHeight: 56, alignItems: "center", justifyContent: "center", gap: 6 },
-  sideLabel: { fontFamily: fonts.bold, fontSize: 14, color: colors.text },
+  side: { width: 104, minHeight: 60, alignItems: "center", justifyContent: "center", gap: 4 },
+  sideLabel: { fontFamily: fonts.bold, fontSize: 16, color: colors.text },
   shutter: {
     width: SHUTTER_SIZE,
     height: SHUTTER_SIZE,

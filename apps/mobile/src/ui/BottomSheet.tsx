@@ -34,6 +34,7 @@ type BottomSheetProps = {
   onClose: () => void;
   onBack?: () => void;
   minHeightRatio?: number;
+  bottomSpace?: number;
   children: ReactNode;
 };
 
@@ -42,6 +43,7 @@ export function BottomSheet({
   onClose,
   onBack = onClose,
   minHeightRatio = 0,
+  bottomSpace = spacing.xl,
   children,
 }: BottomSheetProps) {
   const insets = useSafeAreaInsets();
@@ -111,7 +113,7 @@ export function BottomSheet({
         onLayout={(event) => {
           sheetHeight.value = event.nativeEvent.layout.height;
         }}
-        style={[styles.sheet, { paddingBottom: insets.bottom + spacing.xl }, sheetStyle]}
+        style={[styles.sheet, { paddingBottom: insets.bottom + bottomSpace }, sheetStyle]}
       >
         <Pressable
           onPress={onClose}

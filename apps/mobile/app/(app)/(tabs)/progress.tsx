@@ -1,10 +1,10 @@
-import { ComingSoon } from "../../../src/ui/ComingSoon";
+import { LockedScreen } from "../../../src/ui/LockedScreen";
 
 export default function ProgressScreen() {
   return (
-    <ComingSoon
+    <LockedScreen
       title="Evolução"
-      message="Gráficos de peso, abdômen e calorias. Chegam na etapa 4."
+      message="Gráficos de peso, abdômen e calorias, e os dias anteriores."
     />
   );
 }

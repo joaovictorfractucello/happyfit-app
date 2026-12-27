@@ -77,7 +77,7 @@ describe("stageForLevel", () => {
   });
 
   it("stays Adulto after level 20", () => {
-    expect(stageForLevel(80)).toMatchObject({ id: "adulto", name: "Adulto", color: "#FFCB45" });
+    expect(stageForLevel(80)).toMatchObject({ id: "adulto", name: "Adulto" });
   });
 });
 

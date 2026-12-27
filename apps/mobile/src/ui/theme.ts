@@ -6,6 +6,7 @@ export const colors = {
   line: "#1E3345",
   text: "#EAF2F8",
   textMuted: "#8BA3B5",
+  level: "#B8D8F0",
   brand: "#8FCBEA",
   onBrand: "#0B1620",
   food: "#FF8A3D",

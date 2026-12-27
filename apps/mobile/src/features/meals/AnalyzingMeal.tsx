@@ -88,12 +88,11 @@ function LightBeam() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, gap: spacing.md },
+  root: { flex: 1, gap: spacing.sm, paddingBottom: spacing.sm },
   plate: {
     flex: 1,
     overflow: "hidden",
     justifyContent: "center",
-    borderRadius: 28,
     backgroundColor: colors.surface,
   },
   quote: {

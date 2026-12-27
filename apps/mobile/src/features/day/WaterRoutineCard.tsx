@@ -1,5 +1,3 @@
-import { MIN_SLEEP_HOURS } from "@happyfit/shared";
-import * as Haptics from "expo-haptics";
 import { useEffect, useRef } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, {
@@ -12,15 +10,13 @@ import Animated, {
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { Meter } from "../../ui/Meter";
 import { colors, fonts, radius } from "../../ui/theme";
-import type { Day, DayChanges } from "../day/day-api";
-import { formatHours, formatInteger } from "../day/format";
-import { Glyph, type GlyphName } from "./HomeIcons";
+import type { Day, DayChanges } from "./day-api";
+import { formatHours, formatInteger } from "./format";
+import { MAX_SLEEP_HOURS, useRoutineActions } from "./useRoutineActions";
+import { Glyph, type GlyphName } from "../home/HomeIcons";
 
 const GLASS_ML = 250;
 const MAX_DROPS = 16;
-const MAX_WATER_ML = 10_000;
-const SLEEP_STEP_HOURS = 0.5;
-const MAX_SLEEP_HOURS = 24;
 
 type WaterRoutineCardProps = {
   day: Day;
@@ -30,30 +26,7 @@ type WaterRoutineCardProps = {
 
 export function WaterRoutineCard({ day, onChange, saveFailed }: WaterRoutineCardProps) {
   const waterGoal = day.goals.waterMl;
-
-  function addWater(milliliters: number) {
-    const waterMl = Math.min(Math.max(day.waterMl + milliliters, 0), MAX_WATER_ML);
-    const reachesGoal = day.waterMl < waterGoal && waterMl >= waterGoal;
-    void (reachesGoal
-      ? Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
-      : Haptics.selectionAsync());
-    onChange({ waterMl });
-  }
-
-  function changeSleep(direction: 1 | -1) {
-    const current = day.sleepHours;
-    const sleepHours =
-      current === null
-        ? MIN_SLEEP_HOURS
-        : Math.min(Math.max(current + direction * SLEEP_STEP_HOURS, 0), MAX_SLEEP_HOURS);
-    void Haptics.selectionAsync();
-    onChange({ sleepHours });
-  }
-
-  function toggleCreatine() {
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    onChange({ creatine: !day.creatine });
-  }
+  const { addWater, changeSleep, toggleCreatine } = useRoutineActions(day, onChange);
 
   return (
     <View style={styles.card}>

@@ -16,10 +16,10 @@ type AiNoticeProps = {
   problem: string | null;
   accepting: boolean;
   onAccept: () => void;
-  onTypeValues: () => void;
+  onDecline: () => void;
 };
 
-export function AiNotice({ problem, accepting, onAccept, onTypeValues }: AiNoticeProps) {
+export function AiNotice({ problem, accepting, onAccept, onDecline }: AiNoticeProps) {
   const ink = useInk();
   return (
     <View style={styles.notice}>
@@ -38,7 +38,7 @@ export function AiNotice({ problem, accepting, onAccept, onTypeValues }: AiNotic
       <FormError message={problem} />
       <View>
         <Button label="Concordo, analisar" onPress={onAccept} loading={accepting} />
-        <Button label="Prefiro digitar os valores" variant="ghost" onPress={onTypeValues} />
+        <Button label="Prefiro não usar a IA" variant="ghost" onPress={onDecline} />
       </View>
     </View>
   );

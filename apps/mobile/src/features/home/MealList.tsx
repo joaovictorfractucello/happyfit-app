@@ -2,9 +2,11 @@ import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 import { colors, fonts } from "../../ui/theme";
 import type { Meal } from "../day/day-api";
 import { formatClock, formatInteger } from "../day/format";
+import { describeItems } from "../meals/meals-api";
 import { Glyph } from "./HomeIcons";
 
-type MealListProps = { meals: Meal[]; onDelete: (mealId: string) => void };
+type DeleteMeal = (mealId: string) => void;
+type MealListProps = { meals: Meal[]; onDelete?: DeleteMeal };
 
 export function MealList({ meals, onDelete }: MealListProps) {
   const totalKcal = meals.reduce((sum, meal) => sum + sumOf(meal, "kcal"), 0);
@@ -30,15 +32,15 @@ export function MealList({ meals, onDelete }: MealListProps) {
   );
 }
 
-type MealRowProps = { meal: Meal; first: boolean; onDelete: (mealId: string) => void };
+type MealRowProps = { meal: Meal; first: boolean; onDelete?: DeleteMeal };
 
 function MealRow({ meal, first, onDelete }: MealRowProps) {
-  const names = meal.items.map((item) => item.name).join(", ");
+  const names = describeItems(meal.items);
 
-  function confirmDelete() {
+  function confirmDelete(deleteMeal: DeleteMeal) {
     Alert.alert("Apagar refeição?", names, [
       { text: "Cancelar", style: "cancel" },
-      { text: "Apagar", style: "destructive", onPress: () => onDelete(meal.id) },
+      { text: "Apagar", style: "destructive", onPress: () => deleteMeal(meal.id) },
     ]);
   }
 
@@ -53,15 +55,17 @@ function MealRow({ meal, first, onDelete }: MealRowProps) {
           {Math.round(sumOf(meal, "proteinG"))} g proteína
         </Text>
       </View>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`Apagar ${names}`}
-        onPress={confirmDelete}
-        hitSlop={8}
-        style={({ pressed }) => [styles.trash, pressed && styles.pressed]}
-      >
-        <Glyph name="trash" color={colors.textMuted} size={18} />
-      </Pressable>
+      {onDelete ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Apagar ${names}`}
+          onPress={() => confirmDelete(onDelete)}
+          hitSlop={8}
+          style={({ pressed }) => [styles.trash, pressed && styles.pressed]}
+        >
+          <Glyph name="trash" color={colors.textMuted} size={18} />
+        </Pressable>
+      ) : null}
     </View>
   );
 }
