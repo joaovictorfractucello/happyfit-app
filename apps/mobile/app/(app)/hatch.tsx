@@ -26,7 +26,7 @@ import { HATCHLINGS } from "../../src/features/hatch/hatchlings";
 import { Hatching } from "../../src/features/hatch/Hatching";
 import { useMarkHatched } from "../../src/features/hatch/hatch-store";
 import { parseRarity, RARITY_LOOKS, tapPath } from "../../src/features/hatch/rarity";
-import { Button } from "../../src/ui/Button";
+import { StepButton } from "../../src/features/onboarding/StepButton";
 import { colors, fonts, spacing } from "../../src/ui/theme";
 
 const SCENE = { width: 1440, height: 2560 } as const;
@@ -210,9 +210,9 @@ export default function HatchScreen() {
             {born ? (
               <Animated.View entering={FadeIn.delay(150).duration(250)} style={styles.action}>
                 {testedRarity ? (
-                  <Button label="Voltar aos testes" onPress={() => router.back()} />
+                  <StepButton label="Voltar aos testes" onPress={() => router.back()} />
                 ) : (
-                  <Button label="Vamos lá" onPress={() => router.dismissTo("/")} />
+                  <StepButton label="Vamos lá" onPress={() => router.dismissTo("/")} />
                 )}
               </Animated.View>
             ) : awaitsCenterTap || !leftNest ? (

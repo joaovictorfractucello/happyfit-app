@@ -8,39 +8,60 @@ import {
   type Sex,
 } from "@happyfit/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "expo-router";
-import { useState, type ReactNode } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import * as Haptics from "expo-haptics";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useEffect, useState } from "react";
+import { BackHandler, Keyboard, StyleSheet } from "react-native";
+import Animated, { FadeInLeft, FadeInRight } from "react-native-reanimated";
 import { FormError } from "../../src/features/auth/AuthHeader";
 import { accountQueryKey, useAccount, type Account } from "../../src/features/auth/account";
 import { describeError } from "../../src/features/auth/auth-api";
 import { ActivityIcon, ObjectiveIcon } from "../../src/features/goals/GoalIcons";
+import { PlanCelebration } from "../../src/features/goals/PlanCelebration";
+import { PlanReady } from "../../src/features/goals/PlanReady";
 import { useHatched } from "../../src/features/hatch/hatch-store";
+import { GuideScene } from "../../src/features/onboarding/GuideScene";
+import { GuideTalk } from "../../src/features/onboarding/GuideTalk";
+import { OptionCard } from "../../src/features/onboarding/OptionCard";
+import { QuietLink } from "../../src/features/onboarding/QuietLink";
+import { StepButton } from "../../src/features/onboarding/StepButton";
+import { StepLayout } from "../../src/features/onboarding/StepLayout";
 import { api } from "../../src/lib/api-client";
-import { Button } from "../../src/ui/Button";
 import { Field } from "../../src/ui/Field";
-import { BackButton } from "../../src/ui/IconButton";
-import { OptionCard } from "../../src/ui/OptionCard";
-import { ProgressBar } from "../../src/ui/ProgressBar";
 import { Ruler } from "../../src/ui/Ruler";
 import { Screen } from "../../src/ui/Screen";
-import { TextLink } from "../../src/ui/TextLink";
-import { colors, fonts, spacing } from "../../src/ui/theme";
+import { spacing } from "../../src/ui/theme";
 
 const STEPS = [
   "intro",
   "objective",
   "sex",
   "activity",
+  "halfway",
   "birth",
   "height",
   "weight",
+  "celebration",
   "result",
 ] as const;
 type StepName = (typeof STEPS)[number];
-type QuestionStep = Exclude<StepName, "intro" | "result">;
+type QuestionStep = Exclude<StepName, "intro" | "halfway" | "celebration" | "result">;
 
+const ANSWERED_BEFORE: Record<QuestionStep | "halfway", number> = {
+  objective: 0,
+  sex: 1,
+  activity: 2,
+  halfway: 3,
+  birth: 3,
+  height: 4,
+  weight: 5,
+};
 const QUESTION_COUNT = 6;
+const FULL_DATE_LENGTH = 10;
+const GREETING = "Oi! Que bom te ver por aqui. Vou te acompanhar nessa jornada.";
+const INVITE = "Vamos montar suas metas juntos? São só 6 perguntas rapidinhas.";
+const INVITE_WITH_EGG =
+  "Vamos montar suas metas juntos? São só 6 perguntas, e no final tem um presente para você!";
 const MIN_ADULT_AGE = 18;
 const MAX_AGE = 120;
 
@@ -57,29 +78,27 @@ const SEXES: { value: Sex; title: string }[] = [
   { value: "male", title: "Masculino" },
   { value: "female", title: "Feminino" },
 ];
-const ACTIVITIES: { value: Activity; level: 1 | 2 | 3; title: string; description: string }[] = [
-  { value: "low", level: 1, title: "Leve", description: "Pouco ou nenhum exercício na semana" },
+const ACTIVITIES: { value: Activity; title: string; description: string }[] = [
+  { value: "low", title: "Leve", description: "Pouco ou nenhum exercício na semana" },
   {
     value: "moderate",
-    level: 2,
     title: "Moderada",
     description: "Treino de 3 a 5 vezes por semana",
   },
   {
     value: "high",
-    level: 3,
     title: "Intensa",
     description: "Treino quase todo dia ou trabalho pesado",
   },
 ];
 
-const QUESTIONS: Record<QuestionStep, { title: string; hint?: string }> = {
-  objective: { title: "Qual é o seu objetivo?" },
-  sex: { title: "Qual é o seu sexo?", hint: "Muda o cálculo do seu gasto de energia." },
-  activity: { title: "Como é a sua rotina?" },
-  birth: { title: "Quando você nasceu?", hint: "Só maiores de 18 anos podem usar o HappyFit." },
-  height: { title: "Qual é a sua altura?", hint: "Arraste a régua." },
-  weight: { title: "Quanto você pesa?", hint: "Pode ser aproximado." },
+const QUESTIONS: Record<QuestionStep, string> = {
+  objective: "Qual é o seu objetivo?",
+  sex: "Qual é o seu sexo? Ele muda o seu gasto de energia.",
+  activity: "Como é a sua rotina?",
+  birth: "Quando você nasceu? O HappyFit é só para maiores de 18.",
+  height: "Arraste a régua até a sua altura.",
+  weight: "Quanto você pesa? Pode ser aproximado.",
 };
 
 type ProfileBody = {
@@ -110,9 +129,13 @@ export default function GoalsScreen() {
   const queryClient = useQueryClient();
   const account = useAccount();
   const hatched = useHatched(account.data?.id);
-  const eggPending = hatched.data === false;
+  const params = useLocalSearchParams<{ rehearsal?: string }>();
+  const rehearsing = __DEV__ && params.rehearsal === "1";
+  const eggPending = rehearsing || hatched.data === false;
 
   const [step, setStep] = useState<StepName>("intro");
+  const [movingBack, setMovingBack] = useState(false);
+  const [greeted, setGreeted] = useState(false);
   const [objective, setObjective] = useState<Objective | null>(null);
   const [sex, setSex] = useState<Sex | null>(null);
   const [activity, setActivity] = useState<Activity | null>(null);
@@ -141,7 +164,8 @@ export default function GoalsScreen() {
     mutationFn: (body: ProfileBody) => api.post<{ goals: Goals }>("/me/profile/suggest", body),
     onSuccess: (result) => {
       setGoals(result.goals);
-      setStep("result");
+      goTo("celebration");
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     },
     onError: (error) => setFormError(describeError(error)),
   });
@@ -155,20 +179,41 @@ export default function GoalsScreen() {
     onError: (error) => setFormError(describeError(error)),
   });
 
-  function goBack() {
+  function goTo(target: StepName) {
     setFormError(null);
-    if (stepIndex === 0) router.back();
-    else setStep(STEPS[stepIndex - 1] as StepName);
+    setMovingBack(STEPS.indexOf(target) < stepIndex);
+    setStep(target);
+  }
+
+  function goBack() {
+    if (suggest.isPending || save.isPending) return;
+    if (stepIndex > 0) goTo(STEPS[stepIndex - 1] as StepName);
+    else if (greeted) setGreeted(false);
+    else router.back();
   }
 
   function next() {
-    setFormError(null);
-    setStep(STEPS[stepIndex + 1] as StepName);
+    goTo(STEPS[stepIndex + 1] as StepName);
   }
 
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (stepIndex === 0 && !greeted) return false;
+      goBack();
+      return true;
+    });
+    return () => subscription.remove();
+  });
+
   function choose<T>(setter: (value: T) => void, value: T) {
+    void Haptics.selectionAsync();
     setter(value);
-    next();
+  }
+
+  function changeBirthText(text: string) {
+    const masked = maskBirthDate(text);
+    setBirthText(masked);
+    if (masked.length === FULL_DATE_LENGTH) Keyboard.dismiss();
   }
 
   function submitBirthDate() {
@@ -188,6 +233,7 @@ export default function GoalsScreen() {
   }
 
   function saveGoals() {
+    if (rehearsing) return leave();
     const body = profileBody();
     if (body) save.mutate(body);
   }
@@ -196,213 +242,150 @@ export default function GoalsScreen() {
 
   if (step === "intro") {
     return (
-      <StepLayout onBack={goBack} onSkip={leave} action={<Button label="Começar" onPress={next} />}>
-        <Text style={styles.headline}>Vamos montar suas metas</Text>
-        <Text style={styles.lead}>
-          {eggPending
-            ? "Seis perguntas rápidas e eu calculo tudo para você. No final, tem um presente esperando."
-            : "Seis perguntas rápidas e eu calculo tudo para você."}
-        </Text>
-      </StepLayout>
+      <GuideScene
+        pose="waving"
+        text={greeted ? (eggPending ? INVITE_WITH_EGG : INVITE) : GREETING}
+        onBack={goBack}
+        onSkip={leave}
+        action={
+          <StepButton
+            label={greeted ? "Vamos lá" : "Continuar"}
+            onPress={greeted ? next : () => setGreeted(true)}
+          />
+        }
+      />
     );
   }
 
-  if (step === "result" && goals) {
+  if (step === "celebration") {
     return (
-      <StepLayout
-        progress={QUESTION_COUNT}
+      <PlanCelebration
+        onBack={goBack}
+        action={<StepButton label="Ver meu plano" onPress={next} />}
+      />
+    );
+  }
+
+  if (step === "result") {
+    if (!goals) return null;
+    return (
+      <PlanReady
+        goals={goals}
         onBack={goBack}
         action={
           <>
             <FormError message={formError} />
-            <Button
-              label={eggPending ? "Receber meu ovo" : "Usar essas metas"}
+            <StepButton
+              label={eggPending ? "Receber meu presente" : "Usar essas metas"}
               onPress={saveGoals}
               loading={save.isPending}
             />
-            <TextLink label="Refazer as perguntas" onPress={() => setStep("objective")} />
+            <QuietLink label="Refazer as perguntas" onPress={() => goTo("objective")} />
           </>
         }
-      >
-        <Text style={styles.caption}>Suas metas por dia</Text>
-        <Text style={styles.kcal}>
-          {goals.kcal}
-          <Text style={styles.kcalUnit}> kcal</Text>
-        </Text>
-        <GoalsSummary goals={goals} />
-      </StepLayout>
+      />
     );
   }
 
-  const question = QUESTIONS[step as QuestionStep];
-  const action =
-    step === "birth" ? (
-      <Button label="Continuar" onPress={submitBirthDate} />
-    ) : step === "height" ? (
-      <Button label="Continuar" onPress={next} />
-    ) : step === "weight" ? (
+  const progress = { current: ANSWERED_BEFORE[step], total: QUESTION_COUNT };
+
+  if (step === "halfway") {
+    return (
+      <GuideScene
+        pose="pointing"
+        text="Metade do caminho! Agora só faltam idade e medidas."
+        progress={progress}
+        onBack={goBack}
+        onSkip={leave}
+        action={<StepButton label="Continuar" onPress={next} />}
+      />
+    );
+  }
+
+  const action = {
+    objective: <StepButton label="Continuar" onPress={next} disabled={!objective} />,
+    sex: <StepButton label="Continuar" onPress={next} disabled={!sex} />,
+    activity: <StepButton label="Continuar" onPress={next} disabled={!activity} />,
+    birth: <StepButton label="Continuar" onPress={submitBirthDate} disabled={!birthText} />,
+    height: <StepButton label="Continuar" onPress={next} />,
+    weight: (
       <>
         <FormError message={formError} />
-        <Button label="Ver minhas metas" onPress={seeGoals} loading={suggest.isPending} />
+        <StepButton label="Ver minhas metas" onPress={seeGoals} loading={suggest.isPending} />
       </>
-    ) : null;
+    ),
+  }[step];
 
   return (
-    <StepLayout progress={stepIndex - 1} onBack={goBack} onSkip={leave} action={action}>
-      <Text style={styles.question}>{question.title}</Text>
-      {question.hint ? <Text style={styles.hint}>{question.hint}</Text> : null}
+    <StepLayout progress={progress} onBack={goBack} onSkip={leave} action={action}>
+      <GuideTalk pose="thinking" text={QUESTIONS[step]} />
 
-      {step === "objective" &&
-        OBJECTIVES.map((option) => (
-          <OptionCard
-            key={option.value}
-            title={option.title}
-            description={option.description}
-            icon={<ObjectiveIcon objective={option.value} />}
-            selected={objective === option.value}
-            onPress={() => choose(setObjective, option.value)}
+      <Animated.View
+        key={step}
+        entering={(movingBack ? FadeInLeft : FadeInRight).duration(220)}
+        style={styles.answers}
+      >
+        {step === "objective" &&
+          OBJECTIVES.map((option) => (
+            <OptionCard
+              key={option.value}
+              title={option.title}
+              description={option.description}
+              icon={<ObjectiveIcon objective={option.value} />}
+              selected={objective === option.value}
+              onPress={() => choose(setObjective, option.value)}
+            />
+          ))}
+
+        {step === "sex" &&
+          SEXES.map((option) => (
+            <OptionCard
+              key={option.value}
+              title={option.title}
+              selected={sex === option.value}
+              onPress={() => choose(setSex, option.value)}
+            />
+          ))}
+
+        {step === "activity" &&
+          ACTIVITIES.map((option) => (
+            <OptionCard
+              key={option.value}
+              title={option.title}
+              description={option.description}
+              icon={<ActivityIcon activity={option.value} />}
+              selected={activity === option.value}
+              onPress={() => choose(setActivity, option.value)}
+            />
+          ))}
+
+        {step === "birth" && (
+          <Field
+            label="Data de nascimento"
+            placeholder="dd/mm/aaaa"
+            value={birthText}
+            onChangeText={changeBirthText}
+            keyboardType="number-pad"
+            maxLength={FULL_DATE_LENGTH}
+            returnKeyType="next"
+            onSubmitEditing={submitBirthDate}
+            shakeOn={birthAttempt}
+            error={birthError}
           />
-        ))}
+        )}
 
-      {step === "sex" &&
-        SEXES.map((option) => (
-          <OptionCard
-            key={option.value}
-            title={option.title}
-            selected={sex === option.value}
-            onPress={() => choose(setSex, option.value)}
-          />
-        ))}
+        {step === "height" && (
+          <Ruler value={heightCm} min={100} max={250} unit="cm" onChange={setHeightCm} />
+        )}
 
-      {step === "activity" &&
-        ACTIVITIES.map((option) => (
-          <OptionCard
-            key={option.value}
-            title={option.title}
-            description={option.description}
-            icon={<ActivityIcon level={option.level} />}
-            selected={activity === option.value}
-            onPress={() => choose(setActivity, option.value)}
-          />
-        ))}
-
-      {step === "birth" && (
-        <Field
-          label="Data de nascimento"
-          placeholder="dd/mm/aaaa"
-          value={birthText}
-          onChangeText={(text) => setBirthText(maskBirthDate(text))}
-          keyboardType="number-pad"
-          maxLength={10}
-          returnKeyType="next"
-          onSubmitEditing={submitBirthDate}
-          shakeOn={birthAttempt}
-          error={birthError}
-        />
-      )}
-
-      {step === "height" && (
-        <Ruler value={heightCm} min={100} max={250} unit="cm" onChange={setHeightCm} />
-      )}
-
-      {step === "weight" && (
-        <Ruler value={weightKg} min={25} max={350} unit="kg" onChange={setWeightKg} />
-      )}
+        {step === "weight" && (
+          <Ruler value={weightKg} min={25} max={350} unit="kg" onChange={setWeightKg} />
+        )}
+      </Animated.View>
     </StepLayout>
   );
 }
 
-type StepLayoutProps = {
-  children: ReactNode;
-  action: ReactNode;
-  onBack: () => void;
-  onSkip?: () => void;
-  progress?: number;
-};
-
-function StepLayout({ children, action, onBack, onSkip, progress }: StepLayoutProps) {
-  return (
-    <Screen>
-      <View style={styles.topBar}>
-        <BackButton onPress={onBack} />
-        <View style={styles.progress}>
-          {progress !== undefined ? (
-            <ProgressBar current={progress} total={QUESTION_COUNT} />
-          ) : null}
-        </View>
-        <View style={styles.skipSlot}>
-          {onSkip ? <TextLink label="Pular" onPress={onSkip} /> : null}
-        </View>
-      </View>
-      <View style={styles.body}>{children}</View>
-      <View style={styles.action}>{action}</View>
-    </Screen>
-  );
-}
-
-function GoalsSummary({ goals }: { goals: Goals }) {
-  const macros: [string, number][] = [
-    ["Proteína", goals.proteinG],
-    ["Carboidrato", goals.carbsG],
-    ["Gordura", goals.fatG],
-  ];
-  return (
-    <View style={styles.summary}>
-      <View style={styles.macros}>
-        {macros.map(([label, grams]) => (
-          <View key={label} style={styles.macro}>
-            <Text style={styles.macroValue}>{grams} g</Text>
-            <Text style={styles.macroLabel}>{label}</Text>
-          </View>
-        ))}
-      </View>
-      <Text style={styles.water}>Água: {goals.waterMl} ml por dia</Text>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  topBar: { flexDirection: "row", alignItems: "center", gap: spacing.sm, marginTop: -spacing.sm },
-  progress: { flex: 1 },
-  skipSlot: { minWidth: 56, alignItems: "flex-end" },
-  body: { flex: 1, justifyContent: "center", gap: spacing.md },
-  action: { gap: spacing.sm, minHeight: 52, paddingBottom: spacing.md },
-  headline: {
-    fontFamily: fonts.extraBold,
-    fontSize: 30,
-    lineHeight: 36,
-    textAlign: "center",
-    color: colors.text,
-  },
-  lead: {
-    fontFamily: fonts.regular,
-    fontSize: 16,
-    lineHeight: 24,
-    textAlign: "center",
-    color: colors.textMuted,
-  },
-  question: { fontFamily: fonts.extraBold, fontSize: 26, textAlign: "center", color: colors.text },
-  hint: {
-    fontFamily: fonts.regular,
-    fontSize: 14,
-    textAlign: "center",
-    color: colors.textMuted,
-    marginTop: -spacing.sm,
-    marginBottom: spacing.sm,
-  },
-  caption: { fontFamily: fonts.medium, fontSize: 15, textAlign: "center", color: colors.textMuted },
-  kcal: {
-    fontFamily: fonts.extraBold,
-    fontSize: 52,
-    fontVariant: ["tabular-nums"],
-    textAlign: "center",
-    color: colors.brand,
-  },
-  kcalUnit: { fontFamily: fonts.bold, fontSize: 20, color: colors.textMuted },
-  summary: { gap: spacing.md },
-  macros: { flexDirection: "row", justifyContent: "space-around" },
-  macro: { alignItems: "center", gap: 2 },
-  macroValue: { fontFamily: fonts.bold, fontSize: 20, color: colors.text },
-  macroLabel: { fontFamily: fonts.regular, fontSize: 13, color: colors.textMuted },
-  water: { fontFamily: fonts.medium, fontSize: 15, textAlign: "center", color: colors.water },
+  answers: { gap: spacing.sm + 4 },
 });
