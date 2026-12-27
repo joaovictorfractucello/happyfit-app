@@ -2,7 +2,7 @@ import { z } from "zod";
 import { dateField } from "./dates";
 
 export const MAX_MEAL_ITEMS = 20;
-export const MEAL_SOURCES = ["manual", "photo", "text"] as const;
+export const MEAL_SOURCES = ["manual", "photo", "text", "repeat"] as const;
 
 export const mealItemSchema = z.strictObject({
   name: z.string().trim().min(1).max(80),
@@ -42,6 +42,7 @@ export const consentSchema = z
   .partial()
   .refine((value) => Object.keys(value).length > 0);
 
+export type MealSource = (typeof MEAL_SOURCES)[number];
 export type MealItemInput = z.infer<typeof mealItemSchema>;
 
 type Nutrients = Pick<MealItemInput, "kcal" | "proteinG" | "carbsG" | "fatG">;

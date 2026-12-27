@@ -8,6 +8,7 @@ import { daysController } from "./days.controller";
 export function createDaysRoutes() {
   const router = Router();
   router.use(authenticate, requireActiveUser);
+  router.get("/", daysController.list);
   router.get("/:date", daysController.get);
   router.patch("/:date", requireConsents, writeLimit, daysController.update);
   return router;

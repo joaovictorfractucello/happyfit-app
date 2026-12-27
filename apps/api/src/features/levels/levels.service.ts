@@ -1,5 +1,6 @@
 import { calculateDayXp, summarizeLevels } from "@happyfit/shared";
 import { prisma } from "../../lib/prisma";
+import { sumMealsByDate } from "../meals/meal-totals";
 
 export async function getLevels(userId: string) {
   const [logs, meals] = await Promise.all([
@@ -10,16 +11,7 @@ export async function getLevels(userId: string) {
     }),
   ]);
 
-  const totalsByDate = new Map<string, { kcal: number; proteinG: number }>();
-  for (const meal of meals) {
-    const totals = totalsByDate.get(meal.date) ?? { kcal: 0, proteinG: 0 };
-    for (const item of meal.items) {
-      totals.kcal += item.kcal;
-      totals.proteinG += item.proteinG;
-    }
-    totalsByDate.set(meal.date, totals);
-  }
-
+  const totalsByDate = sumMealsByDate(meals);
   const days = logs.map((log) => {
     const totals = totalsByDate.get(log.date) ?? { kcal: 0, proteinG: 0 };
     return calculateDayXp(

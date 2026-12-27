@@ -1,13 +1,31 @@
-import type { CreateMealInput, MealItemInput } from "@happyfit/shared";
+import {
+  addDays,
+  todayInReferenceZone,
+  type CreateMealInput,
+  type MealItemInput,
+} from "@happyfit/shared";
 import { NotFoundError } from "../../lib/errors";
 import { prisma } from "../../lib/prisma";
 import { assertInDiaryWindow, ensureDailyLog } from "../days/days.service";
-import { presentMeal } from "./meal.presenter";
+import { pickFrequentMeals } from "./frequent-meals";
+import { presentFrequentMeal, presentMeal } from "./meal.presenter";
+
+const FREQUENT_MEALS_DAYS = 30;
 
 async function findOwnedMeal(userId: string, mealId: string) {
   const meal = await prisma.meal.findFirst({ where: { id: mealId, userId } });
   if (!meal) throw new NotFoundError();
   return meal;
+}
+
+export async function listFrequentMeals(userId: string, now = new Date()) {
+  const from = addDays(todayInReferenceZone(now), 1 - FREQUENT_MEALS_DAYS);
+  const meals = await prisma.meal.findMany({
+    where: { userId, date: { gte: from } },
+    include: { items: true },
+    orderBy: { createdAt: "desc" },
+  });
+  return pickFrequentMeals(meals).map(presentFrequentMeal);
 }
 
 export async function createMeal(userId: string, input: CreateMealInput, now = new Date()) {

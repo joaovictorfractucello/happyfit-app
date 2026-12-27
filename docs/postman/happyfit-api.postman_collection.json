@@ -395,6 +395,32 @@
           }
         },
         {
+          "name": "Listar dias anotados",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/days?from={{date}}&to={{date}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "days"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "{{date}}"
+                },
+                {
+                  "key": "to",
+                  "value": "{{date}}"
+                }
+              ]
+            }
+          }
+        },
+        {
           "name": "Atualizar o dia",
           "request": {
             "method": "PATCH",
@@ -467,6 +493,23 @@
               }
             }
           ]
+        },
+        {
+          "name": "Pratos para repetir",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/meals/frequent",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "meals",
+                "frequent"
+              ]
+            }
+          }
         },
         {
           "name": "Trocar itens da refeicao",

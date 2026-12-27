@@ -1,6 +1,7 @@
 import { addDays } from "@happyfit/shared";
 import request from "supertest";
 import { beforeEach, describe, expect, it } from "vitest";
+import { prisma } from "../src/lib/prisma";
 import { buildTestApp, createUser, resetDatabase, sampleItem, today } from "./helpers";
 
 const { app } = buildTestApp();
@@ -106,6 +107,46 @@ describe("diary", () => {
     expect(response.status).toBe(200);
   });
 
+  it("lists only the days with something recorded, inside the period", async () => {
+    const user = await createUser("a@example.com");
+    const write = (daysAgo: number, body: object) =>
+      request(app)
+        .patch(`/days/${addDays(today(), -daysAgo)}`)
+        .set("Authorization", user.auth)
+        .send(body);
+    const [yesterday, threeDaysAgo] = [addDays(today(), -1), addDays(today(), -3)];
+    await request(app)
+      .post("/meals")
+      .set("Authorization", user.auth)
+      .send({ date: yesterday, items: [{ ...sampleItem, kcal: 1800 }] });
+    await write(2, { waterMl: 0 });
+    await write(3, { waterMl: 500 });
+    await write(7, { waterMl: 250 });
+
+    const response = await request(app)
+      .get("/days")
+      .query({ from: addDays(today(), -6), to: yesterday })
+      .set("Authorization", user.auth);
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual([
+      { date: threeDaysAgo, kcal: 0, kcalGoal: 2000, waterMl: 500, sleepHours: null },
+      { date: yesterday, kcal: 1800, kcalGoal: 2000, waterMl: 0, sleepHours: null },
+    ]);
+  });
+
+  it("rejects a missing, inverted or too long period", async () => {
+    const user = await createUser("a@example.com");
+    const list = (query: object) =>
+      request(app).get("/days").query(query).set("Authorization", user.auth);
+
+    expect((await list({})).status).toBe(400);
+    expect((await list({ from: today(), to: addDays(today(), -1) })).status).toBe(400);
+    expect((await list({ from: addDays(today(), -366), to: today() })).status).toBe(400);
+    expect((await list({ from: addDays(today(), -365), to: today() })).status).toBe(200);
+    expect((await list({ from: today(), to: today(), userId: "other" })).status).toBe(400);
+    expect((await request(app).get("/days")).status).toBe(401);
+  });
+
   it("rejects invalid values and unknown fields", async () => {
     const user = await createUser("a@example.com");
     const send = (body: object) =>
@@ -144,5 +185,94 @@ describe("diary", () => {
     expect(response.status).toBe(200);
     expect(response.body).toHaveProperty("latest");
     expect(response.body).toHaveProperty("minimum");
+  });
+});
+
+describe("frequent meals", () => {
+  beforeEach(resetDatabase);
+
+  const dish = (...names: string[]) => names.map((name) => ({ ...sampleItem, name }));
+
+  async function eat(auth: string, items: object[]) {
+    const response = await request(app)
+      .post("/meals")
+      .set("Authorization", auth)
+      .send({ date: today(), source: "repeat", items });
+    expect(response.status).toBe(201);
+    return response.body as { id: string; source: string };
+  }
+
+  const storeMeal = (userId: string, daysAgo: number, name: string) =>
+    prisma.meal.create({
+      data: {
+        userId,
+        date: addDays(today(), -daysAgo),
+        source: "manual",
+        items: { create: dish(name) },
+      },
+    });
+
+  const listFrequent = (auth: string) =>
+    request(app).get("/meals/frequent").set("Authorization", auth);
+
+  const names = (body: { items: { name: string }[] }[]) =>
+    body.map((meal) => meal.items.map((item) => item.name).join(" + "));
+
+  it("requires a session", async () => {
+    expect((await request(app).get("/meals/frequent")).status).toBe(401);
+  });
+
+  it("lists the most eaten first and breaks ties by the most recent", async () => {
+    const { auth } = await createUser("a@example.com");
+    await eat(auth, dish("Ovo"));
+    await eat(auth, dish("Ovo"));
+    await eat(auth, dish("Banana"));
+    await eat(auth, dish("Iogurte"));
+
+    const response = await listFrequent(auth);
+    expect(response.status).toBe(200);
+    expect(names(response.body)).toEqual(["Ovo", "Iogurte", "Banana"]);
+  });
+
+  it("joins the same foods and keeps the amounts of the last time", async () => {
+    const { auth } = await createUser("a@example.com");
+    await eat(auth, dish("Arroz", "Frango"));
+    const latest = await eat(auth, [
+      { ...sampleItem, name: "frango", grams: 200 },
+      { ...sampleItem, name: "ARROZ", grams: 180 },
+    ]);
+
+    const response = await listFrequent(auth);
+    expect(response.body).toHaveLength(1);
+    expect(Object.keys(response.body[0]).sort()).toEqual(["id", "items"]);
+    expect(response.body[0].id).toBe(latest.id);
+    expect(response.body[0].items).toEqual(
+      expect.arrayContaining([
+        { ...sampleItem, name: "frango", grams: 200 },
+        { ...sampleItem, name: "ARROZ", grams: 180 },
+      ]),
+    );
+  });
+
+  it("only looks at the last 30 days", async () => {
+    const { user, auth } = await createUser("a@example.com");
+    await storeMeal(user.id, 30, "Antigo");
+    await storeMeal(user.id, 29, "No limite");
+
+    expect(names((await listFrequent(auth)).body)).toEqual(["No limite"]);
+  });
+
+  it("answers with 10 meals at most", async () => {
+    const { user, auth } = await createUser("a@example.com");
+    await Promise.all(
+      Array.from({ length: 11 }, (_, index) => storeMeal(user.id, 0, `Prato ${index}`)),
+    );
+
+    expect((await listFrequent(auth)).body).toHaveLength(10);
+  });
+
+  it("saves a repeated meal with its own source", async () => {
+    const { auth } = await createUser("a@example.com");
+    expect((await eat(auth, dish("Ovo"))).source).toBe("repeat");
   });
 });

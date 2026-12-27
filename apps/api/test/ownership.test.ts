@@ -32,6 +32,15 @@ describe("data ownership", () => {
     expect(intruderDay.body.totals.kcal).toBe(0);
   });
 
+  it("does not suggest another user's meals to repeat", async () => {
+    const { owner, intruder } = await twoUsersWithAMeal();
+    const frequent = (auth: string) =>
+      request(app).get("/meals/frequent").set("Authorization", auth);
+
+    expect((await frequent(owner.auth)).body).toHaveLength(1);
+    expect((await frequent(intruder.auth)).body).toEqual([]);
+  });
+
   it("answers 404 when changing another user's meal", async () => {
     const { intruder, mealId } = await twoUsersWithAMeal();
     const response = await request(app)
@@ -50,6 +59,15 @@ describe("data ownership", () => {
 
     const ownerDay = await request(app).get(`/days/${today()}`).set("Authorization", owner.auth);
     expect(ownerDay.body.meals).toHaveLength(1);
+  });
+
+  it("lists only the user's own days", async () => {
+    const { owner, intruder } = await twoUsersWithAMeal();
+    const list = (auth: string) =>
+      request(app).get("/days").query({ from: today(), to: today() }).set("Authorization", auth);
+
+    expect((await list(owner.auth)).body).toHaveLength(1);
+    expect((await list(intruder.auth)).body).toEqual([]);
   });
 
   it("keeps XP and levels separate per user", async () => {

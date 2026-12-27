@@ -8,6 +8,10 @@ import * as mealsService from "./meals.service";
 const mealIdParams = z.object({ id: z.string().min(1).max(40) });
 
 export const mealsController = {
+  async listFrequent(request: Request, response: Response) {
+    response.json(await mealsService.listFrequentMeals(getAuth(request).user.id));
+  },
+
   async create(request: Request, response: Response) {
     const input = parseInput(createMealSchema, request.body);
     response.status(201).json(await mealsService.createMeal(getAuth(request).user.id, input));

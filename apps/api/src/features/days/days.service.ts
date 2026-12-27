@@ -1,8 +1,15 @@
-import { GENERIC_GOALS, calculateDayXp, isInDiaryEditWindow, type Goals } from "@happyfit/shared";
+import {
+  GENERIC_GOALS,
+  calculateDayXp,
+  isInDiaryEditWindow,
+  type Goals,
+  type Period,
+} from "@happyfit/shared";
 import type { z } from "zod";
 import type { updateDaySchema } from "@happyfit/shared";
 import { DateOutOfWindowError } from "../../lib/errors";
 import { prisma } from "../../lib/prisma";
+import { sumMealsByDate } from "../meals/meal-totals";
 import { presentMeal } from "../meals/meal.presenter";
 
 type UpdateDayInput = z.output<typeof updateDaySchema>;
@@ -78,6 +85,31 @@ export async function getDay(userId: string, date: string) {
     meals: meals.map(presentMeal),
     xp: { ...xp, total: xp.food + xp.sleep + xp.water },
   };
+}
+
+export async function listRecordedDays(userId: string, { from, to }: Period) {
+  const inPeriod = { userId, date: { gte: from, lte: to } };
+  const [logs, meals] = await Promise.all([
+    prisma.dailyLog.findMany({ where: inPeriod, orderBy: { date: "asc" } }),
+    prisma.meal.findMany({
+      where: inPeriod,
+      select: { date: true, items: { select: { kcal: true, proteinG: true } } },
+    }),
+  ]);
+  const totalsByDate = sumMealsByDate(meals);
+
+  return logs
+    .filter(
+      (log) =>
+        totalsByDate.has(log.date) || log.waterMl > 0 || log.creatine || log.sleepHours !== null,
+    )
+    .map((log) => ({
+      date: log.date,
+      kcal: totalsByDate.get(log.date)?.kcal ?? 0,
+      kcalGoal: log.kcalGoal,
+      waterMl: log.waterMl,
+      sleepHours: log.sleepHours,
+    }));
 }
 
 export async function updateDay(

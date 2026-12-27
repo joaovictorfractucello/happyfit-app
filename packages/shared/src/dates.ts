@@ -42,6 +42,12 @@ export function isInDiaryEditWindow(date: string, now: Date = new Date()): boole
   return date >= addDays(today, -DIARY_DAYS_BACK) && date <= addDays(today, DIARY_DAYS_AHEAD);
 }
 
+export const periodSchema = z
+  .strictObject({ from: dateField, to: dateField })
+  .refine(({ from, to }) => from <= to && daysBetween(from, to) < MAX_PERIOD_DAYS);
+
+export type Period = z.infer<typeof periodSchema>;
+
 export function parseDayMonthYear(text: string): string | null {
   const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(text.trim());
   if (!match) return null;
