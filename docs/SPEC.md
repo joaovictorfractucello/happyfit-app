@@ -27,22 +27,26 @@ Só para o Brasil por enquanto. Aberto a outras pessoas, instalado por APK (sem 
 | Criar conta | Só nome, e-mail e senha; caixinhas "tenho 18 anos ou mais" e aceite dos termos e da política |
 | Confirmar e-mail | Aviso para abrir o link; reenviar |
 | Primeiro acesso | Consentimento de dados de saúde (separado); quem entrou com Google ou GitHub marca aqui os 18 anos e os termos |
-| Minhas metas (pode pular) | Nascimento, sexo, altura, peso, atividade e objetivo; mostra as metas calculadas para conferir. Uma pergunta por tela, com barra de progresso, o filhote acompanhando e as metas prontas no final. Depois fica no Perfil |
+| Minhas metas (pode pular) | Nascimento, sexo, altura, peso, atividade e objetivo; mostra as metas calculadas para conferir. Uma pergunta por tela, com barra de progresso, um imperador adulto guiando com balões de fala (decidido em 26/12; era o filhote, que agora só aparece ao chocar o ovo), uma pausa de incentivo no meio e, no final, uma tela só de comemoração seguida das metas prontas em cartões. Depois fica no Perfil |
 
 Sem confirmar o e-mail e sem o consentimento, o app não abre. As metas podem ser preenchidas depois.
 
-**Abas**
+**Telas principais** (decidido em 26/12: cinco abas, do mais usado para o menos usado, com a câmera no meio)
 
-| Aba | O que tem |
+| Tela | O que tem |
 |---|---|
-| **Início** | Anel de nível com pinguim e estágio; calorias em número grande com barra; os três pilares; macros; refeições do dia; água, creatina e sono |
-| **Registrar** | Câmera ao vivo ocupando a aba, com galeria e escrever; prévia da foto com um campo opcional; espera com uma varredura de luz sobre a foto; conferir e corrigir antes de salvar. "Digitar os valores" sempre disponível |
-| **Evolução** | Gráfico de peso e de abdômen; gráfico das calorias dos últimos 7 dias; medir e salvar; histórico; aviso de peso |
-| **Perfil** | Meus dados, trocar nome e senha, metas, recalcular, exportar dados, sair, excluir conta, termos e política |
+| **Início** | Cabeçalho com avatar, sequência, moedas, data e saudação; anel de nível com pinguim e estágio; calorias em número grande com barra; os três pilares; macros; refeições do dia; só mostra, sem anotar água, creatina ou sono |
+| **Treino** | "Em breve" (seção 12) |
+| **Registrar** (botão do meio) | Uma pílula no topo, "Prato \| Água", com ícones e o destaque deslizando. Em Prato, câmera ao vivo em tela cheia, com só três botões: Galeria, foto e Escrever; as análises restantes aparecem quando faltam 3 ou menos. **Escrever** abre uma gaveta com um campo, "O que você comeu?", "Calcular calorias" e o link "**Repetir** um prato", que abre a lista. A pessoa não digita calorias nem macros: a IA estima. A exceção é o link "Tenho o rótulo", para quem tem a embalagem, não aceita a IA ou ficou sem análises (decidido em 27/12). Prévia da foto com um campo opcional; espera com uma varredura de luz sobre a foto; conferir antes de salvar, com as calorias sobre a foto e uma lista resumida em que se ajustam só os gramas, com − e +. "Adicionar item" abre a mesma gaveta e gasta uma análise. Em Água, só uma gota gigante com o número dentro, que enche conforme a pessoa bebe; bolhas sobem dentro dela; ao bater a meta, a gota estoura, o mar sobe sob a aurora, o pinguim salta e cai na boia, e aparecem "Meta batida!", os +20 XP e o nível da Água; botões +250 ml, +500 ml e −250 ml, sem sono nem creatina nessa tela (decidido em 27/12; o novo lugar deles está a definir) |
+| **Evolução** (aba, com cadeado) | Histórico por semana, com a tela de cada dia; gráfico de peso e de abdômen; gráfico das calorias dos últimos 7 dias; medir e salvar; aviso de peso |
+| **Coleção** (aba, com cadeado) | "Em breve": ovos, baús e espécies (seção 12) |
+| **Perfil** (avatar no Início) | Meus dados, trocar nome e senha, metas, recalcular, exportar dados, sair, excluir conta, termos e política |
 
-Em Início dá para voltar e anotar até **7 dias atrás**. Dias mais antigos só podem ser vistos.
+**Repetir um prato** (decidido em 26/12): mostra os pratos mais comidos nos últimos 30 dias; no empate, o mais recente primeiro. É o mesmo prato quando os nomes dos alimentos são os mesmos, sem contar maiúsculas nem ordem, e valem os gramas da última vez. O toque abre a tela de conferir já preenchida: não gasta análise da IA e nada é salvo sem confirmar.
 
-A aba Evolução será detalhada depois do restante.
+Início e Registrar são sempre de hoje. Dias passados ficam na Evolução: dá para anotar e corrigir até **7 dias atrás**; os mais antigos só podem ser vistos (decidido em 26/12).
+
+A Evolução será reorganizada pelo dono e fica com cadeado até lá; enquanto isso, não dá para anotar dias passados pelo app.
 
 ## 3. Visual
 
@@ -96,7 +100,7 @@ Quem pular usa metas genéricas (2000 kcal, 100 g de proteína, 250 g de carboid
 | Sono de 7 h ou mais | 20 | Sono |
 | Água batida | 20 | Água |
 
-- Água: botões +250 ml, +500 ml e −250 ml. Os 20 XP contam uma vez por dia; se a água ficar abaixo da meta, eles saem (e o nível pode descer, sem repetir a comemoração ao voltar).
+- Água: botões +250 ml, +500 ml e −250 ml. Toques seguidos viram uma gravação só. Os 20 XP contam uma vez por dia; se a água ficar abaixo da meta, eles saem (e o nível pode descer, sem repetir a comemoração ao voltar).
 - A creatina é só anotada, junto da Água: não vale XP por enquanto (a rever depois).
 - Máximo de 80 XP por dia. Passar da meta não dá XP. Se a meta do dia for desfeita, o XP sai.
 - Começa no nível 1. Subir do nível n para o n+1 custa 30 + 10×n XP. Total para chegar ao nível N: 30×(N−1) + 5×N×(N−1).
@@ -104,11 +108,13 @@ Quem pular usa metas genéricas (2000 kcal, 100 g de proteína, 250 g de carboid
 
 **Pinguim** (decidido em 18/12). No MVP há **uma espécie só, o pinguim-imperador**, que **evolui em 3 estágios**, como um Pokémon: é o mesmo bicho crescendo, sem acessórios e sem trocar de espécie. O nível do **pinguim** é o XP ganho enquanto ele é o ativo (metas e check-in); o nível da **conta** soma o XP de todos os pinguins. No MVP os dois são iguais.
 
-| Estágio | Nível | Cor | Visual | Com dias perfeitos (80 XP por dia) |
-|---|---|---|---|---|
-| Filhote | 1 a 4 | `#B8D8F0` | penugem cinza, rosto branco | começo |
-| Jovem | 5 a 11 | `#2DD4BF` | em muda, meio cinza e meio preto | cerca de 3 dias |
-| Adulto | 12 em diante | `#FFCB45` | imperador adulto | cerca de 12 dias |
+| Estágio | Nível | Visual | Com dias perfeitos (80 XP por dia) |
+|---|---|---|---|
+| Filhote | 1 a 4 | penugem cinza, rosto branco | começo |
+| Jovem | 5 a 11 | em muda, meio cinza e meio preto | cerca de 3 dias |
+| Adulto | 12 em diante | imperador adulto | cerca de 12 dias |
+
+Os três estágios usam o mesmo azul gelo (`#B8D8F0`) no anel e no nível (decidido em 26/12).
 
 - O pinguim fica "completo" no nível 20: cerca de 1 mês com dias perfeitos, ou 6 semanas no ritmo real. Depois do 20 o número continua subindo e o pinguim segue Adulto.
 - Níveis de corte, cores e **sem "fases"** dentro do estágio: decididos em 21/12. O anel mostra só o progresso até o próximo nível.
@@ -265,8 +271,9 @@ Tudo em JSON. As rotas de `/auth` são abertas (menos sair); as outras exigem se
 | `PATCH /me` · `POST /me/password` | troca nome ou senha |
 | `GET /me/export` · `DELETE /me` | exporta e exclui |
 | `GET /days/:date` · `PATCH /days/:date` | o dia; água, creatina e sono |
-| `GET /days?from&to` | resumo por período (gráfico) |
+| `GET /days?from&to` | resumo dos dias anotados no período (histórico e gráfico) |
 | `POST /meals` · `PATCH` e `DELETE /meals/:id` | refeições |
+| `GET /meals/frequent` | até 10 pratos para repetir |
 | `GET /analysis` | limite do dia e quantas análises restam |
 | `POST /analysis` | foto, texto ou os dois → estimativa, sem salvar |
 | `GET /body` · `PUT /body/:date` | peso e abdômen |
@@ -293,7 +300,7 @@ Tudo em JSON. As rotas de `/auth` são abertas (menos sair); as outras exigem se
 | `user` | todo cadastro novo | 5 |
 
 - Há também um teto diário de 400 somando todos menos o `admin`, ajustado à cota gratuita do Gemini. Os números ficam em variáveis de ambiente.
-- Acabou o limite: o registro digitado continua funcionando e o app diz quando a IA volta. A câmera e a galeria ficam com cadeado, e "Escrever" vira "Digitar" (decidido em 26/12).
+- Acabou o limite: o registro digitado continua funcionando e o app diz quando a IA volta. A câmera e a galeria ficam com cadeado, e "Escrever" mostra os pratos para repetir e o link do rótulo; sem pratos para repetir, abre direto no rótulo (decidido em 27/12).
 - Planos pagos ficam para se o app virar produto.
 
 ## 11. Pronto quando
@@ -339,6 +346,7 @@ Tudo em JSON. As rotas de `/auth` são abertas (menos sair); as outras exigem se
 - **Catálogo de espécies** (decidido em 18/12; fora do MVP): outras espécies de pinguim, cada uma com 3 estágios e o próprio nível. A pessoa escolhe o pinguim ativo e o XP vai para ele, como num Pokémon, mas sem batalhas: o objetivo é dar o que conquistar enquanto registra dieta e treino.
   - **Base já no MVP:** o `DailyLog` grava a espécie do pinguim ativo do dia (no MVP, sempre imperador), como já grava as metas daquele momento. O XP de cada pinguim continua saindo do histórico (ADR 005), sem contador gravado. Coluna `DailyLog.species` (padrão `emperor`) criada em 21/12.
   - **A decidir:** como desbloquear as outras espécies (decidido em 25/12: **sempre por ovos**, descritos abaixo); se a troca de pinguim ativo tem limite; o que fazer com o XP de um pinguim que já está no máximo.
+- **Avatares** (decidido em 26/12; fora do MVP): um pacote de retratos para a pessoa escolher o do perfil. Até lá, todos usam o mesmo, o imperador (`docs/assets/avatares`). A API só vai aceitar um avatar da lista, nunca imagem enviada pela pessoa.
 - **Apelido do pinguim** (decidido em 21/12; fora do MVP): a pessoa dá um nome próprio ao pinguim (ex.: "Pingo", "Floco"), com um nome sugerido e um botão para sortear outro, sem travar quem não quiser escolher. No MVP o app mostra só a espécie (pinguim-imperador). Proposta para quando entrar: tabela `UserPenguin` (usuário, espécie, apelido, data em que chocou), que também leva para a API a marca de "ovo chocado" (hoje guardada só no celular) e serve de base à tabela de desbloqueios dos ovos. Apelido validado na API (1 a 20 caracteres, sem caracteres de controle), só o dono vê, fora dos logs.
 - **Ovos e baús são duas recompensas separadas** (decidido em 25/12; substitui os "baús com ovos" de 20/12): **pinguim sempre vem de ovo**, nunca de baú. O **baú** fica para itens, moedas e outras recompensas.
 - **Baús** (fora do MVP): o que vem dentro, os tipos e como ganhar ficam para decidir depois.
