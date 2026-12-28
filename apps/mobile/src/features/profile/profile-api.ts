@@ -4,6 +4,7 @@ import { api } from "../../lib/api-client";
 import { accountQueryKey, type Account } from "../auth/account";
 import { forgetLogin } from "../auth/remembered-login";
 import { useSession } from "../auth/session";
+import { forgetVictories } from "../day/victory-seen";
 import { forgetHatched } from "../hatch/hatch-store";
 
 export function useUpdateName() {
@@ -45,7 +46,7 @@ export function useDeleteAccount(userId: string) {
   return useMutation({
     mutationFn: (input: DeleteAccountInput) => api.delete<void>("/me", input),
     onSuccess: async () => {
-      await Promise.allSettled([forgetLogin(), forgetHatched(userId)]);
+      await Promise.allSettled([forgetLogin(), forgetHatched(userId), forgetVictories(userId)]);
       await signOut();
     },
     gcTime: 0,

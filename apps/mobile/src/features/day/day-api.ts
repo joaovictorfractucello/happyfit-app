@@ -55,7 +55,7 @@ export type DayChanges = Partial<{
   wakeMinutes: number;
 }>;
 
-const dayQueryKey = (date: string) => ["day", date] as const;
+export const dayQueryKey = (date: string) => ["day", date] as const;
 const SAVE_DELAY_MS = 800;
 const levelsQueryKey = ["levels"] as const;
 const recordedDaysQueryKey = ["recorded-days"] as const;

@@ -1,6 +1,11 @@
 export const XP_PER_GOAL = 20;
-const GOALS_PER_DAY = 4;
-export const MAX_DAILY_XP = XP_PER_GOAL * GOALS_PER_DAY;
+export const MAX_DAILY_XP_BY_PILLAR = {
+  food: XP_PER_GOAL * 2,
+  sleep: XP_PER_GOAL,
+  water: XP_PER_GOAL,
+} as const;
+export const MAX_DAILY_XP =
+  MAX_DAILY_XP_BY_PILLAR.food + MAX_DAILY_XP_BY_PILLAR.sleep + MAX_DAILY_XP_BY_PILLAR.water;
 export const MIN_SLEEP_HOURS = 7;
 export const PROTEIN_GOAL_SHARE = 0.9;
 export const KCAL_TOLERANCE = 0.1;

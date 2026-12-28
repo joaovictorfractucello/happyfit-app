@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   MAX_DAILY_XP,
+  MAX_DAILY_XP_BY_PILLAR,
   calculateDayXp,
   levelFromXp,
   stageForLevel,
@@ -14,7 +15,16 @@ describe("calculateDayXp", () => {
   it("gives 20 XP per goal, 80 when every goal is reached", () => {
     const xp = calculateDayXp({ kcal: 2000, proteinG: 100, sleepHours: 8, waterMl: 2000 }, goals);
     expect(xp).toEqual({ food: 40, sleep: 20, water: 20 });
+    expect(xp).toEqual(MAX_DAILY_XP_BY_PILLAR);
     expect(MAX_DAILY_XP).toBe(80);
+  });
+
+  it("completes the food pillar only with protein and calories together", () => {
+    const base = { sleepHours: null, waterMl: 0 };
+    const complete = MAX_DAILY_XP_BY_PILLAR.food;
+    expect(calculateDayXp({ ...base, kcal: 2000, proteinG: 90 }, goals).food).toBe(complete);
+    expect(calculateDayXp({ ...base, kcal: 2000, proteinG: 89 }, goals).food).not.toBe(complete);
+    expect(calculateDayXp({ ...base, kcal: 2201, proteinG: 90 }, goals).food).not.toBe(complete);
   });
 
   it("accepts protein from 90% of the goal", () => {

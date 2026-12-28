@@ -13,11 +13,16 @@ import { VICTORY } from "./victory-moment";
 const RELEASE_SPRING = { mass: 1, damping: 12, stiffness: 117 };
 const CLOSE_MS = 150;
 
-export function useVictory(full: boolean) {
+type VictoryOptions = { alreadySeen?: boolean; startAt?: number };
+
+export function useVictory(
+  full: boolean,
+  { alreadySeen = full, startAt = 0 }: VictoryOptions = {},
+) {
   const reducedMotion = useReducedMotion();
-  const release = useSharedValue(full ? 1 : 0);
-  const moment = useSharedValue<number>(full ? VICTORY.end : 0);
-  const wasFull = useRef(full);
+  const release = useSharedValue(alreadySeen ? 1 : 0);
+  const moment = useSharedValue<number>(alreadySeen ? VICTORY.end : startAt);
+  const wasFull = useRef(alreadySeen);
 
   useEffect(() => {
     if (wasFull.current === full) return;
@@ -32,16 +37,16 @@ export function useVictory(full: boolean) {
       release.value = withSpring(0, RELEASE_SPRING);
       return;
     }
-    moment.value = 0;
+    moment.value = startAt;
     moment.value = withTiming(VICTORY.end, {
-      duration: VICTORY.end * 1000,
+      duration: (VICTORY.end - startAt) * 1000,
       easing: Easing.linear,
     });
     release.value = withSequence(
       withTiming(0, { duration: CLOSE_MS }),
-      withDelay(VICTORY.burst * 1000 - CLOSE_MS, withSpring(1, RELEASE_SPRING)),
+      withDelay((VICTORY.burst - startAt) * 1000 - CLOSE_MS, withSpring(1, RELEASE_SPRING)),
     );
-  }, [full, reducedMotion, release, moment]);
+  }, [full, startAt, reducedMotion, release, moment]);
 
   return { release, moment };
 }

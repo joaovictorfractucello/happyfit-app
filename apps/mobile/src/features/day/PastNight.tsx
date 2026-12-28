@@ -7,7 +7,7 @@ import { Glyph } from "../home/HomeIcons";
 import type { Day } from "./day-api";
 import { formatHours } from "./format";
 import { sameTimes, savedTimes, USUAL_TIMES } from "./sleep-times";
-import { SleepButton } from "./SleepButton";
+import { PillarButton } from "./PillarButton";
 import type { SleepTimes } from "./SleepDial";
 import { SleepTimeCards } from "./SleepTimeCards";
 
@@ -35,7 +35,8 @@ export function PastNight({ day, onRegister }: PastNightProps) {
         <Text style={styles.hours}>{hours === null ? "Não anotado" : formatHours(hours)}</Text>
       </View>
       <SleepTimeCards times={times} onChange={setPicked} />
-      <SleepButton
+      <PillarButton
+        pillar="sleep"
         label={registered ? "Noite registrada" : "Registrar noite"}
         disabled={registered}
         onPress={register}

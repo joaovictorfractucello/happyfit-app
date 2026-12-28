@@ -96,7 +96,8 @@ Quem pular usa metas genéricas (2000 kcal, 100 g de proteína, 250 g de carboid
 - A creatina saiu do app em 28/12 (seção 12). O campo continua no banco e na API, sem perder o que já foi anotado.
 - Máximo de 80 XP por dia. Passar da meta não dá XP. Se a meta do dia for desfeita, o XP sai.
 - Passar de 10% acima da meta de calorias tira os 20 XP das calorias, de propósito (confirmado em 28/12): quem quer perder peso e come mais do que o previsto está se prejudicando. Os 20 XP da proteína ficam.
-- **Vitória da Alimentação** (decidido em 28/12; ainda não programada): como a da Água e a do Sono, uma vez por dia, quando as duas metas de Alimentação são batidas ao salvar um prato. Se depois o XP sair, não há tela de perda.
+- **Regra para toda tela cheia de comemoração** (28/12, vale também para subir de nível): sempre tem vibração (toques leves que crescem até uma pancada forte no auge) e emoção (algo que acontece na cena, não só um quadro parado).
+- **Vitórias em tela cheia** (28/12): Alimentação, Água e Sono comemoram do mesmo jeito. Quando a meta de hoje é batida, a cena toma a tela inteira, sem barra de baixo nem seletor, com os 20 ou 40 XP e o botão "Continuar" (o voltar do Android faz o mesmo). Aparece uma vez por dia em cada pilar; a marca fica no celular. Se a meta foi batida fora da aba Registrar, aparece ao abrir a aba do pilar. Depois de fechar, a aba volta ao normal: câmera, gota cheia ou relógio. Alimentação: pôr do sol na neve, fogueira e o imperador assando um peixe. Água: a gota estoura e vira o mar com o pinguim boiando. Sono: noite com aurora e o pinguim dormindo na lua.
 - Começa no nível 1. Subir do nível n para o n+1 custa 30 + 10×n XP. Total para chegar ao nível N: 30×(N−1) + 5×N×(N−1).
 - Ao subir: comemoração (animação e vibração), uma vez só.
 

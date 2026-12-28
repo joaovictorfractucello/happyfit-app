@@ -69,6 +69,7 @@ type WaterSceneProps = {
   waterMl: number;
   missingMl: number;
   xpBefore: number | undefined;
+  celebrate?: boolean;
 };
 
 export function WaterScene({
@@ -80,12 +81,14 @@ export function WaterScene({
   waterMl,
   missingMl,
   xpBefore,
+  celebrate = false,
 }: WaterSceneProps) {
   const { width } = useWindowDimensions();
-  const full = progress >= 1;
-  const status = full ? "Meta batida!" : `faltam ${formatInteger(missingMl)} ml`;
+  const met = progress >= 1;
+  const full = celebrate && met;
+  const status = met ? "meta batida" : `faltam ${formatInteger(missingMl)} ml`;
   const level = useSharedValue(waterLevelFor(progress));
-  const victory = useVictory(full);
+  const victory = useVictory(full, { alreadySeen: false });
   const { release, moment } = victory;
   const bob = useBob();
 

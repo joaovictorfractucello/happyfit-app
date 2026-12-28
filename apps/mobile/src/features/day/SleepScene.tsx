@@ -20,8 +20,8 @@ const DRIFT_DISTANCE = 10;
 const TWINKLE_MS = 1900;
 const AURORA_MS = 600;
 const DIM_AURORA = 0.35;
-const MOON_SIZE = 260;
-const GLOW_SIZE = 380;
+const MOON_SIZE = 380;
+const GLOW_SIZE = 520;
 const DROP_FROM = 320;
 
 const STARS = Array.from({ length: 24 }, () => ({
@@ -121,5 +121,5 @@ const styles = StyleSheet.create({
     height: GLOW_SIZE,
     experimental_backgroundImage: "radial-gradient(circle, #A98BFA66 0%, #A98BFA00 68%)",
   },
-  art: { height: "100%", maxHeight: MOON_SIZE, aspectRatio: 1 },
+  art: { height: "100%", maxHeight: MOON_SIZE, maxWidth: "100%", aspectRatio: 1 },
 });
