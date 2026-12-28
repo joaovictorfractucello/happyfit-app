@@ -1,5 +1,11 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { calculateDayXp, type Goals, type LevelSummary, type MealSource } from "@happyfit/shared";
+import {
+  calculateDayXp,
+  sleepHoursBetween,
+  type Goals,
+  type LevelSummary,
+  type MealSource,
+} from "@happyfit/shared";
 import { useCallback, useEffect, useRef } from "react";
 import { api } from "../../lib/api-client";
 
@@ -25,6 +31,8 @@ export type Day = {
   waterMl: number;
   creatine: boolean;
   sleepHours: number | null;
+  bedMinutes: number | null;
+  wakeMinutes: number | null;
   goals: Goals;
   totals: { kcal: number; proteinG: number; carbsG: number; fatG: number };
   meals: Meal[];
@@ -37,9 +45,17 @@ export type RecordedDay = {
   kcalGoal: number;
   waterMl: number;
   sleepHours: number | null;
+  bedMinutes: number | null;
+  wakeMinutes: number | null;
 };
 
-export type DayChanges = Partial<Pick<Day, "waterMl" | "creatine" | "sleepHours">>;
+export type DayChanges = Partial<{
+  waterMl: number;
+  creatine: boolean;
+  sleepHours: number;
+  bedMinutes: number;
+  wakeMinutes: number;
+}>;
 
 const dayQueryKey = (date: string) => ["day", date] as const;
 const SAVE_DELAY_MS = 800;
@@ -76,6 +92,9 @@ export function useLevels() {
 
 function applyChanges(day: Day, changes: DayChanges): Day {
   const next = { ...day, ...changes };
+  if (changes.bedMinutes !== undefined && changes.wakeMinutes !== undefined) {
+    next.sleepHours = sleepHoursBetween(changes.bedMinutes, changes.wakeMinutes);
+  }
   const xp = calculateDayXp(
     {
       kcal: next.totals.kcal,

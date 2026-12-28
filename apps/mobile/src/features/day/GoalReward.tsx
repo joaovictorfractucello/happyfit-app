@@ -8,18 +8,37 @@ import { useLevels, type Day } from "./day-api";
 import { clamp, easeOut, share, VICTORY } from "./victory-moment";
 
 const RISE = 26;
-const LIGHT_WATER = "#8AD3F3";
+const PILLARS = {
+  water: {
+    name: "Água",
+    glyph: "drop",
+    levelKey: "waterXp",
+    light: "#8AD3F3",
+    soft: "#CBE8F7",
+    track: "#06304F",
+  },
+  sleep: {
+    name: "Sono",
+    glyph: "moon",
+    levelKey: "sleepXp",
+    light: "#C7B8FF",
+    soft: "#DDD4FF",
+    track: "#1C1140",
+  },
+} as const;
+
+type Pillar = keyof typeof PILLARS;
 
 // The levels answer may come before or after today's goal is saved, so today's XP is taken out.
-export function useWaterXpBeforeToday(day: Day | undefined) {
+export function useXpBeforeToday(day: Day | undefined, pillar: Pillar) {
   const { data: levels } = useLevels();
   const [seen, setSeen] = useState<LevelSummary>();
-  const [waterXp, setWaterXp] = useState<number>();
+  const [xpBefore, setXpBefore] = useState<number>();
   if (day && levels && levels !== seen) {
     setSeen(levels);
-    setWaterXp(Math.max(levels.waterXp - day.xp.water, 0));
+    setXpBefore(Math.max(levels[PILLARS[pillar].levelKey] - day.xp[pillar], 0));
   }
-  return waterXp;
+  return xpBefore;
 }
 
 function levelShare(xp: number, level: number) {
@@ -27,13 +46,15 @@ function levelShare(xp: number, level: number) {
   return clamp((xp - start) / (xpToReachLevel(level + 1) - start));
 }
 
-type WaterRewardProps = {
+type GoalRewardProps = {
+  pillar: Pillar;
   xpBefore: number;
   moment: SharedValue<number>;
   release: SharedValue<number>;
 };
 
-export function WaterReward({ xpBefore, moment, release }: WaterRewardProps) {
+export function GoalReward({ pillar, xpBefore, moment, release }: GoalRewardProps) {
+  const { name, glyph, light, soft, track } = PILLARS[pillar];
   const xp = xpBefore + XP_PER_GOAL;
   const level = levelFromXp(xp);
   const from = levelShare(xpBefore, level);
@@ -54,17 +75,19 @@ export function WaterReward({ xpBefore, moment, release }: WaterRewardProps) {
   return (
     <Animated.View style={[styles.reward, rewardStyle]}>
       <View style={styles.row} accessible>
-        <Glyph name="drop" color={LIGHT_WATER} size={38} />
+        <Glyph name={glyph} color={light} size={38} />
         <View style={styles.texts}>
-          <Text style={styles.level}>Água · nível {level}</Text>
-          <Text style={styles.missing}>
+          <Text style={styles.level}>
+            {name} · nível {level}
+          </Text>
+          <Text style={[styles.missing, { color: soft }]}>
             faltam {xpToReachLevel(level + 1) - xp} XP para o {level + 1}
           </Text>
         </View>
         <Text style={styles.xp}>+{XP_PER_GOAL} XP</Text>
       </View>
-      <View style={styles.track}>
-        <Animated.View style={[styles.bar, barStyle]} />
+      <View style={[styles.track, { backgroundColor: track }]}>
+        <Animated.View style={[styles.bar, { backgroundColor: light }, barStyle]} />
       </View>
     </Animated.View>
   );
@@ -75,14 +98,13 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 12 },
   texts: { flex: 1 },
   level: { fontFamily: fonts.extraBold, fontSize: 20, color: colors.text },
-  missing: { fontFamily: fonts.semiBold, fontSize: 15, color: "#CBE8F7" },
+  missing: { fontFamily: fonts.semiBold, fontSize: 15 },
   xp: { fontFamily: fonts.extraBold, fontSize: 28, letterSpacing: -0.5, color: colors.text },
   track: {
     height: 14,
     marginBottom: spacing.sm,
     overflow: "hidden",
     borderRadius: radius.pill,
-    backgroundColor: "#06304F",
   },
-  bar: { height: "100%", borderRadius: radius.pill, backgroundColor: LIGHT_WATER },
+  bar: { height: "100%", borderRadius: radius.pill },
 });

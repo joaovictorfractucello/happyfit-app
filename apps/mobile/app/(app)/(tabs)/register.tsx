@@ -8,6 +8,7 @@ import {
   type RegisterMode,
 } from "../../../src/features/day/RegisterSwitch";
 import { RoutineToday } from "../../../src/features/day/RoutineToday";
+import { SleepToday } from "../../../src/features/day/SleepToday";
 import { useToday } from "../../../src/features/day/today";
 import { markMealSaved } from "../../../src/features/meals/meals-saved";
 import { RegisterMeal } from "../../../src/features/meals/RegisterMeal";
@@ -28,12 +29,17 @@ export default function RegisterScreen() {
     <View style={styles.root}>
       {/* Water stays mounted under the camera so it is already laid out when revealed. */}
       <View
-        style={[StyleSheet.absoluteFill, mode === "meal" && styles.covered]}
-        pointerEvents={mode === "meal" ? "none" : "auto"}
-        importantForAccessibility={mode === "meal" ? "no-hide-descendants" : "auto"}
+        style={[StyleSheet.absoluteFill, mode !== "water" && styles.covered]}
+        pointerEvents={mode === "water" ? "auto" : "none"}
+        importantForAccessibility={mode === "water" ? "auto" : "no-hide-descendants"}
       >
-        <RoutineToday date={today} active={mode === "routine"} switcher={<RegisterSwitchSpace />} />
+        <RoutineToday date={today} active={mode === "water"} switcher={<RegisterSwitchSpace />} />
       </View>
+      {mode === "sleep" ? (
+        <View style={StyleSheet.absoluteFill}>
+          <SleepToday date={today} switcher={<RegisterSwitchSpace />} />
+        </View>
+      ) : null}
       {mode === "meal" ? (
         <RegisterMeal
           date={today}

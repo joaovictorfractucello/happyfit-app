@@ -11,7 +11,7 @@ export const colors = {
   onBrand: "#0B1620",
   food: "#FF8A3D",
   water: "#45C4F0",
-  sleep: "#7F83F2",
+  sleep: "#A98BFA",
   training: "#FF6FB5",
   protein: "#FF6B8A",
   carbs: "#F5C451",

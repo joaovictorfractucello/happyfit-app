@@ -45,7 +45,7 @@ export function AuroraSky({ height }: { height: number }) {
 
 type StarsProps = { stars: Star[]; twinkle: SharedValue<number>; opposite?: boolean };
 
-function Stars({ stars, twinkle, opposite = false }: StarsProps) {
+export function Stars({ stars, twinkle, opposite = false }: StarsProps) {
   const style = useAnimatedStyle(() => ({
     opacity: 0.3 + 0.6 * (opposite ? 1 - twinkle.value : twinkle.value),
   }));
@@ -58,7 +58,7 @@ function Stars({ stars, twinkle, opposite = false }: StarsProps) {
   );
 }
 
-function useSway(duration: number) {
+export function useSway(duration: number) {
   const reducedMotion = useReducedMotion();
   const sway = useSharedValue(0);
   useEffect(() => {

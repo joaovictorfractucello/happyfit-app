@@ -24,10 +24,18 @@ export function formatLiters(milliliters: number): string {
   return `${String(Math.round(milliliters / 10) / 100).replace(".", ",")} L`;
 }
 
+export function formatHoursAndMinutes(hours: number): string {
+  const totalMinutes = Math.round(hours * 60);
+  return `${Math.floor(totalMinutes / 60)}h${String(totalMinutes % 60).padStart(2, "0")}`;
+}
+
 export function formatHours(hours: number): string {
-  const whole = Math.floor(hours);
-  const minutes = Math.round((hours - whole) * 60);
-  return minutes === 0 ? `${whole}h` : `${whole}h${String(minutes).padStart(2, "0")}`;
+  return formatHoursAndMinutes(hours).replace(/00$/, "");
+}
+
+export function formatTimeOfDay(minutes: number): string {
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
 }
 
 export function formatClock(isoDate: string): string {

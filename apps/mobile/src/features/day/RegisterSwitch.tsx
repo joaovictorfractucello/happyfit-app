@@ -12,7 +12,8 @@ import { Glyph } from "../home/HomeIcons";
 
 const OPTIONS = [
   { mode: "meal", label: "Prato", icon: "cutlery", iconColor: colors.food },
-  { mode: "routine", label: "Água", icon: "drop", iconColor: colors.water },
+  { mode: "water", label: "Água", icon: "drop", iconColor: colors.water },
+  { mode: "sleep", label: "Sono", icon: "moon", iconColor: colors.sleep },
 ] as const;
 
 const SLIDE = { duration: 180, easing: Easing.out(Easing.cubic) };
@@ -92,7 +93,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: spacing.sm + 2,
+    gap: spacing.sm,
   },
   label: { fontFamily: fonts.extraBold, fontSize: 18, color: colors.text },
   selectedLabel: { color: colors.onBrand },

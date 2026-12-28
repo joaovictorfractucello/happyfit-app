@@ -7,7 +7,7 @@ import { colors, fonts, spacing } from "../../ui/theme";
 import { describeError } from "../auth/auth-api";
 import { useDay, useUpdateDay } from "./day-api";
 import { DrinkButtons } from "./DrinkButtons";
-import { useWaterXpBeforeToday } from "./WaterReward";
+import { useXpBeforeToday } from "./GoalReward";
 import { WaterScene } from "./WaterScene";
 
 type RoutineTodayProps = { date: string; active: boolean; switcher: ReactNode };
@@ -21,7 +21,7 @@ export function RoutineToday({ date, active, switcher }: RoutineTodayProps) {
   const [headerBottom, setHeaderBottom] = useState(0);
   const [footerTop, setFooterTop] = useState(0);
   const [drinks, setDrinks] = useState(0);
-  const xpBefore = useWaterXpBeforeToday(day.data);
+  const xpBefore = useXpBeforeToday(day.data, "water");
 
   const goal = day.data?.goals.waterMl ?? 0;
   const progress = day.data ? Math.min(day.data.waterMl / goal, 1) : 0;

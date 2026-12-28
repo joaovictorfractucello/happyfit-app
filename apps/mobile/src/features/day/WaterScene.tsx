@@ -30,7 +30,7 @@ import {
 } from "./water-drop";
 import { BACK_LAYERS, FRONT_LAYER, type WaterLayer } from "./water-layers";
 import { WaterDrop } from "./WaterDrop";
-import { WaterReward } from "./WaterReward";
+import { GoalReward } from "./GoalReward";
 import { Wave } from "./Wave";
 
 const SEA_LIFT = 1.5;
@@ -240,7 +240,7 @@ export function WaterScene({
         </View>
       </Animated.View>
       <View style={[styles.layer, { top: titleTop }]}>
-        <VictoryTitle {...victory} />
+        <VictoryTitle text="Meta batida!" {...victory} />
       </View>
       <Animated.View
         style={[styles.layer, styles.amount, amountStyle]}
@@ -256,7 +256,7 @@ export function WaterScene({
       </Animated.View>
       {full && xpBefore !== undefined ? (
         <View style={[styles.reward, { top: seaY + REWARD_BELOW_SEA }]}>
-          <WaterReward xpBefore={xpBefore} {...victory} />
+          <GoalReward pillar="water" xpBefore={xpBefore} {...victory} />
         </View>
       ) : null}
     </View>
