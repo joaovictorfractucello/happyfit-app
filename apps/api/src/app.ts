@@ -4,6 +4,7 @@ import type { Deps } from "./deps";
 import { createAnalysisRoutes } from "./features/analysis/analysis.routes";
 import { createAuthRoutes } from "./features/auth/auth.routes";
 import { createAuthService } from "./features/auth/auth.service";
+import { createBodyRoutes } from "./features/body/body.routes";
 import { createDaysRoutes } from "./features/days/days.routes";
 import { createLegalRoutes } from "./features/legal/legal.routes";
 import { createLevelsRoutes } from "./features/levels/levels.routes";
@@ -40,6 +41,7 @@ export function createApp(deps: Deps) {
   app.use("/auth", createAuthRoutes(authService));
   app.use("/me", createMeRoutes(authService));
   app.use("/days", createDaysRoutes());
+  app.use("/body", createBodyRoutes());
   app.use("/meals", createMealsRoutes());
   app.use("/levels", createLevelsRoutes());
   app.use("/version", createVersionRoutes());

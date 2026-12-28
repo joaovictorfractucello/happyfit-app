@@ -2,20 +2,25 @@ import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { ScreenHeader } from "../../ui/ScreenHeader";
-import { SnowBackdrop } from "../../ui/SnowBackdrop";
-import { spacing } from "../../ui/theme";
+import { ScreenHeader } from "./ScreenHeader";
+import { SnowBackdrop } from "./SnowBackdrop";
+import { spacing } from "./theme";
 
-type SubpageScreenProps = { title: string; overlay?: ReactNode; children: ReactNode };
+type SubpageScreenProps = {
+  title: string;
+  backLabel: string;
+  overlay?: ReactNode;
+  children: ReactNode;
+};
 
-export function SubpageScreen({ title, overlay, children }: SubpageScreenProps) {
+export function SubpageScreen({ title, backLabel, overlay, children }: SubpageScreenProps) {
   const router = useRouter();
   return (
     <View style={styles.root}>
       <SnowBackdrop />
       <SafeAreaView edges={["top", "bottom"]} style={styles.root}>
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-          <ScreenHeader title={title} back={{ label: "Perfil", onPress: () => router.back() }} />
+          <ScreenHeader title={title} back={{ label: backLabel, onPress: () => router.back() }} />
           {children}
         </ScrollView>
       </SafeAreaView>

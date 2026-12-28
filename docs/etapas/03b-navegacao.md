@@ -16,7 +16,7 @@
 | "Em breve" | Evolução, Coleção e Treino com cadeado; sequência e moedas mostram 0 e abrem a gaveta "Em breve" |
 | Arrastar entre abas | arrastar para o lado troca de aba, com elástico nas pontas (27/12); travado quando a barra está escondida. O gesto é do nosso código (`ui/SwipePager.tsx`, ligado em `metro.config.js`) porque o paginador nativo trocava de aba em gesto vertical; voltar ao nativo quando o Expo trouxer o `react-native-pager-view` 10 |
 | Setas de dia | saem do Início e do Registrar |
-| Histórico | programado, mas fora do alcance: a aba Evolução fica com cadeado até o dono reorganizar a tela |
+| Histórico | ficou com cadeado nesta etapa; a tela veio na etapa 5 (`05-evolucao.md`) |
 
 ## Onde entra o que vem depois do MVP
 
@@ -60,7 +60,7 @@ Peso, abdômen e gráficos continuam na etapa 4.
 
 ## Pendente
 
-- **Evolução com cadeado:** enquanto isso, não dá para anotar um dia esquecido (critério do SPEC §11). O código está em `features/history` (`HistoryWeek`, a ligar na aba) e `app/(app)/day`; ao religar, valem os testes de dia passado abaixo.
+- **Evolução com cadeado:** resolvido na etapa 5; os testes de dia passado abaixo continuam valendo.
 - **Antes de publicar:** esconder o que ainda estiver com cadeado e vazio.
 
 ## Testar no celular

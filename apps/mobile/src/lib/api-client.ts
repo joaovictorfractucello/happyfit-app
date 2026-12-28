@@ -36,7 +36,7 @@ export function connectSession(source: TokenSource) {
 type ErrorBody = { error?: { code?: string; message?: string } };
 
 export async function apiRequest<T>(
-  method: "GET" | "POST" | "PATCH" | "DELETE",
+  method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
   path: string,
   body?: unknown,
   timeoutMs?: number,
@@ -77,6 +77,7 @@ export const api = {
   get: <T>(path: string) => apiRequest<T>("GET", path),
   post: <T>(path: string, body?: unknown, timeoutMs?: number) =>
     apiRequest<T>("POST", path, body ?? {}, timeoutMs),
+  put: <T>(path: string, body: unknown) => apiRequest<T>("PUT", path, body),
   patch: <T>(path: string, body: unknown) => apiRequest<T>("PATCH", path, body),
   delete: <T>(path: string, body?: unknown) => apiRequest<T>("DELETE", path, body),
 };

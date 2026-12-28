@@ -37,6 +37,11 @@ export function daysBetween(from: string, to: string): number {
   return Math.round((parseDay(to) - parseDay(from)) / DAY_MS);
 }
 
+export function startOfWeek(date: string): string {
+  const daysSinceMonday = (new Date(parseDay(date)).getUTCDay() + 6) % 7;
+  return addDays(date, -daysSinceMonday);
+}
+
 export function isInDiaryEditWindow(date: string, now: Date = new Date()): boolean {
   const today = todayInReferenceZone(now);
   return date >= addDays(today, -DIARY_DAYS_BACK) && date <= addDays(today, DIARY_DAYS_AHEAD);

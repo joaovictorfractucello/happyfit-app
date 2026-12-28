@@ -8,7 +8,8 @@ import { CaloriesBlock } from "../../../src/features/home/CaloriesBlock";
 import { MacroList } from "../../../src/features/home/MacroList";
 import { MealList } from "../../../src/features/home/MealList";
 import { PillarList } from "../../../src/features/home/PillarList";
-import { WaterRoutineCard } from "../../../src/features/day/WaterRoutineCard";
+import { PastNight } from "../../../src/features/day/PastNight";
+import { WaterCard } from "../../../src/features/day/WaterCard";
 import { useDeleteMeal } from "../../../src/features/meals/meals-api";
 import { Button } from "../../../src/ui/Button";
 import { ScreenHeader } from "../../../src/ui/ScreenHeader";
@@ -60,10 +61,15 @@ function PastDay({ date, title, subtitle, editable }: PastDayProps) {
                     label="Adicionar refeição"
                     onPress={() => router.push({ pathname: "/day/[date]/meal", params: { date } })}
                   />
-                  <WaterRoutineCard
+                  <WaterCard
                     day={day.data}
                     onChange={(changes) => updateDay.mutate(changes)}
                     saveFailed={updateDay.isError || deleteMeal.isError}
+                  />
+                  <PastNight
+                    key={date}
+                    day={day.data}
+                    onRegister={(times) => updateDay.mutate(times)}
                   />
                 </>
               ) : null}

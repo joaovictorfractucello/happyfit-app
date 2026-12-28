@@ -6,7 +6,7 @@ import { describeError } from "../../../src/features/auth/auth-api";
 import { openPrivacyPolicy, openTermsOfUse } from "../../../src/features/legal/LegalLinks";
 import { ExportRow } from "../../../src/features/profile/ExportRow";
 import { useWithdrawAi } from "../../../src/features/profile/profile-api";
-import { SubpageScreen } from "../../../src/features/profile/SubpageScreen";
+import { SubpageScreen } from "../../../src/ui/SubpageScreen";
 import { SettingRow } from "../../../src/ui/SettingRow";
 
 export default function PrivacyScreen() {
@@ -28,7 +28,7 @@ export default function PrivacyScreen() {
   }
 
   return (
-    <SubpageScreen title="Privacidade">
+    <SubpageScreen backLabel="Perfil" title="Privacidade">
       <View>
         <ExportRow />
         <SettingRow

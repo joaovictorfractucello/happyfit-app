@@ -9,24 +9,25 @@ import Animated, {
 } from "react-native-reanimated";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { Meter } from "../../ui/Meter";
-import { colors, fonts, radius } from "../../ui/theme";
+import { colors, fonts } from "../../ui/theme";
 import type { Day, DayChanges } from "./day-api";
-import { formatHours, formatInteger } from "./format";
-import { MAX_SLEEP_HOURS, useRoutineActions } from "./useRoutineActions";
+import { formatInteger } from "./format";
+import { useAddWater } from "./useAddWater";
 import { Glyph, type GlyphName } from "../home/HomeIcons";
 
 const GLASS_ML = 250;
 const MAX_DROPS = 16;
+const LARGE_DROPS = 12;
 
-type WaterRoutineCardProps = {
+type WaterCardProps = {
   day: Day;
   onChange: (changes: DayChanges) => void;
   saveFailed: boolean;
 };
 
-export function WaterRoutineCard({ day, onChange, saveFailed }: WaterRoutineCardProps) {
+export function WaterCard({ day, onChange, saveFailed }: WaterCardProps) {
   const waterGoal = day.goals.waterMl;
-  const { addWater, changeSleep } = useRoutineActions(day, onChange);
+  const addWater = useAddWater(day, onChange);
 
   return (
     <View style={styles.card}>
@@ -42,17 +43,14 @@ export function WaterRoutineCard({ day, onChange, saveFailed }: WaterRoutineCard
 
       <View style={styles.titleRow}>
         <Glyph name="drop" color={colors.water} size={24} />
-        <Text style={styles.title}>Água e sono</Text>
+        <Text style={styles.title}>Água</Text>
+        <Text style={styles.amount}>
+          <Text style={styles.amountValue}>{formatInteger(day.waterMl)}</Text> de{" "}
+          {formatInteger(waterGoal)} ml
+        </Text>
       </View>
 
       <View style={styles.water}>
-        <View style={styles.spread}>
-          <Text style={styles.label}>Água</Text>
-          <Text style={styles.amount}>
-            <Text style={styles.amountValue}>{formatInteger(day.waterMl)}</Text> de{" "}
-            {formatInteger(waterGoal)} ml
-          </Text>
-        </View>
         <Meter progress={day.waterMl / waterGoal} color={colors.water} height={10} />
         <Glasses waterMl={day.waterMl} goal={waterGoal} />
         <View style={styles.trio}>
@@ -78,31 +76,6 @@ export function WaterRoutineCard({ day, onChange, saveFailed }: WaterRoutineCard
         </View>
       </View>
 
-      <View style={styles.line}>
-        <Glyph name="moon" color={colors.sleep} size={22} />
-        <Text style={styles.lineText}>Horas de sono</Text>
-        <RoundButton
-          glyph="minus"
-          accessibilityLabel="Menos meia hora de sono"
-          onPress={() => changeSleep(-1)}
-          disabled={!day.sleepHours}
-        />
-        <Text
-          style={[styles.sleepValue, day.sleepHours === null && styles.sleepEmpty]}
-          accessibilityLabel={
-            day.sleepHours === null ? "Sono não anotado" : `${formatHours(day.sleepHours)} de sono`
-          }
-        >
-          {day.sleepHours === null ? "—" : formatHours(day.sleepHours)}
-        </Text>
-        <RoundButton
-          glyph="plus"
-          accessibilityLabel="Mais meia hora de sono"
-          onPress={() => changeSleep(1)}
-          disabled={day.sleepHours === MAX_SLEEP_HOURS}
-        />
-      </View>
-
       {saveFailed ? (
         <Text style={styles.error} accessibilityLiveRegion="polite">
           Não consegui salvar. Verifique a internet e tente de novo.
@@ -115,16 +88,17 @@ export function WaterRoutineCard({ day, onChange, saveFailed }: WaterRoutineCard
 function Glasses({ waterMl, goal }: { waterMl: number; goal: number }) {
   const total = Math.min(MAX_DROPS, Math.ceil(goal / GLASS_ML));
   const full = Math.floor(waterMl / GLASS_ML);
+  const size = total > LARGE_DROPS ? 16 : 20;
   return (
     <View style={styles.glasses} accessibilityElementsHidden importantForAccessibility="no">
       {Array.from({ length: total }, (_, index) => (
-        <Drop key={index} full={index < full} />
+        <Drop key={index} full={index < full} size={size} />
       ))}
     </View>
   );
 }
 
-function Drop({ full }: { full: boolean }) {
+function Drop({ full, size }: { full: boolean; size: number }) {
   const scale = useSharedValue(1);
   const wasFull = useRef(full);
 
@@ -141,7 +115,7 @@ function Drop({ full }: { full: boolean }) {
   const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   return (
     <Animated.View style={style}>
-      <Glyph name="drop" color={full ? colors.water : colors.line} size={20} />
+      <Glyph name="drop" color={full ? colors.water : colors.line} size={size} />
     </Animated.View>
   );
 }
@@ -174,33 +148,6 @@ function ActionButton({ glyph, label, accessibilityLabel, onPress, disabled }: A
   );
 }
 
-type RoundButtonProps = {
-  glyph: "plus" | "minus";
-  accessibilityLabel: string;
-  onPress: () => void;
-  disabled?: boolean;
-};
-
-function RoundButton({ glyph, accessibilityLabel, onPress, disabled }: RoundButtonProps) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      hitSlop={4}
-      style={({ pressed }) => [
-        styles.round,
-        disabled && styles.disabled,
-        pressed && styles.pressed,
-      ]}
-    >
-      <Glyph name={glyph} color={colors.sleep} size={14} />
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   card: {
     overflow: "hidden",
@@ -212,18 +159,16 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   titleRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  title: { fontFamily: fonts.bold, fontSize: 18, color: colors.text, letterSpacing: -0.3 },
+  title: { flex: 1, fontFamily: fonts.bold, fontSize: 18, color: colors.text, letterSpacing: -0.3 },
   water: { gap: 12 },
-  spread: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
-  label: { fontFamily: fonts.semiBold, fontSize: 15, color: colors.text },
   amount: {
     fontFamily: fonts.medium,
-    fontSize: 14,
+    fontSize: 16,
     color: colors.textMuted,
     fontVariant: ["tabular-nums"],
   },
   amountValue: { fontFamily: fonts.extraBold, color: colors.text },
-  glasses: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
+  glasses: { flexDirection: "row", justifyContent: "space-between" },
   trio: { flexDirection: "row", gap: 8 },
   action: {
     flex: 1,
@@ -241,33 +186,6 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontVariant: ["tabular-nums"],
   },
-  line: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    minHeight: 52,
-    paddingTop: 12,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.line,
-  },
-  lineText: { flex: 1, fontFamily: fonts.semiBold, fontSize: 15, color: colors.text },
-  round: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.pill,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.raise,
-  },
-  sleepValue: {
-    minWidth: 52,
-    textAlign: "center",
-    fontFamily: fonts.extraBold,
-    fontSize: 18,
-    color: colors.text,
-    fontVariant: ["tabular-nums"],
-  },
-  sleepEmpty: { color: colors.textMuted },
   disabled: { opacity: 0.35 },
   pressed: { transform: [{ scale: 0.97 }] },
   error: { fontFamily: fonts.medium, fontSize: 13, color: colors.danger },

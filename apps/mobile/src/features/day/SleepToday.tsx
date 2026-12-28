@@ -12,12 +12,13 @@ import {
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "../../ui/Button";
-import { StepPressable } from "../../ui/StepPressable";
 import { colors, fonts, spacing } from "../../ui/theme";
 import { describeError } from "../auth/auth-api";
-import { useDay, useRecordedDays, useUpdateDay, type Day, type RecordedDay } from "./day-api";
+import { useDay, useRecordedDays, useUpdateDay, type Day } from "./day-api";
 import { formatHours } from "./format";
 import { GoalReward, useXpBeforeToday } from "./GoalReward";
+import { sameTimes, savedTimes, USUAL_TIMES } from "./sleep-times";
+import { SleepButton } from "./SleepButton";
 import { SleepDial, type SleepTimes } from "./SleepDial";
 import { NightSky, SleepingPenguin, VictorySky } from "./SleepScene";
 import { SleepTimeCards } from "./SleepTimeCards";
@@ -25,15 +26,9 @@ import { useVictory } from "./useVictory";
 import { clamp } from "./victory-moment";
 import { VictoryTitle } from "./VictoryTitle";
 
-const USUAL_TIMES: SleepTimes = { bedMinutes: 23 * 60, wakeMinutes: 7 * 60 };
 const LOOK_BACK_DAYS = 7;
 const LARGEST_DIAL = 320;
 const SMALLEST_DIAL = 200;
-
-function savedTimes(night: Day | RecordedDay | undefined): SleepTimes | undefined {
-  if (night?.bedMinutes == null || night.wakeMinutes == null) return undefined;
-  return { bedMinutes: night.bedMinutes, wakeMinutes: night.wakeMinutes };
-}
 
 export function SleepToday({ date, switcher }: { date: string; switcher: ReactNode }) {
   const insets = useSafeAreaInsets();
@@ -93,9 +88,7 @@ function SleepNight({ header, date, day, times, hours, onPick }: SleepNightProps
   const [dialRoom, setDialRoom] = useState(0);
   const xpBefore = useXpBeforeToday(day, "sleep");
 
-  const saved = savedTimes(day);
-  const unchanged =
-    saved?.bedMinutes === times.bedMinutes && saved.wakeMinutes === times.wakeMinutes;
+  const unchanged = sameTimes(savedTimes(day), times);
   const full = !editing && (day.sleepHours ?? 0) >= MIN_SLEEP_HOURS;
   const victory = useVictory(full);
   const { release } = victory;
@@ -179,24 +172,6 @@ function SleepNight({ header, date, day, times, hours, onPick }: SleepNightProps
   );
 }
 
-type SleepButtonProps = { label: string; onPress: () => void; disabled?: boolean };
-
-function SleepButton({ label, onPress, disabled = false }: SleepButtonProps) {
-  return (
-    <StepPressable
-      accessibilityRole="button"
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      stepColor="#6B4FC0"
-      style={disabled && styles.disabled}
-      faceStyle={styles.button}
-    >
-      <Text style={styles.buttonLabel}>{label}</Text>
-    </StepPressable>
-  );
-}
-
 const styles = StyleSheet.create({
   root: { flex: 1, overflow: "hidden", backgroundColor: colors.background },
   night: { flex: 1 },
@@ -219,9 +194,6 @@ const styles = StyleSheet.create({
     textAlign: "center",
     color: colors.danger,
   },
-  button: { height: 60, backgroundColor: colors.sleep },
-  buttonLabel: { fontFamily: fonts.extraBold, fontSize: 20, color: "#150F2B" },
-  disabled: { opacity: 0.5 },
   victory: { ...StyleSheet.absoluteFill, gap: spacing.sm, paddingTop: spacing.md },
   slept: {
     fontFamily: fonts.extraBold,

@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { useAccount } from "../../../src/features/auth/account";
 import { useResetHatched } from "../../../src/features/hatch/hatch-store";
 import { RARITIES, RARITY_LOOKS } from "../../../src/features/hatch/rarity";
-import { SubpageScreen } from "../../../src/features/profile/SubpageScreen";
+import { SubpageScreen } from "../../../src/ui/SubpageScreen";
 import { SettingRow } from "../../../src/ui/SettingRow";
 
 export default function LabScreen() {
@@ -18,7 +18,7 @@ export default function LabScreen() {
   }
 
   return (
-    <SubpageScreen title="Testes">
+    <SubpageScreen backLabel="Perfil" title="Testes">
       <View>
         <SettingRow
           label="Onboarding completo"

@@ -28,6 +28,7 @@ export async function exportAccountData(userId: string, ip: string) {
         },
         orderBy: { createdAt: "asc" },
       },
+      bodyMeasures: { omit: { userId: true }, orderBy: { date: "asc" } },
       aiUsage: { select: { date: true, count: true }, orderBy: { date: "asc" } },
     },
   });

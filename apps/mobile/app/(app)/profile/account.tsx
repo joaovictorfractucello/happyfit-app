@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 import { View } from "react-native";
 import { useAccount } from "../../../src/features/auth/account";
-import { SubpageScreen } from "../../../src/features/profile/SubpageScreen";
+import { SubpageScreen } from "../../../src/ui/SubpageScreen";
 import { SettingRow } from "../../../src/ui/SettingRow";
 
 export default function ProfileAccountScreen() {
@@ -11,7 +11,7 @@ export default function ProfileAccountScreen() {
   const { name, email, hasPassword } = account.data;
 
   return (
-    <SubpageScreen title="Conta">
+    <SubpageScreen backLabel="Perfil" title="Conta">
       <View>
         <SettingRow label="Nome" description={name} onPress={() => router.push("/edit-name")} />
         <SettingRow label="E-mail" description={email} />

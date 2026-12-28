@@ -1,6 +1,6 @@
 # Etapa 4: conta, privacidade e Perfil
 
-- **Status:** programada em 28/12; falta testar no celular.
+- **Status:** pronta e testada no celular em 28/12.
 - **Data:** 2026-12-28
 - **Base:** SPEC §2, §6, §7 e §10.
 

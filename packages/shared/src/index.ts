@@ -1,5 +1,6 @@
 export * from "./analysis";
 export * from "./auth-schemas";
+export * from "./body";
 export * from "./dates";
 export * from "./diary";
 export * from "./goals";

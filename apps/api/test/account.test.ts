@@ -24,6 +24,11 @@ async function createUserWithDiary(email: string) {
     .set("Authorization", user.auth)
     .send({ waterMl: 500 })
     .expect(200);
+  await request(app)
+    .put(`/body/${today()}`)
+    .set("Authorization", user.auth)
+    .send({ weightKg: 74.2, waistCm: 84 })
+    .expect(200);
   return user;
 }
 
@@ -38,6 +43,7 @@ async function countRowsOf(userId: string) {
     prisma.session.count({ where: { userId } }),
     prisma.consent.count({ where: { userId } }),
     prisma.dailyLog.count({ where: { userId } }),
+    prisma.bodyMeasure.count({ where: { userId } }),
     prisma.meal.count({ where: { userId } }),
     prisma.mealItem.count({ where: { meal: { userId } } }),
   ]);
@@ -58,6 +64,8 @@ describe("account data", () => {
     expect(response.body.meals).toHaveLength(1);
     expect(response.body.meals[0].items[0].name).toBe(sampleItem.name);
     expect(response.body.dailyLogs).toHaveLength(1);
+    expect(response.body.bodyMeasures).toHaveLength(1);
+    expect(response.body.bodyMeasures[0].weightKg).toBe(74.2);
     expect(response.body.consents).toHaveLength(3);
     const text = JSON.stringify(response.body);
     for (const secret of ["passwordHash", "tokenHash", "sessions", "role", "userId", "b@example"]) {

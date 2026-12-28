@@ -6,6 +6,7 @@ import {
   isCalendarDate,
   isInDiaryEditWindow,
   parseDayMonthYear,
+  startOfWeek,
   todayInReferenceZone,
 } from "./dates";
 
@@ -54,6 +55,12 @@ describe("date arithmetic", () => {
   it("adds days across months", () => {
     expect(addDays("2026-12-30", 3)).toBe("2027-01-02");
     expect(daysBetween("2026-12-01", "2026-12-17")).toBe(16);
+  });
+
+  it("starts the week on Monday, even when today is Sunday", () => {
+    expect(startOfWeek("2026-12-21")).toBe("2026-12-21");
+    expect(startOfWeek("2026-12-27")).toBe("2026-12-21");
+    expect(startOfWeek("2027-01-01")).toBe("2026-12-28");
   });
 
   it("computes age around the birthday", () => {

@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useAccount } from "../../../src/features/auth/account";
 import { EditGoalForm } from "../../../src/features/profile/EditGoalForm";
 import { GOAL_FIELDS, type GoalField } from "../../../src/features/profile/goal-fields";
-import { SubpageScreen } from "../../../src/features/profile/SubpageScreen";
+import { SubpageScreen } from "../../../src/ui/SubpageScreen";
 import { BottomSheet } from "../../../src/ui/BottomSheet";
 import { SettingRow } from "../../../src/ui/SettingRow";
 import { colors, fonts } from "../../../src/ui/theme";
@@ -26,6 +26,7 @@ export default function ProfileGoalsScreen() {
 
   return (
     <SubpageScreen
+      backLabel="Perfil"
       title="Minhas metas"
       overlay={
         <BottomSheet open={sheetOpen} onClose={() => setSheetOpen(false)}>

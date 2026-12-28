@@ -3,7 +3,7 @@ import { StepPressable } from "../../ui/StepPressable";
 import { colors, fonts, spacing } from "../../ui/theme";
 import { Glyph } from "../home/HomeIcons";
 import type { Day, DayChanges } from "./day-api";
-import { useRoutineActions } from "./useRoutineActions";
+import { useAddWater } from "./useAddWater";
 
 const DRINK_STEP = "#4F8BAC";
 const UNDO_STEP = "#0A141D";
@@ -15,7 +15,7 @@ type DrinkButtonsProps = {
 };
 
 export function DrinkButtons({ day, onChange, onDrink }: DrinkButtonsProps) {
-  const { addWater } = useRoutineActions(day, onChange);
+  const addWater = useAddWater(day, onChange);
   const empty = day.waterMl === 0;
 
   function drink(milliliters: number) {

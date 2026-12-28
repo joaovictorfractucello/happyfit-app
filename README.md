@@ -6,13 +6,14 @@ Projeto de portfólio, tratado como produto real. Só para o Brasil por enquanto
 
 ## Estado atual
 
-| Etapa | O que é                            | Situação                       |
-| ----- | ---------------------------------- | ------------------------------ |
-| 1     | Banco, contas e API do diário      | Pronta e testada no computador |
-| 2     | App (Expo) e telas                 | Pronta e testada no celular    |
-| 3     | Foto e texto com IA                | Programada; falta testar       |
-| 4     | Privacidade e Perfil               | Programada; falta testar       |
-| 5 a 7 | Evolução, comemorações, publicação | Planejadas                     |
+| Etapa | O que é                       | Situação                       |
+| ----- | ----------------------------- | ------------------------------ |
+| 1     | Banco, contas e API do diário | Pronta e testada no computador |
+| 2     | App (Expo) e telas            | Pronta e testada no celular    |
+| 3     | Foto e texto com IA           | Programada; falta testar       |
+| 4     | Privacidade e Perfil          | Pronta e testada no celular    |
+| 5     | Evolução                      | Pronta e testada no celular    |
+| 6 e 7 | Comemorações e publicação     | Planejadas                     |
 
 Ainda não há app para instalar: ele roda pelo Expo Go, em desenvolvimento. Já existem as contas, as metas, o registro digitado do dia, os níveis e o perfil.
 

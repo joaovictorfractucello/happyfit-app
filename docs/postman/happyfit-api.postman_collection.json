@@ -677,6 +677,53 @@
               ]
             }
           }
+        },
+        {
+          "name": "Medidas do corpo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/body",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "body"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Gravar a medida do dia",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/body/{{date}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "body",
+                "{{date}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"weightKg\": 74.2,\n  \"waistCm\": 84\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
         }
       ]
     },

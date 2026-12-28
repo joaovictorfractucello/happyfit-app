@@ -20,11 +20,14 @@ export type DayGoals = {
 
 export type DayXp = { food: number; sleep: number; water: number };
 
+export function isKcalOnTarget(kcal: number, kcalGoal: number): boolean {
+  return kcalGoal > 0 && Math.abs(kcal - kcalGoal) <= kcalGoal * KCAL_TOLERANCE;
+}
+
 export function calculateDayXp(totals: DayTotals, goals: DayGoals): DayXp {
   const proteinReached =
     goals.proteinGoal > 0 && totals.proteinG >= goals.proteinGoal * PROTEIN_GOAL_SHARE;
-  const kcalOnTarget =
-    goals.kcalGoal > 0 && Math.abs(totals.kcal - goals.kcalGoal) <= goals.kcalGoal * KCAL_TOLERANCE;
+  const kcalOnTarget = isKcalOnTarget(totals.kcal, goals.kcalGoal);
   const sleepReached = (totals.sleepHours ?? 0) >= MIN_SLEEP_HOURS;
   const waterReached = goals.waterGoal > 0 && totals.waterMl >= goals.waterGoal;
   return {

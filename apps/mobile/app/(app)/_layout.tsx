@@ -47,6 +47,7 @@ export default function AppLayout() {
         <Stack.Screen name="profile/account" />
         <Stack.Screen name="profile/privacy" />
         <Stack.Screen name="profile/lab" />
+        <Stack.Screen name="body/[metric]" />
         <Stack.Screen name="day/[date]" />
         <Stack.Screen name="day/[date]/meal" />
         <Stack.Screen name="goals" options={{ animation: "fade" }} />
