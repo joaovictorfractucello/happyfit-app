@@ -6,6 +6,7 @@ import { forgetLogin } from "../auth/remembered-login";
 import { useSession } from "../auth/session";
 import { forgetVictories } from "../day/victory-seen";
 import { forgetHatched } from "../hatch/hatch-store";
+import { forgetCelebratedLevel } from "../level-up/celebrated-level";
 
 export function useUpdateName() {
   const queryClient = useQueryClient();
@@ -46,7 +47,12 @@ export function useDeleteAccount(userId: string) {
   return useMutation({
     mutationFn: (input: DeleteAccountInput) => api.delete<void>("/me", input),
     onSuccess: async () => {
-      await Promise.allSettled([forgetLogin(), forgetHatched(userId), forgetVictories(userId)]);
+      await Promise.allSettled([
+        forgetLogin(),
+        forgetHatched(userId),
+        forgetVictories(userId),
+        forgetCelebratedLevel(userId),
+      ]);
       await signOut();
     },
     gcTime: 0,

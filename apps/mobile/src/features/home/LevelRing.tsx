@@ -4,6 +4,8 @@ import Svg, { Circle, Defs, RadialGradient, Stop } from "react-native-svg";
 import { ArcGauge } from "../../ui/ArcGauge";
 import { colors, fonts } from "../../ui/theme";
 import { Penguin } from "../penguin/Penguin";
+import { PartyGlow } from "./PartyGlow";
+import { useLevelParty } from "./useLevelParty";
 
 const RING_MAX_SIZE = 240;
 const RING_SCREEN_SHARE = 0.62;
@@ -17,8 +19,10 @@ type LevelRingProps = { levels?: LevelSummary; reactionKey: number };
 export function LevelRing({ levels, reactionKey }: LevelRingProps) {
   const { width } = useWindowDimensions();
   const size = ringSizeFor(width);
-  const level = levels?.level ?? 1;
-  const missing = levels ? levels.xpForNextLevel - levels.xpIntoLevel : null;
+  const { shown, closing, parties } = useLevelParty(levels);
+  const level = shown?.level ?? 1;
+  const missing = shown ? shown.xpForNextLevel - shown.xpIntoLevel : null;
+  const progress = shown ? shown.xpIntoLevel / shown.xpForNextLevel : 0;
 
   return (
     <View style={styles.block}>
@@ -32,10 +36,12 @@ export function LevelRing({ levels, reactionKey }: LevelRingProps) {
           </Defs>
           <Circle cx={size / 2} cy={size / 2} r={size / 2} fill="url(#levelGlow)" />
         </Svg>
+        {parties > 0 ? <PartyGlow key={parties} size={size} /> : null}
         <ArcGauge
+          key={`gauge-${parties}`}
           size={size}
           strokeWidth={10}
-          progress={levels ? levels.xpIntoLevel / levels.xpForNextLevel : 0}
+          progress={closing ? 1 : progress}
           color={colors.level}
           trackColor={colors.line}
         />
@@ -43,7 +49,7 @@ export function LevelRing({ levels, reactionKey }: LevelRingProps) {
           <Penguin
             stage={levels?.stage.id ?? "filhote"}
             size={size * PENGUIN_SHARE}
-            reactionKey={reactionKey}
+            reactionKey={reactionKey + parties}
           />
         </View>
       </View>

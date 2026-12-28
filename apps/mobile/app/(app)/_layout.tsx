@@ -54,6 +54,7 @@ export default function AppLayout() {
         <Stack.Screen name="edit-name" />
         <Stack.Screen name="change-password" />
         <Stack.Screen name="hatch" options={{ animation: "fade" }} />
+        <Stack.Screen name="level-up" options={{ animation: "fade", gestureEnabled: false }} />
       </Stack.Protected>
       <Stack.Screen name="delete-account" />
     </Stack>

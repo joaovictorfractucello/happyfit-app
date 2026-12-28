@@ -21,6 +21,7 @@ import { MacroList } from "../../../src/features/home/MacroList";
 import { MealList } from "../../../src/features/home/MealList";
 import { PillarList } from "../../../src/features/home/PillarList";
 import { ComingSoon, type SoonTopic } from "../../../src/features/home/ComingSoon";
+import { useLevelUp } from "../../../src/features/level-up/useLevelUp";
 import { useDeleteMeal } from "../../../src/features/meals/meals-api";
 import { useMealsSaved } from "../../../src/features/meals/meals-saved";
 import { BottomSheet } from "../../../src/ui/BottomSheet";
@@ -56,6 +57,8 @@ export default function HomeScreen() {
     eggOffered.current = true;
     router.push(account.data.goalsAreGeneric ? "/goals" : "/hatch");
   }, [account.data, hatched.data, router]);
+
+  useLevelUp(hatched.data === true && !soonOpen);
 
   function openSoon(topic: SoonTopic) {
     setSoonTopic(topic);

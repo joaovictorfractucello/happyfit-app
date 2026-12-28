@@ -3,6 +3,7 @@ import {
   MAX_DAILY_XP,
   MAX_DAILY_XP_BY_PILLAR,
   calculateDayXp,
+  evolutionBetween,
   levelFromXp,
   stageForLevel,
   summarizeLevels,
@@ -88,6 +89,25 @@ describe("stageForLevel", () => {
 
   it("stays Adulto after level 20", () => {
     expect(stageForLevel(80)).toMatchObject({ id: "adulto", name: "Adulto" });
+  });
+});
+
+describe("evolutionBetween", () => {
+  it("evolves when a level crosses into the next stage", () => {
+    expect(evolutionBetween(4, 5)).toMatchObject({ from: { id: "filhote" }, to: { id: "jovem" } });
+    expect(evolutionBetween(11, 12)).toMatchObject({ from: { id: "jovem" }, to: { id: "adulto" } });
+  });
+
+  it("goes straight to the last stage when several levels come at once", () => {
+    expect(evolutionBetween(4, 12)).toMatchObject({
+      from: { id: "filhote" },
+      to: { id: "adulto" },
+    });
+  });
+
+  it("does not evolve inside a stage or when the level drops", () => {
+    expect(evolutionBetween(5, 6)).toBeNull();
+    expect(evolutionBetween(5, 4)).toBeNull();
   });
 });
 

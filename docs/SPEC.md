@@ -99,7 +99,11 @@ Quem pular usa metas genéricas (2000 kcal, 100 g de proteína, 250 g de carboid
 - **Regra para toda tela cheia de comemoração** (28/12, vale também para subir de nível): sempre tem vibração (toques leves que crescem até uma pancada forte no auge) e emoção (algo que acontece na cena, não só um quadro parado).
 - **Vitórias em tela cheia** (28/12): Alimentação, Água e Sono comemoram do mesmo jeito. Quando a meta de hoje é batida, a cena toma a tela inteira, sem barra de baixo nem seletor, com os 20 ou 40 XP e o botão "Continuar" (o voltar do Android faz o mesmo). Aparece uma vez por dia em cada pilar; a marca fica no celular. Se a meta foi batida fora da aba Registrar, aparece ao abrir a aba do pilar. Depois de fechar, a aba volta ao normal: câmera, gota cheia ou relógio. Alimentação: pôr do sol na neve, fogueira e o imperador assando um peixe. Água: a gota estoura e vira o mar com o pinguim boiando. Sono: noite com aurora e o pinguim dormindo na lua.
 - Começa no nível 1. Subir do nível n para o n+1 custa 30 + 10×n XP. Total para chegar ao nível N: 30×(N−1) + 5×N×(N−1).
-- Ao subir: comemoração (animação e vibração), uma vez só.
+- **Subir de nível** (28/12), uma vez só por nível. São três festas:
+  - **Nível da conta:** tela cheia, "Subiu de nível!", com o imperador adulto genérico, porque a conquista é da pessoa. Ele sobe em um foguete com o número do nível na janela, do gelo de dia até o espaço. Segue o ritmo das vitórias: o estouro vem em meio segundo. Vem na hora; se houver uma vitória aberta, logo depois do "Continuar" dela. Vários níveis de uma vez viram uma festa só.
+  - **Evolução do pinguim** (níveis 5 e 12): vem depois da tela de nível, com o pinguim ativo. Um toque nele começa a cena: vira luz, alterna entre a forma antiga e a nova cada vez mais rápido, e a nova se revela num clarão.
+  - **Pinguim que sobe sem evoluir:** festinha no Início, sem tela cheia: o anel completa a volta, o número troca e ele pula com brilho azul gelo.
+  - O maior nível já comemorado fica no celular. Ele só é gravado ao terminar a festa, então fechar o app no meio não faz perder a evolução. Em outro aparelho, ou ao reinstalar, a contagem começa do nível atual, sem festa.
 
 **Pinguim** (decidido em 18/12). No MVP há **uma espécie só, o pinguim-imperador**, que **evolui em 3 estágios**, como um Pokémon: é o mesmo bicho crescendo, sem acessórios e sem trocar de espécie. O nível do **pinguim** é o XP ganho enquanto ele é o ativo (metas e check-in); o nível da **conta** soma o XP de todos os pinguins. No MVP os dois são iguais.
 
@@ -114,6 +118,7 @@ Os três estágios usam o mesmo azul gelo (`#B8D8F0`) no anel e no nível (decid
 - O pinguim fica "completo" no nível 20: cerca de 1 mês com dias perfeitos, ou 6 semanas no ritmo real. Depois do 20 o número continua subindo e o pinguim segue Adulto.
 - Níveis de corte, cores e **sem "fases"** dentro do estágio: decididos em 21/12. O anel mostra só o progresso até o próximo nível.
 - O catálogo de outras espécies fica para depois do MVP (seção 12).
+- **Tamanho entre estágios, em todas as espécies** (28/12): a cabeça nunca encolhe quando o pinguim cresce. Quando dois estágios aparecem na mesma cena, o filhote tem 60% da altura do jovem, e o adulto, 125% (`GROWTH`, em `penguin-stages.ts`).
 - No código, os estágios ficam em `PENGUIN_STAGES` e `stageForLevel` (`packages/shared`), e `GET /levels` devolve o estágio (trocado em 21/12; os 5 títulos antigos saíram).
 
 **Estilo:** contorno grosso, cores chapadas, de frente, sem itens nem estrelas. Piscam e respiram.
@@ -333,7 +338,7 @@ Tudo em JSON. As rotas de `/auth` são abertas (menos sair); as outras exigem se
 
 - **Login com Google e GitHub** (adiado em 28/12): regras na seção 6 e nas ADRs 009 e 010.
 - **Creatina** (saiu em 28/12): onde anotar e se vale XP, a decidir.
-- **Títulos do jogador** (ideia de 28/12): um título próprio da pessoa no Perfil, separado do estágio do pinguim.
+- **Títulos do jogador** (ideia de 28/12): um título próprio da pessoa no Perfil, separado do estágio do pinguim. Mudar de título terá uma tela cheia própria, "O imperador": uma coroa cai na cabeça do pinguim em uma caverna de cristais. Subir de nível, no MVP, usa sempre o foguete.
 - **Aviso de peso** (adiado em 28/12; depois de 3 semanas de medidas; só muda a meta se a pessoa confirmar). Até lá, as metas só mudam se a pessoa recalcular ou editar.
 
   | Objetivo | Sugere +150 kcal | Sugere −150 kcal |

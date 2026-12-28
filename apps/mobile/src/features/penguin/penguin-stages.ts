@@ -13,6 +13,9 @@ export type StageLook = {
   heightScale: number;
 };
 
+// Heights when two stages share a scene, in every species: the head must never shrink with age.
+export const GROWTH: Record<PenguinStage["id"], number> = { filhote: 0.6, jovem: 1, adulto: 1.25 };
+
 export const STAGE_LOOKS: Record<PenguinStage["id"], StageLook> = {
   filhote: {
     source: FILHOTE,

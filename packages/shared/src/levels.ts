@@ -66,6 +66,14 @@ export function stageForLevel(level: number): PenguinStage {
   );
 }
 
+export type Evolution = { from: PenguinStage; to: PenguinStage };
+
+export function evolutionBetween(fromLevel: number, toLevel: number): Evolution | null {
+  const from = stageForLevel(fromLevel);
+  const to = stageForLevel(toLevel);
+  return to.fromLevel > from.fromLevel ? { from, to } : null;
+}
+
 export type LevelSummary = {
   stage: PenguinStage;
   totalXp: number;

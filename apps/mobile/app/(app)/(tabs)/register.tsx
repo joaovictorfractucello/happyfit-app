@@ -17,6 +17,7 @@ import {
 import { RoutineToday } from "../../../src/features/day/RoutineToday";
 import { SleepToday } from "../../../src/features/day/SleepToday";
 import { useToday } from "../../../src/features/day/today";
+import { useLevelUp } from "../../../src/features/level-up/useLevelUp";
 import { markMealSaved } from "../../../src/features/meals/meals-saved";
 import { RegisterMeal } from "../../../src/features/meals/RegisterMeal";
 import { tabDockHeight } from "../../../src/ui/TabBar";
@@ -29,6 +30,9 @@ const PILLARS: Record<RegisterMode, VictoryPillar> = {
   sleep: "sleep",
 };
 
+// The victory stays behind until the level-up screen has faded in over it.
+const LEVEL_UP_COVERS_MS = 600;
+
 export default function RegisterScreen() {
   const router = useRouter();
   const hideTabDock = useHideTabDock();
@@ -39,10 +43,12 @@ export default function RegisterScreen() {
   const focused = useIsFocused();
   const { data: day } = useDay(today);
   const [victoryPrepared, setVictoryPrepared] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   // Never takes the screen mid-registration, or the saved plate would lose its callback.
   const onScreen = focused && (mode !== "meal" || mealAllowsSwitch) ? PILLARS[mode] : undefined;
   const victory = useDailyVictory(today, day, onScreen);
   const { celebrating, close } = victory;
+  const openLevelUp = useLevelUp(Boolean(onScreen) && !celebrating);
   const foodXpBefore = useXpBeforeToday(day, "food");
   const waterXpBefore = useXpBeforeToday(day, "water");
   const sleepXpBefore = useXpBeforeToday(day, "sleep");
@@ -59,10 +65,23 @@ export default function RegisterScreen() {
     return () => hideTabDock(false);
   }, [celebrating, hideTabDock]);
 
-  const leaveVictory = useCallback(() => {
+  function closeVictory() {
+    setLeaving(false);
     setVictoryPrepared(false);
     close();
-  }, [close]);
+  }
+
+  function leaveVictory() {
+    if (leaving) return;
+    if (openLevelUp()) setLeaving(true);
+    else closeVictory();
+  }
+
+  useEffect(() => {
+    if (!leaving) return;
+    const timer = setTimeout(closeVictory, LEVEL_UP_COVERS_MS);
+    return () => clearTimeout(timer);
+  });
 
   useEffect(() => {
     if (!focused || !celebrating) return;
