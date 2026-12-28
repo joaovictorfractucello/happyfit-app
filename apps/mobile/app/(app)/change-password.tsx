@@ -50,17 +50,22 @@ export default function ChangePasswordScreen() {
     return (
       <Screen>
         <FormHeader
+          backLabel="Conta"
           title="Senha trocada"
           subtitle="Os outros aparelhos foram desconectados. Enviamos um aviso para o seu e-mail."
         />
-        <Button label="Voltar ao Perfil" onPress={() => router.back()} />
+        <Button label="Voltar para Conta" onPress={() => router.back()} />
       </Screen>
     );
   }
 
   return (
     <Screen>
-      <FormHeader title="Trocar senha" subtitle="Os outros aparelhos serão desconectados." />
+      <FormHeader
+        backLabel="Conta"
+        title="Trocar senha"
+        subtitle="Os outros aparelhos serão desconectados."
+      />
       <Field
         label="Senha atual"
         placeholder="A senha que você usa hoje"

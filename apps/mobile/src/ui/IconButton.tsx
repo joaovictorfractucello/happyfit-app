@@ -1,12 +1,14 @@
-import { Pressable, StyleSheet } from "react-native";
+import { Pressable, StyleSheet, Text } from "react-native";
 import Svg, { Path } from "react-native-svg";
-import { colors } from "./theme";
+import { colors, fonts, spacing } from "./theme";
 
-export function BackButton({ onPress }: { onPress: () => void }) {
+export const BACK_BUTTON_EDGE = spacing.sm;
+
+export function BackButton({ onPress, label }: { onPress: () => void; label?: string }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="Voltar"
+      accessibilityLabel={label ? `Voltar para ${label}` : "Voltar"}
       onPress={onPress}
       hitSlop={8}
       style={({ pressed }) => [styles.button, pressed && styles.pressed]}
@@ -21,11 +23,21 @@ export function BackButton({ onPress }: { onPress: () => void }) {
           strokeLinejoin="round"
         />
       </Svg>
+      {label ? <Text style={styles.label}>{label}</Text> : null}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  button: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  button: {
+    minWidth: 44,
+    height: 44,
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    gap: 2,
+    paddingHorizontal: 10,
+  },
+  label: { fontFamily: fonts.bold, fontSize: 17, color: colors.text },
   pressed: { opacity: 0.6 },
 });

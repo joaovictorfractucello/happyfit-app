@@ -9,7 +9,7 @@ import { useLevels } from "../../../src/features/day/day-api";
 import { formatInteger, formatLiters } from "../../../src/features/day/format";
 import { Stroke } from "../../../src/features/home/HomeIcons";
 import { ProfileBanner } from "../../../src/features/profile/ProfileBanner";
-import { BackButton } from "../../../src/ui/IconButton";
+import { BACK_BUTTON_EDGE, BackButton } from "../../../src/ui/IconButton";
 import { SettingRow } from "../../../src/ui/SettingRow";
 import { colors, fonts, spacing } from "../../../src/ui/theme";
 
@@ -92,7 +92,7 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
-  back: { position: "absolute", left: spacing.sm + 4 },
+  back: { position: "absolute", left: BACK_BUTTON_EDGE },
   identity: {
     alignItems: "center",
     gap: 2,

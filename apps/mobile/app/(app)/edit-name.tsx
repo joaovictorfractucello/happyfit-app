@@ -36,7 +36,7 @@ export default function EditNameScreen() {
 
   return (
     <Screen>
-      <FormHeader title="Seu nome" />
+      <FormHeader backLabel="Conta" title="Seu nome" />
       <Field
         label="Nome"
         placeholder="Como quer ser chamado"

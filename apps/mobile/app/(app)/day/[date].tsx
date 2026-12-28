@@ -85,7 +85,7 @@ function PastDay({ date, title, subtitle, editable }: PastDayProps) {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   content: {
-    paddingHorizontal: spacing.lg - 4,
+    paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
     paddingBottom: spacing.xl,
     gap: 28,

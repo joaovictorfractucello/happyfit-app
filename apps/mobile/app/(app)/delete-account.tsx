@@ -1,7 +1,7 @@
 import { PASSWORD_MAX_LENGTH } from "@happyfit/shared";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { useAccount, type Account } from "../../src/features/auth/account";
+import { hasAllConsents, useAccount, type Account } from "../../src/features/auth/account";
 import { FormError } from "../../src/features/auth/AuthHeader";
 import { describeError } from "../../src/features/auth/auth-api";
 import { FormHeader } from "../../src/features/profile/FormHeader";
@@ -40,6 +40,7 @@ function DeleteAccountForm({ account }: { account: Account }) {
   return (
     <Screen>
       <FormHeader
+        backLabel={account.blocked || !hasAllConsents(account) ? undefined : "Privacidade"}
         title="Excluir conta"
         subtitle="Também retira a permissão de guardar seus dados de saúde. Não dá para desfazer nem recuperar."
       />

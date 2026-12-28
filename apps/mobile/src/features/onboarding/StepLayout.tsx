@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
-import { BackButton } from "../../ui/IconButton";
+import { BACK_BUTTON_EDGE, BackButton } from "../../ui/IconButton";
 import { Screen } from "../../ui/Screen";
 import { spacing } from "../../ui/theme";
 import { ProgressBar } from "./ProgressBar";
@@ -43,8 +43,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.sm + 4,
-    marginTop: -spacing.sm,
-    marginLeft: -spacing.sm,
+    marginTop: BACK_BUTTON_EDGE - spacing.lg,
+    marginLeft: BACK_BUTTON_EDGE - spacing.lg,
   },
   progress: { flex: 1 },
   body: { flex: 1, gap: spacing.lg },
