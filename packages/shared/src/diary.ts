@@ -23,14 +23,32 @@ export const createMealSchema = z.strictObject({
 
 export const updateMealSchema = z.strictObject({ items: itemsField });
 
+const MINUTES_PER_DAY = 24 * 60;
+const minuteOfDay = z
+  .number()
+  .int()
+  .min(0)
+  .max(MINUTES_PER_DAY - 1);
+
+export function sleepHoursBetween(bedMinutes: number, wakeMinutes: number) {
+  return ((wakeMinutes - bedMinutes + MINUTES_PER_DAY) % MINUTES_PER_DAY) / 60;
+}
+
 export const updateDaySchema = z
   .strictObject({
     waterMl: z.number().int().min(0).max(10_000),
     creatine: z.boolean(),
     sleepHours: z.number().min(0).max(24).nullable(),
+    bedMinutes: minuteOfDay,
+    wakeMinutes: minuteOfDay,
   })
   .partial()
-  .refine((value) => Object.keys(value).length > 0);
+  .refine((value) => Object.keys(value).length > 0)
+  .refine(({ bedMinutes, wakeMinutes, sleepHours }) => {
+    if (bedMinutes === undefined && wakeMinutes === undefined) return true;
+    if (bedMinutes === undefined || wakeMinutes === undefined) return false;
+    return bedMinutes !== wakeMinutes && sleepHours === undefined;
+  });
 
 export const consentSchema = z
   .strictObject({

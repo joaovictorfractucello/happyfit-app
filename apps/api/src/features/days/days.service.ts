@@ -2,6 +2,7 @@ import {
   GENERIC_GOALS,
   calculateDayXp,
   isInDiaryEditWindow,
+  sleepHoursBetween,
   type Goals,
   type Period,
 } from "@happyfit/shared";
@@ -80,6 +81,8 @@ export async function getDay(userId: string, date: string) {
     waterMl,
     creatine: log?.creatine ?? false,
     sleepHours,
+    bedMinutes: log?.bedMinutes ?? null,
+    wakeMinutes: log?.wakeMinutes ?? null,
     goals: dayGoals,
     totals,
     meals: meals.map(presentMeal),
@@ -109,7 +112,18 @@ export async function listRecordedDays(userId: string, { from, to }: Period) {
       kcalGoal: log.kcalGoal,
       waterMl: log.waterMl,
       sleepHours: log.sleepHours,
+      bedMinutes: log.bedMinutes,
+      wakeMinutes: log.wakeMinutes,
     }));
+}
+
+function sleepChanges(input: UpdateDayInput) {
+  const { bedMinutes, wakeMinutes, sleepHours } = input;
+  if (bedMinutes !== undefined && wakeMinutes !== undefined) {
+    return { ...input, sleepHours: sleepHoursBetween(bedMinutes, wakeMinutes) };
+  }
+  if (sleepHours === undefined) return input;
+  return { ...input, bedMinutes: null, wakeMinutes: null };
 }
 
 export async function updateDay(
@@ -120,10 +134,11 @@ export async function updateDay(
 ) {
   assertInDiaryWindow(date, now);
   const goals = await currentGoals(userId);
+  const changes = sleepChanges(input);
   await prisma.dailyLog.upsert({
     where: { userId_date: { userId, date } },
-    create: { userId, date, ...goalsSnapshot(goals), ...input },
-    update: input,
+    create: { userId, date, ...goalsSnapshot(goals), ...changes },
+    update: changes,
   });
   return getDay(userId, date);
 }

@@ -47,6 +47,30 @@ describe("diary", () => {
     expect(day.body).toMatchObject({ waterMl: 750, creatine: true, sleepHours: 7.5 });
   });
 
+  it("computes the hours slept from the bed and wake times", async () => {
+    const user = await createUser("a@example.com");
+    const send = (body: object) =>
+      request(app).patch(`/days/${today()}`).set("Authorization", user.auth).send(body);
+
+    const night = await send({ bedMinutes: 23 * 60, wakeMinutes: 6 * 60 + 30 });
+    expect(night.body).toMatchObject({ sleepHours: 7.5, bedMinutes: 1380, wakeMinutes: 390 });
+    expect(night.body.xp.sleep).toBe(20);
+
+    const typed = await send({ sleepHours: 6 });
+    expect(typed.body).toMatchObject({ sleepHours: 6, bedMinutes: null, wakeMinutes: null });
+  });
+
+  it("rejects incomplete or contradictory sleep times", async () => {
+    const user = await createUser("a@example.com");
+    const send = (body: object) =>
+      request(app).patch(`/days/${today()}`).set("Authorization", user.auth).send(body);
+
+    expect((await send({ bedMinutes: 1380 })).status).toBe(400);
+    expect((await send({ bedMinutes: 420, wakeMinutes: 420 })).status).toBe(400);
+    expect((await send({ bedMinutes: 1440, wakeMinutes: 420 })).status).toBe(400);
+    expect((await send({ bedMinutes: 1380, wakeMinutes: 420, sleepHours: 12 })).status).toBe(400);
+  });
+
   it("sums meals and awards XP from the day's goals", async () => {
     const user = await createUser("a@example.com");
     await request(app)
@@ -129,8 +153,24 @@ describe("diary", () => {
       .set("Authorization", user.auth);
     expect(response.status).toBe(200);
     expect(response.body).toEqual([
-      { date: threeDaysAgo, kcal: 0, kcalGoal: 2000, waterMl: 500, sleepHours: null },
-      { date: yesterday, kcal: 1800, kcalGoal: 2000, waterMl: 0, sleepHours: null },
+      {
+        date: threeDaysAgo,
+        kcal: 0,
+        kcalGoal: 2000,
+        waterMl: 500,
+        sleepHours: null,
+        bedMinutes: null,
+        wakeMinutes: null,
+      },
+      {
+        date: yesterday,
+        kcal: 1800,
+        kcalGoal: 2000,
+        waterMl: 0,
+        sleepHours: null,
+        bedMinutes: null,
+        wakeMinutes: null,
+      },
     ]);
   });
 

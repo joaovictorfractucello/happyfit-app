@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { consentSchema, createMealSchema, scaleNutrients, updateDaySchema } from "./diary";
+import {
+  consentSchema,
+  createMealSchema,
+  scaleNutrients,
+  updateDaySchema,
+  sleepHoursBetween,
+} from "./diary";
 
 const item = { name: "Pão francês", grams: 50, kcal: 150, proteinG: 4, carbsG: 29, fatG: 1.5 };
 
@@ -71,5 +77,12 @@ describe("scaleNutrients", () => {
 
   it("goes to zero when the new weight is zero", () => {
     expect(scaleNutrients(nutrients, 50, 0)).toEqual({ kcal: 0, proteinG: 0, carbsG: 0, fatG: 0 });
+  });
+});
+
+describe("sleep times", () => {
+  it("counts the hours across midnight and within the same day", () => {
+    expect(sleepHoursBetween(23 * 60, 6 * 60 + 30)).toBe(7.5);
+    expect(sleepHoursBetween(60, 9 * 60)).toBe(8);
   });
 });

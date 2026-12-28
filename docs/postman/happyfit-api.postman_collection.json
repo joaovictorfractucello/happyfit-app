@@ -442,7 +442,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"waterMl\": 500,\n  \"creatine\": true,\n  \"sleepHours\": 7.5\n}",
+              "raw": "{\n  \"waterMl\": 500,\n  \"creatine\": true,\n  \"bedMinutes\": 1380,\n  \"wakeMinutes\": 390\n}",
               "options": {
                 "raw": {
                   "language": "json"

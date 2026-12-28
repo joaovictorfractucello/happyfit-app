@@ -147,6 +147,8 @@ model DailyLog {
   waterMl     Int      @default(0)
   creatine    Boolean  @default(false)
   sleepHours  Float?
+  bedMinutes  Int?
+  wakeMinutes Int?
   kcalGoal    Int
   proteinGoal Int
   waterGoal   Int
