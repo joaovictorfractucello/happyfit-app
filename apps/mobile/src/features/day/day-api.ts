@@ -29,7 +29,6 @@ export type Meal = {
 export type Day = {
   date: string;
   waterMl: number;
-  creatine: boolean;
   sleepHours: number | null;
   bedMinutes: number | null;
   wakeMinutes: number | null;
@@ -51,7 +50,6 @@ export type RecordedDay = {
 
 export type DayChanges = Partial<{
   waterMl: number;
-  creatine: boolean;
   sleepHours: number;
   bedMinutes: number;
   wakeMinutes: number;

@@ -4,6 +4,8 @@ import * as SecureStore from "expo-secure-store";
 const keyFor = (userId: string) => `happyfit.hatched.${userId}`;
 const queryKeyFor = (userId: string) => ["hatched", userId] as const;
 
+export const forgetHatched = (userId: string) => SecureStore.deleteItemAsync(keyFor(userId));
+
 export function useHatched(userId: string | undefined) {
   return useQuery({
     queryKey: queryKeyFor(userId ?? ""),
@@ -27,7 +29,7 @@ export function useResetHatched(userId: string | undefined) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async () => {
-      if (userId) await SecureStore.deleteItemAsync(keyFor(userId));
+      if (userId) await forgetHatched(userId);
     },
     onSuccess: () => queryClient.setQueryData(queryKeyFor(userId ?? ""), false),
   });

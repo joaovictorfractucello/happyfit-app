@@ -11,6 +11,7 @@ type Ink = {
   action: string;
   onAction: string;
   danger: string;
+  onDanger: string;
 };
 
 type Tone = "dark" | "light";
@@ -26,6 +27,7 @@ const inks: Record<Tone, Ink> = {
     action: colors.brand,
     onAction: colors.onBrand,
     danger: colors.danger,
+    onDanger: colors.background,
   },
   light: {
     text: colors.background,
@@ -37,6 +39,7 @@ const inks: Record<Tone, Ink> = {
     action: colors.night,
     onAction: "#FFFFFF",
     danger: "#C93C3C",
+    onDanger: "#FFFFFF",
   },
 };
 

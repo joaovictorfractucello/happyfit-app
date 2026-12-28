@@ -2,19 +2,25 @@ import { ActivityIndicator, Pressable, StyleSheet, Text } from "react-native";
 import { useInk } from "./ink";
 import { fonts, radius } from "./theme";
 
+type Variant = "primary" | "danger" | "ghost";
+
 type ButtonProps = {
   label: string;
   onPress: () => void;
   loading?: boolean;
   disabled?: boolean;
-  variant?: "primary" | "ghost";
+  variant?: Variant;
 };
 
 export function Button({ label, onPress, loading, disabled, variant = "primary" }: ButtonProps) {
   const inactive = disabled || loading;
-  const primary = variant === "primary";
   const ink = useInk();
-  const labelColor = primary ? ink.onAction : ink.accent;
+  const looks = {
+    primary: { fill: ink.action, label: ink.onAction },
+    danger: { fill: ink.danger, label: ink.onDanger },
+    ghost: { fill: "transparent", label: ink.accent },
+  };
+  const { fill, label: labelColor } = looks[variant];
   return (
     <Pressable
       accessibilityRole="button"
@@ -23,7 +29,7 @@ export function Button({ label, onPress, loading, disabled, variant = "primary" 
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,
-        { backgroundColor: primary ? ink.action : "transparent" },
+        { backgroundColor: fill },
         inactive && styles.inactive,
         pressed && styles.pressed,
       ]}

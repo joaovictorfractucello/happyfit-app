@@ -24,7 +24,11 @@ export type SecurityEvent =
   | "forbidden"
   | "account_blocked_minor"
   | "email_blocked_by_allowlist"
-  | "consent_recorded";
+  | "consent_recorded"
+  | "consent_withdrawn"
+  | "data_exported"
+  | "account_deleted"
+  | "account_delete_failure";
 
 type SecurityLogDetails = {
   userId?: string;

@@ -1,6 +1,7 @@
 import {
   changePasswordSchema,
   consentSchema,
+  deleteAccountSchema,
   profileInputSchema,
   updateNameSchema,
   updateProfileSchema,
@@ -11,12 +12,25 @@ import { parseInput } from "../../lib/validate";
 import { getAuth } from "../../middleware/authenticate";
 import type { AuthService } from "../auth/auth.service";
 import { getAccountView } from "./account-view";
+import { exportAccountData } from "./account-export";
 import * as meService from "./me.service";
 
 export function createMeController(authService: AuthService) {
   return {
     async get(request: Request, response: Response) {
       response.json(await getAccountView(getAuth(request).user.id));
+    },
+
+    async exportData(request: Request, response: Response) {
+      const { user } = getAuth(request);
+      response.json(await exportAccountData(user.id, getClientIp(request)));
+    },
+
+    async deleteAccount(request: Request, response: Response) {
+      const { user } = getAuth(request);
+      const input = parseInput(deleteAccountSchema, request.body ?? {});
+      await authService.deleteAccount(input, user, { ip: getClientIp(request) });
+      response.status(204).end();
     },
 
     async updateName(request: Request, response: Response) {
@@ -37,6 +51,12 @@ export function createMeController(authService: AuthService) {
       const { user } = getAuth(request);
       const input = parseInput(consentSchema, request.body);
       await meService.recordConsents(user.id, input, getClientIp(request));
+      response.json(await getAccountView(user.id));
+    },
+
+    async withdrawAiConsent(request: Request, response: Response) {
+      const { user } = getAuth(request);
+      await meService.withdrawAiConsent(user.id, getClientIp(request));
       response.json(await getAccountView(user.id));
     },
 

@@ -57,9 +57,7 @@ function pillarsOf(day: Day, levels?: LevelSummary): Pillar[] {
       name: "Água",
       glyph: "drop",
       color: colors.water,
-      note: `${formatLiters(day.waterMl)} de ${formatLiters(goals.waterMl)}${
-        day.creatine ? " · creatina" : ""
-      }`,
+      note: `${formatLiters(day.waterMl)} de ${formatLiters(goals.waterMl)}`,
       todayProgress: share(day.waterMl, goals.waterMl),
       pillarXp: levels?.waterXp ?? 0,
     },

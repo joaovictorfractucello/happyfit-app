@@ -6,22 +6,23 @@ Projeto de portfólio, tratado como produto real. Só para o Brasil por enquanto
 
 ## Estado atual
 
-| Etapa | O que é                                  | Situação                       |
-| ----- | ---------------------------------------- | ------------------------------ |
-| 1     | Banco, contas e API do diário            | Pronta e testada no computador |
-| 2     | App (Expo) e telas                       | Pronta e testada no celular    |
-| 3     | Foto e texto com IA                      | Programada; falta testar       |
-| 4 a 6 | Peso e gráficos, privacidade, publicação | Planejadas                     |
+| Etapa | O que é                            | Situação                       |
+| ----- | ---------------------------------- | ------------------------------ |
+| 1     | Banco, contas e API do diário      | Pronta e testada no computador |
+| 2     | App (Expo) e telas                 | Pronta e testada no celular    |
+| 3     | Foto e texto com IA                | Programada; falta testar       |
+| 4     | Privacidade e Perfil               | Programada; falta testar       |
+| 5 a 7 | Evolução, comemorações, publicação | Planejadas                     |
 
 Ainda não há app para instalar: ele roda pelo Expo Go, em desenvolvimento. Já existem as contas, as metas, o registro digitado do dia, os níveis e o perfil.
 
 ## O que o app vai fazer
 
-- Cadastro e login com e-mail e senha ou com Google.
+- Cadastro e login com e-mail e senha.
 - Registro do prato por foto ou texto, com estimativa de calorias e macros por IA.
-- Calorias, proteína, água, sono e creatina do dia, com metas calculadas a partir do corpo de cada pessoa.
+- Calorias, proteína, água e sono do dia, com metas calculadas a partir do corpo de cada pessoa.
 - Níveis por pilar (Alimentação, Sono e Água) e um pinguim-imperador que cresce com o XP. Outras espécies chegam depois do MVP.
-- Peso e abdômen com gráficos, e aviso quando a meta de calorias precisa mudar.
+- Peso, abdômen e calorias com gráficos.
 - Exportar os dados e excluir a conta.
 
 ## Como foi construído
@@ -39,7 +40,7 @@ Testes com Vitest, mais ESLint e Prettier.
 Alguns pontos de projeto:
 
 - **Contas próprias:** senha com Argon2id, sessão guardada no banco só como hash do token e e-mail de confirmação por link de uso único.
-- **Login com Google** pelo `idToken`, validado no servidor.
+- **Privacidade no app:** baixar os dados, desligar a IA e excluir a conta, com termos e política servidos pela API.
 - **Cada pessoa só vê os próprios dados:** toda consulta filtra pelo dono, e o recurso de outra pessoa responde 404.
 - **IA com cota no servidor:** a análise é reservada numa transação antes da chamada, a resposta é validada e a foto não é guardada.
 - **XP calculado do histórico,** e não guardado, para nunca ficar fora de sincronia com o que foi registrado.

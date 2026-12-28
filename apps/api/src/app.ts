@@ -5,6 +5,7 @@ import { createAnalysisRoutes } from "./features/analysis/analysis.routes";
 import { createAuthRoutes } from "./features/auth/auth.routes";
 import { createAuthService } from "./features/auth/auth.service";
 import { createDaysRoutes } from "./features/days/days.routes";
+import { createLegalRoutes } from "./features/legal/legal.routes";
 import { createLevelsRoutes } from "./features/levels/levels.routes";
 import { createMealsRoutes } from "./features/meals/meals.routes";
 import { createMeRoutes } from "./features/me/me.routes";
@@ -42,6 +43,7 @@ export function createApp(deps: Deps) {
   app.use("/meals", createMealsRoutes());
   app.use("/levels", createLevelsRoutes());
   app.use("/version", createVersionRoutes());
+  app.use(createLegalRoutes());
 
   app.use(notFoundHandler);
   app.use(errorHandler);

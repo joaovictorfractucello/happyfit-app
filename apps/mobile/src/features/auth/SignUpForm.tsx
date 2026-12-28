@@ -6,6 +6,7 @@ import { FormError } from "./AuthHeader";
 import { authApi, describeError } from "./auth-api";
 import { pendingCredentials } from "./pending-credentials";
 import { collectFieldErrors, type FieldErrors } from "./validation";
+import { LegalLinks } from "../legal/LegalLinks";
 import { Button } from "../../ui/Button";
 import { CheckRow } from "../../ui/CheckRow";
 import { Field } from "../../ui/Field";
@@ -99,6 +100,7 @@ export function SignUpForm({ onRegistered }: { onRegistered: (email: string) => 
           shakeOn={fieldErrors}
         />
         {fieldErrors.terms ? <FormError message={fieldErrors.terms} /> : null}
+        <LegalLinks />
       </View>
       <FormError message={formError} />
       <Button label="Criar conta" onPress={submit} loading={register.isPending} />

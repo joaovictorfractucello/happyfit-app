@@ -12,7 +12,11 @@ export async function readRememberedLogin(): Promise<LoginInput | null> {
 
 export async function rememberLogin(login: LoginInput, keep: boolean): Promise<void> {
   if (keep) await SecureStore.setItemAsync(REMEMBERED_LOGIN_KEY, JSON.stringify(login));
-  else await SecureStore.deleteItemAsync(REMEMBERED_LOGIN_KEY);
+  else await forgetLogin();
+}
+
+export async function forgetLogin(): Promise<void> {
+  await SecureStore.deleteItemAsync(REMEMBERED_LOGIN_KEY);
 }
 
 export async function replaceRememberedPassword(password: string): Promise<void> {

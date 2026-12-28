@@ -28,36 +28,33 @@ export default function AppLayout() {
     );
   }
 
-  if (account.data.blocked) {
-    return (
-      <View style={styles.center}>
-        <Text style={styles.message}>
-          Esta conta está bloqueada porque o HappyFit é para maiores de 18 anos.
-        </Text>
-        <Button label="Sair" variant="ghost" onPress={() => void signOut()} />
-      </View>
-    );
-  }
-
+  const { blocked } = account.data;
   const consented = hasAllConsents(account.data);
   return (
     <Stack
       screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}
     >
-      <Stack.Protected guard={!consented}>
+      <Stack.Protected guard={blocked}>
+        <Stack.Screen name="blocked" />
+      </Stack.Protected>
+      <Stack.Protected guard={!blocked && !consented}>
         <Stack.Screen name="consent" />
       </Stack.Protected>
-      <Stack.Protected guard={consented}>
+      <Stack.Protected guard={!blocked && consented}>
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="profile" />
+        <Stack.Screen name="profile/index" />
+        <Stack.Screen name="profile/goals" />
+        <Stack.Screen name="profile/account" />
+        <Stack.Screen name="profile/privacy" />
+        <Stack.Screen name="profile/lab" />
         <Stack.Screen name="day/[date]" />
         <Stack.Screen name="day/[date]/meal" />
         <Stack.Screen name="goals" options={{ animation: "fade" }} />
         <Stack.Screen name="edit-name" />
-        <Stack.Screen name="edit-goals" />
         <Stack.Screen name="change-password" />
         <Stack.Screen name="hatch" options={{ animation: "fade" }} />
       </Stack.Protected>
+      <Stack.Screen name="delete-account" />
     </Stack>
   );
 }

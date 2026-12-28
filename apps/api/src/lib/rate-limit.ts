@@ -12,7 +12,8 @@ export const rateLimitRules = {
   emailPerAddress: { limit: 3, windowMs: HOUR_MS },
   emailPerIp: { limit: 10, windowMs: HOUR_MS },
   tokenPerIp: { limit: 10, windowMs: 15 * MINUTE_MS },
-  passwordChangePerUser: { limit: 5, windowMs: 15 * MINUTE_MS },
+  passwordCheckPerUser: { limit: 5, windowMs: 15 * MINUTE_MS },
+  exportPerUser: { limit: 5, windowMs: 15 * MINUTE_MS },
   analysisPerUser: { limit: 10, windowMs: 15 * MINUTE_MS },
   writePerUser: { limit: 60, windowMs: 15 * MINUTE_MS },
 } as const;

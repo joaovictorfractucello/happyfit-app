@@ -7,12 +7,14 @@ Só para o Brasil por enquanto. Aberto a outras pessoas, instalado por APK (sem 
 
 ## 1. O que entra no MVP
 
-- Cadastro e login com e-mail e senha, com Google ou com GitHub.
+- Cadastro e login com e-mail e senha.
 - Registro do prato por foto ou texto, com estimativa da IA.
-- Calorias, macros, água, creatina e sono do dia.
+- Calorias, macros, água e sono do dia.
 - Níveis e um pinguim que evolui.
-- Peso, abdômen e calorias com gráficos, e aviso de peso.
+- Peso, abdômen e calorias com gráficos.
 - Termos, política de privacidade, exportar dados e excluir conta.
+
+**Saíram do MVP em 28/12, para lançar antes:** login com Google e GitHub, aviso de peso e creatina (seção 12).
 
 **Depois:** ver a seção 12. **Fora do escopo:** iPhone e login com Apple. O app é só para Android.
 
@@ -22,11 +24,11 @@ Só para o Brasil por enquanto. Aberto a outras pessoas, instalado por APK (sem 
 
 | Tela | O que tem |
 |---|---|
-| Boas-vindas | Ilustração do mar antártico; logo; "Continuar com Google", "Continuar com GitHub" e "Continuar com e-mail"; selo "Último usado" (o celular guarda só qual forma foi usada); política e termos |
+| Boas-vindas | Ilustração do mar antártico; logo; "Continuar com e-mail"; política e termos |
 | Entrar | E-mail e senha, "lembrar de mim", "criar conta", "esqueci a senha" |
 | Criar conta | Só nome, e-mail e senha; caixinhas "tenho 18 anos ou mais" e aceite dos termos e da política |
 | Confirmar e-mail | Aviso para abrir o link; reenviar |
-| Primeiro acesso | Consentimento de dados de saúde (separado); quem entrou com Google ou GitHub marca aqui os 18 anos e os termos |
+| Primeiro acesso | Consentimento de dados de saúde (separado); quem não aceita pode sair ou excluir a conta |
 | Minhas metas (pode pular) | Nascimento, sexo, altura, peso, atividade e objetivo; mostra as metas calculadas para conferir. Uma pergunta por tela, com barra de progresso, um imperador adulto guiando com balões de fala (decidido em 26/12; era o filhote, que agora só aparece ao chocar o ovo), uma pausa de incentivo no meio e, no final, uma tela só de comemoração seguida das metas prontas em cartões. Depois fica no Perfil |
 
 Sem confirmar o e-mail e sem o consentimento, o app não abre. As metas podem ser preenchidas depois.
@@ -37,10 +39,10 @@ Sem confirmar o e-mail e sem o consentimento, o app não abre. As metas podem se
 |---|---|
 | **Início** | Cabeçalho com avatar, sequência, moedas, data e saudação; anel de nível com pinguim e estágio; calorias em número grande com barra; os três pilares; macros; refeições do dia; só mostra, sem anotar água, creatina ou sono |
 | **Treino** | "Em breve" (seção 12) |
-| **Registrar** (botão do meio) | Uma pílula no topo, "Prato \| Água \| Sono", com ícones e o destaque deslizando. Em Prato, câmera ao vivo em tela cheia, com só três botões: Galeria, foto e Escrever; as análises restantes aparecem quando faltam 3 ou menos. **Escrever** abre uma gaveta com um campo, "O que você comeu?", "Calcular calorias" e o link "**Repetir** um prato", que abre a lista. A pessoa não digita calorias nem macros: a IA estima. A exceção é o link "Tenho o rótulo", para quem tem a embalagem, não aceita a IA ou ficou sem análises (decidido em 27/12). Prévia da foto com um campo opcional; espera com uma varredura de luz sobre a foto; conferir antes de salvar, com as calorias sobre a foto e uma lista resumida em que se ajustam só os gramas, com − e +. "Adicionar item" abre a mesma gaveta e gasta uma análise. Em Água, só uma gota gigante com o número dentro, que enche conforme a pessoa bebe; bolhas sobem dentro dela; ao bater a meta, a gota estoura, o mar sobe sob a aurora, o pinguim salta e cai na boia, e aparecem "Meta batida!", os +20 XP e o nível da Água; botões +250 ml, +500 ml e −250 ml, sem creatina nessa tela (o novo lugar dela está a definir). Em Sono (decidido em 27/12), um relógio de 24 h com um botão para a hora de deitar e outro para a de acordar, de 15 em 15 min, o total no meio, dois cartões com − e + e "Registrar noite"; abre com os horários da última noite anotada. Com 7 h ou mais, o céu fica roxo e o pinguim desce dormindo na meia-lua e solta um Zzz de vez em quando, com "Noite completa!", os +20 XP, o nível do Sono e o botão "Ajustar horários" |
-| **Evolução** (aba, com cadeado) | Histórico por semana, com a tela de cada dia; gráfico de peso e de abdômen; gráfico das calorias dos últimos 7 dias; medir e salvar; aviso de peso |
+| **Registrar** (botão do meio) | Uma pílula no topo, "Prato \| Água \| Sono", com ícones e o destaque deslizando. Em Prato, câmera ao vivo em tela cheia, com só três botões: Galeria, foto e Escrever; as análises restantes aparecem quando faltam 3 ou menos. **Escrever** abre uma gaveta com um campo, "O que você comeu?", "Calcular calorias" e o link "**Repetir** um prato", que abre a lista. A pessoa não digita calorias nem macros: a IA estima. A exceção é o link "Tenho o rótulo", para quem tem a embalagem, não aceita a IA ou ficou sem análises (decidido em 27/12). Prévia da foto com um campo opcional; espera com uma varredura de luz sobre a foto; conferir antes de salvar, com as calorias sobre a foto e uma lista resumida em que se ajustam só os gramas, com − e +. "Adicionar item" abre a mesma gaveta e gasta uma análise. Em Água, só uma gota gigante com o número dentro, que enche conforme a pessoa bebe; bolhas sobem dentro dela; ao bater a meta, a gota estoura, o mar sobe sob a aurora, o pinguim salta e cai na boia, e aparecem "Meta batida!", os +20 XP e o nível da Água; botões +250 ml, +500 ml e −250 ml. Em Sono (decidido em 27/12), um relógio de 24 h com um botão para a hora de deitar e outro para a de acordar, de 15 em 15 min, o total no meio, dois cartões com − e + e "Registrar noite"; abre com os horários da última noite anotada. Com 7 h ou mais, o céu fica roxo e o pinguim desce dormindo na meia-lua e solta um Zzz de vez em quando, com "Noite completa!", os +20 XP, o nível do Sono e o botão "Ajustar horários" |
+| **Evolução** (aba, com cadeado até ficar pronta) | Decidido em 28/12. "Sua semana": setas para trocar de semana, quantos dias ficaram na meta com o pinguim adulto e 7 barras de calorias com a linha da meta (barra viva = dentro de 10%; apagada = fora); tocar em uma barra abre aquele dia. Embaixo, Peso e Abdômen com uma linha pequena e "Medir hoje". Tocar em Peso ou Abdômen abre a tela com o número gigante, quanto mudou, o período (Mês, 3 meses, Tudo) e a linha |
 | **Coleção** (aba, com cadeado) | "Em breve": ovos, baús e espécies (seção 12) |
-| **Perfil** (avatar no Início) | Meus dados, trocar nome e senha, metas, recalcular, exportar dados, sair, excluir conta, termos e política |
+| **Perfil** (avatar no Início) | Decidido em 28/12. Paisagem do Início no topo, avatar redondo, nome e "Nível N" (sem o estágio, que é do pinguim, não da pessoa); três linhas que abrem subpáginas: Minhas metas (lista limpa, um valor por linha; tocar edita só aquela meta em uma gaveta; embaixo, recalcular pelo corpo), Conta (nome e senha) e Privacidade (baixar dados, desligar a IA, política, termos e excluir conta, que também retira a permissão de saúde); Sair e versão no rodapé. Conta bloqueada só baixa os dados, exclui a conta ou sai |
 
 **Repetir um prato** (decidido em 26/12): mostra os pratos mais comidos nos últimos 30 dias; no empate, o mais recente primeiro. É o mesmo prato quando os nomes dos alimentos são os mesmos, sem contar maiúsculas nem ordem, e valem os gramas da última vez. O toque abre a tela de conferir já preenchida: não gasta análise da IA e nada é salvo sem confirmar.
 
@@ -81,14 +83,6 @@ Quem pular usa metas genéricas (2000 kcal, 100 g de proteína, 250 g de carboid
 
 É um ponto de partida e não substitui nutricionista; o app diz isso na tela.
 
-**Aviso de peso** (depois de 3 semanas de medidas; só muda a meta se a pessoa confirmar)
-
-| Objetivo | Sugere +150 kcal | Sugere −150 kcal |
-|---|---|---|
-| Ganhar massa | peso parado | mais de 1,2 kg por mês ou abdômen +3 cm |
-| Perder gordura | caindo mais de 3 kg por mês | peso parado |
-| Manter | caindo mais de 1 kg por mês | subindo mais de 1 kg por mês |
-
 ## 5. Níveis e pinguim
 
 **Pilares:** Alimentação, Sono e Água (decidido em 18/12; o **Treino** entra como 4º pilar depois do MVP). Cada pilar tem seu nível e seu anel, usando a mesma curva da conta, e o nível da conta soma o XP de todos. Sono e Água são independentes: um não depende do outro. Cada meta vale 20 XP, para os níveis subirem rápido no começo (o primeiro dia perfeito já leva o pinguim ao nível 2) e desacelerarem sozinhos, porque cada nível custa mais que o anterior.
@@ -101,7 +95,7 @@ Quem pular usa metas genéricas (2000 kcal, 100 g de proteína, 250 g de carboid
 | Água batida | 20 | Água |
 
 - Água: botões +250 ml, +500 ml e −250 ml. Toques seguidos viram uma gravação só. Os 20 XP contam uma vez por dia; se a água ficar abaixo da meta, eles saem (e o nível pode descer, sem repetir a comemoração ao voltar).
-- A creatina é só anotada, junto da Água: não vale XP por enquanto (a rever depois).
+- A creatina saiu do app em 28/12 (seção 12). O campo continua no banco e na API, sem perder o que já foi anotado.
 - Máximo de 80 XP por dia. Passar da meta não dá XP. Se a meta do dia for desfeita, o XP sai.
 - Passar de 10% acima da meta de calorias tira os 20 XP das calorias, de propósito (confirmado em 28/12): quem quer perder peso e come mais do que o previsto está se prejudicando. Os 20 XP da proteína ficam.
 - **Vitória da Alimentação** (decidido em 28/12; ainda não programada): como a da Água e a do Sono, uma vez por dia, quando as duas metas de Alimentação são batidas ao salvar um prato. Se depois o XP sair, não há tela de perda.
@@ -151,6 +145,7 @@ Base: o repositório `daily-coffee-store` (`auth.service.ts`, `session.service.t
 - **Google:** login nativo do Android. A API verifica assinatura, emissor, público (`aud`), validade e `email_verified` do token.
   - Conta existente **com e-mail confirmado**: o Google é ligado a ela.
   - Conta existente **sem confirmação**: fica com quem entrou pelo Google e a senha cadastrada é apagada (senão quem cadastrou o e-mail de outra pessoa entraria na conta dela).
+- **Login com Google e GitHub adiado** (28/12): os botões saíram do app. A rota do Google fica na API, recusando tudo enquanto `GOOGLE_CLIENT_IDS` estiver vazio; a do GitHub não foi feita. As regras abaixo e acima valem para quando voltarem.
 - **GitHub** (decidido em 21/12; ADR 010): OAuth com `state` e PKCE; o app recebe o código e a API faz a troca com o segredo, que nunca vai no APK. Só vale o e-mail principal e confirmado do GitHub. Ligação de contas igual à do Google.
 - **Uma conta por pessoa:** cada conta Google ou GitHub liga a uma só conta do app. No Gmail (`gmail.com` e `googlemail.com`), a API ignora pontos e `+...` antes de comparar, no cadastro, no login e no Google. Outros provedores não mudam.
 - **IA só com e-mail confirmado** (o do Google já vem confirmado).
@@ -175,7 +170,8 @@ Base: o repositório `daily-coffee-store` (`auth.service.ts`, `session.service.t
 | Cadastro | 5 por IP por hora |
 | E-mails (confirmação, recuperação) | 3 por endereço e 10 por IP por hora |
 | Usar link do e-mail | 10 por IP a cada 15 min |
-| Troca de senha | 5 por usuário a cada 15 min |
+| Troca de senha e exclusão da conta (somadas) | 5 por usuário a cada 15 min |
+| Baixar meus dados | 5 por usuário a cada 15 min |
 | Análise por IA | 10 por usuário a cada 15 min, além da cota do dia |
 | Qualquer escrita de dados | 60 por usuário a cada 15 min |
 
@@ -191,16 +187,16 @@ Base: o repositório `daily-coffee-store` (`auth.service.ts`, `session.service.t
 | IP e id do usuário nos registros de segurança | impedir ataque |
 
 - Dado de saúde é sensível: consentimento próprio, com destaque. Sem ele a API não grava esses dados.
-- **IA com aceite próprio** (decidido em 25/12): pedido na primeira análise e gravado pela API, que recusa a análise sem ele. Quem não aceita usa o app inteiro digitando. Retirar o aceite pelo Perfil entra na etapa 5.
+- **IA com aceite próprio** (decidido em 25/12): pedido na primeira análise e gravado pela API, que recusa a análise sem ele. Quem não aceita usa o app inteiro digitando. Dá para retirar no Perfil, em Privacidade; a API volta a recusar a análise até novo aceite.
 - O aviso da IA e os termos dizem que, no nível gratuito, o Google **pode usar fotos e textos para melhorar os produtos dele, e pessoas podem lê-los**. Pedem para não fotografar rosto nem documentos.
-- **Excluir conta:** pede confirmação e apaga na hora tudo daquele usuário no banco e o login no celular. Não dá para apagar o que já foi ao Gemini, e as cópias de segurança do banco expiram sozinhas.
-- **Exportar:** baixa um arquivo JSON com todos os dados da pessoa.
-- **Revogar o consentimento de saúde** (Perfil): explica que o app não funciona sem ele e leva à exclusão da conta.
+- **Excluir conta:** pede a senha e apaga na hora tudo daquele usuário no banco e o login no celular. Não dá para apagar o que já foi ao Gemini, e as cópias de segurança do banco expiram sozinhas.
+- **Exportar:** baixa um arquivo JSON com todos os dados da pessoa, na pasta que ela escolher. Não leva senha, sessão nem campos internos.
+- **Revogar o consentimento de saúde** (Perfil): é o mesmo que excluir a conta, porque o app não funciona sem ele. Há uma linha só no Perfil, "Excluir conta", que diz isso (28/12).
 - **Transferência internacional:** a política avisa que fotos e textos vão para servidores do Google fora do Brasil, e onde ficam o banco e a API.
 - **Idade mínima:** 18 anos, declarada numa caixinha (exigência dos termos da API do Gemini). A API grava o aceite. Se a data de nascimento indicar menos de 18, a conta é **bloqueada**: a data não é guardada, o app não abre e resta excluir a conta ou exportar os dados. Voltar e mudar a data não desbloqueia.
 - **Responsável pelos dados (controlador):** o dono do projeto, como pessoa física, identificado na política pelo nome.
 - **Só Brasil:** os termos dizem isso. Os termos do Gemini não permitem o nível gratuito para quem está na União Europeia, Suíça ou Reino Unido. Sem bloqueio por país na API (decisão do dono).
-- Termos e política são páginas públicas servidas pela API, com um e-mail de contato.
+- Termos e política são páginas públicas servidas pela API (`GET /terms` e `GET /privacy`), então o texto muda sem APK novo. O nome e o e-mail de contato vêm de variáveis de ambiente, não do código, porque o repositório é público; a produção não sobe sem eles.
 - A API também serve a página onde o link do e-mail confirma a conta ou troca a senha.
 
 ## 8. Tecnologia
@@ -268,11 +264,12 @@ Tudo em JSON. As rotas de `/auth` são abertas (menos sair); as outras exigem se
 | `POST /auth/forgot-password` | pede o link para trocar a senha |
 | `GET` e `POST /auth/verify-email` · `/auth/reset-password` | páginas HTML abertas pelo link do e-mail (o `GET` mostra o botão; o `POST` gasta o token) |
 | `POST /auth/logout` | encerra a sessão |
-| `POST /me/consents` | registra o consentimento |
+| `POST /me/consents` · `DELETE /me/consents/ai` | registra os consentimentos; retira o da IA |
 | `GET /me` · `PATCH /me/profile` | lê e altera dados e metas |
 | `POST /me/profile/suggest` | calcula metas sem gravar |
 | `PATCH /me` · `POST /me/password` | troca nome ou senha |
-| `GET /me/export` · `DELETE /me` | exporta e exclui |
+| `GET /me/export` · `DELETE /me` | exporta e exclui (com a senha); abertas também para conta bloqueada |
+| `GET /terms` · `GET /privacy` | páginas HTML públicas |
 | `GET /days/:date` · `PATCH /days/:date` | o dia; água, creatina e sono (hora de deitar e de acordar) |
 | `GET /days?from&to` | resumo dos dias anotados no período (histórico e gráfico) |
 | `POST /meals` · `PATCH` e `DELETE /meals/:id` | refeições |
@@ -308,12 +305,11 @@ Tudo em JSON. As rotas de `/auth` são abertas (menos sair); as outras exigem se
 
 ## 11. Pronto quando
 
-- [ ] Crio conta, confirmo o e-mail e entro; também entro com Google e com GitHub.
+- [ ] Crio conta, confirmo o e-mail e entro.
 - [ ] Recupero a senha pelo link.
 - [ ] Depois de 5 senhas erradas, o app manda esperar.
 - [ ] Um usuário não consegue ler nem mudar dado de outro.
 - [ ] Trocar a senha me desconecta dos outros celulares.
-- [ ] Quem cadastrou meu e-mail sem confirmar não entra na minha conta depois que eu entro com Google.
 - [ ] Sem consentimento de saúde, nada de saúde é gravado.
 - [ ] Crio a conta sem informar peso nem altura; preencho as metas na hora ou depois e confiro antes de salvar.
 - [ ] Sem marcar os 18 anos, não entro. Com data de nascimento de menor, a conta é bloqueada.
@@ -321,13 +317,14 @@ Tudo em JSON. As rotas de `/auth` são abertas (menos sair); as outras exigem se
 - [ ] Troco nome e senha no Perfil.
 - [ ] Fotografo o prato, corrijo e salvo; calorias, área e anel atualizam.
 - [ ] Se a IA falhar ou bater o limite, digito os valores. Sem câmera, uso galeria ou texto.
-- [ ] Água, creatina e sono continuam lá ao reabrir.
+- [ ] Água e sono continuam lá ao reabrir.
 - [ ] Salvo peso e abdômen e vejo o gráfico.
 - [ ] Ao subir de nível, vejo a comemoração uma vez.
+- [ ] Desligo a IA no Perfil e a análise é recusada até eu aceitar de novo.
 - [ ] Exporto meus dados e excluo a conta, e nada meu fica no banco.
 - [ ] Sem internet aparece um aviso, não uma tela vazia.
 
-**Ordem de construção:** 1. banco, contas e API · 2. telas com registro digitado · 3. câmera e IA · 4. gráficos · 5. privacidade, exportar e excluir · 6. APK.
+**Ordem de construção:** 1. banco, contas e API · 2. telas com registro digitado · 3. câmera e IA · 4. conta, privacidade e Perfil · 5. Evolução · 6. comemorações · 7. produção e APK. (Ordem mudada em 28/12: privacidade antes dos gráficos.)
 
 **Meus dados do artifact:** importados uma vez por um script no PC, só na minha conta, validados antes de gravar.
 
@@ -335,9 +332,20 @@ Tudo em JSON. As rotas de `/auth` são abertas (menos sair); as outras exigem se
 
 ## 12. Depois do MVP
 
+- **Login com Google e GitHub** (adiado em 28/12): regras na seção 6 e nas ADRs 009 e 010.
+- **Creatina** (saiu em 28/12): onde anotar e se vale XP, a decidir.
+- **Títulos do jogador** (ideia de 28/12): um título próprio da pessoa no Perfil, separado do estágio do pinguim.
+- **Aviso de peso** (adiado em 28/12; depois de 3 semanas de medidas; só muda a meta se a pessoa confirmar). Até lá, as metas só mudam se a pessoa recalcular ou editar.
+
+  | Objetivo | Sugere +150 kcal | Sugere −150 kcal |
+  |---|---|---|
+  | Ganhar massa | peso parado | mais de 1,2 kg por mês ou abdômen +3 cm |
+  | Perder gordura | caindo mais de 3 kg por mês | peso parado |
+  | Manter | caindo mais de 1 kg por mês | subindo mais de 1 kg por mês |
+
 - **Treino:** plano (exercícios, séries, repetições, carga), sessão do dia, modo treino com descanso de 90 s; só conta com 100% das séries. Volta como 4º pilar (20 XP, mais 5 por recorde, 1 por dia). Base: `HappyFit/backend/prisma/schema.prisma`, `docs/screens/MODO_TREINO.md` e os 25 exercícios do seed. **A decidir:** troca de exercício por dor ou aparelho quebrado.
 - **Cardápio com IA:** sugestão do dia, trocar refeição, "comi isto"; respeita alimentos que a pessoa não come.
-- **Notificações:** água, creatina e refeições.
+- **Notificações:** água e refeições.
 - **Check-in diário** (decidido em 18/12): abrir o app em dias seguidos dá recompensa; faltar um dia zera a sequência. Os prêmios crescem com os dias seguidos e podem ser XP, moedas do jogo futuro, **ovos** ou **baús** (veja "Ovos de pinguim" e "Baús" abaixo), e outras coisinhas, a definir. Regras já decididas para não fugir do resto do app:
   - O dia é o de `America/Sao_Paulo`, contado **pela API**, nunca pelo relógio do celular (senão basta mudar a hora para ganhar). Um check-in por pessoa por dia; repetir não dá nada.
   - Entra no que já existe: XP e nível saem do histórico, então o XP do check-in também sai dos registros de check-in, sem campo gravado. Moedas viram um **extrato** (cada ganho é uma linha), não um saldo solto, e só começam a existir quando o jogo existir; até lá o check-in só registra o prêmio.
@@ -385,7 +393,7 @@ Tudo em JSON. As rotas de `/auth` são abertas (menos sair); as outras exigem se
 
 ## 13. Decisões em aberto
 
-1. **Contato da política:** qual e-mail aparece na política (etapa 5). O remetente está resolvido: um Gmail próprio do app (decidido em 17/12).
+1. **Contato da política:** qual nome e e-mail aparecem na política e nos termos. O remetente está resolvido: um Gmail próprio do app (decidido em 17/12).
 2. **Região dos servidores:** o Neon foi criado em Virgínia (EUA, `us-east-1`); a API na Vercel fica na mesma região.
 3. **Identificador do app** (nome neutro, a escolher): antes de configurar o login do Google.
 4. **CI/CD:** o que o GitHub roda e como a API e o app são publicados.

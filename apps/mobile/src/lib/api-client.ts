@@ -78,5 +78,5 @@ export const api = {
   post: <T>(path: string, body?: unknown, timeoutMs?: number) =>
     apiRequest<T>("POST", path, body ?? {}, timeoutMs),
   patch: <T>(path: string, body: unknown) => apiRequest<T>("PATCH", path, body),
-  delete: <T>(path: string) => apiRequest<T>("DELETE", path),
+  delete: <T>(path: string, body?: unknown) => apiRequest<T>("DELETE", path, body),
 };

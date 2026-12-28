@@ -27,10 +27,5 @@ export function useRoutineActions(day: Day, onChange: (changes: DayChanges) => v
     onChange({ sleepHours });
   }
 
-  function toggleCreatine() {
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    onChange({ creatine: !day.creatine });
-  }
-
-  return { addWater, changeSleep, toggleCreatine };
+  return { addWater, changeSleep };
 }

@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { canonicalEmail } from "@happyfit/shared";
 
+const PLACEHOLDER_CONTACT = { name: "(nome do responsável)", email: "contato@example.com" };
+
 const splitList = (value: string | undefined) =>
   (value ?? "")
     .split(",")
@@ -25,6 +27,8 @@ const rawSchema = z.object({
   AI_LIMIT_PRO: dailyLimit(10),
   AI_LIMIT_ADMIN: dailyLimit(20),
   AI_LIMIT_GLOBAL: dailyLimit(400),
+  PRIVACY_CONTACT_NAME: z.string().trim().min(1).optional(),
+  PRIVACY_CONTACT_EMAIL: z.email().optional(),
   APP_LATEST_VERSION: z.string().min(1).default("0.1.0"),
   APP_MIN_VERSION: z.string().min(1).default("0.1.0"),
 });
@@ -60,6 +64,14 @@ export function parseEnv(source: NodeJS.ProcessEnv) {
     missing.push("EMAIL_DEV_ALLOWLIST");
   }
 
+  const privacyContact =
+    raw.PRIVACY_CONTACT_NAME && raw.PRIVACY_CONTACT_EMAIL
+      ? { name: raw.PRIVACY_CONTACT_NAME, email: raw.PRIVACY_CONTACT_EMAIL }
+      : undefined;
+  if (raw.APP_ENV === "production" && !privacyContact) {
+    missing.push("PRIVACY_CONTACT_NAME", "PRIVACY_CONTACT_EMAIL");
+  }
+
   if (missing.length > 0) {
     throw new Error(`Variáveis de ambiente ausentes: ${missing.join(", ")}`);
   }
@@ -76,6 +88,7 @@ export function parseEnv(source: NodeJS.ProcessEnv) {
     geminiApiKey: raw.GEMINI_API_KEY,
     aiDailyLimits: { user: raw.AI_LIMIT_USER, pro: raw.AI_LIMIT_PRO, admin: raw.AI_LIMIT_ADMIN },
     aiGlobalDailyLimit: raw.AI_LIMIT_GLOBAL,
+    privacyContact: privacyContact ?? PLACEHOLDER_CONTACT,
     appLatestVersion: raw.APP_LATEST_VERSION,
     appMinVersion: raw.APP_MIN_VERSION,
   };

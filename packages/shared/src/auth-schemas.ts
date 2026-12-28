@@ -56,11 +56,14 @@ export const changePasswordSchema = z.strictObject({
   newPassword: newPasswordField,
 });
 
+export const deleteAccountSchema = z.strictObject({ password: currentPasswordField.optional() });
+
 export const googleLoginSchema = z.strictObject({ idToken: z.string().min(1).max(4096) });
 
 export const updateNameSchema = z.strictObject({ name: nameField });
 
 export type RegisterInput = z.infer<typeof registerSchema>;
+export type DeleteAccountInput = z.infer<typeof deleteAccountSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;

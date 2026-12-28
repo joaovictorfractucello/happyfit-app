@@ -26,7 +26,7 @@ type WaterRoutineCardProps = {
 
 export function WaterRoutineCard({ day, onChange, saveFailed }: WaterRoutineCardProps) {
   const waterGoal = day.goals.waterMl;
-  const { addWater, changeSleep, toggleCreatine } = useRoutineActions(day, onChange);
+  const { addWater, changeSleep } = useRoutineActions(day, onChange);
 
   return (
     <View style={styles.card}>
@@ -42,7 +42,7 @@ export function WaterRoutineCard({ day, onChange, saveFailed }: WaterRoutineCard
 
       <View style={styles.titleRow}>
         <Glyph name="drop" color={colors.water} size={24} />
-        <Text style={styles.title}>Água e rotina</Text>
+        <Text style={styles.title}>Água e sono</Text>
       </View>
 
       <View style={styles.water}>
@@ -77,18 +77,6 @@ export function WaterRoutineCard({ day, onChange, saveFailed }: WaterRoutineCard
           />
         </View>
       </View>
-
-      <Pressable
-        accessibilityRole="checkbox"
-        accessibilityState={{ checked: day.creatine }}
-        onPress={toggleCreatine}
-        style={({ pressed }) => [styles.line, pressed && styles.pressed]}
-      >
-        <View style={[styles.checkbox, day.creatine && styles.checkboxOn]}>
-          {day.creatine ? <Glyph name="check" color={colors.onBrand} size={16} /> : null}
-        </View>
-        <Text style={styles.lineText}>Tomei a creatina (3 a 5 g)</Text>
-      </Pressable>
 
       <View style={styles.line}>
         <Glyph name="moon" color={colors.sleep} size={22} />
@@ -263,16 +251,6 @@ const styles = StyleSheet.create({
     borderTopColor: colors.line,
   },
   lineText: { flex: 1, fontFamily: fonts.semiBold, fontSize: 15, color: colors.text },
-  checkbox: {
-    width: 24,
-    height: 24,
-    borderRadius: 7,
-    borderWidth: 2,
-    borderColor: colors.textMuted,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  checkboxOn: { backgroundColor: colors.brand, borderColor: colors.brand },
   round: {
     width: 40,
     height: 40,

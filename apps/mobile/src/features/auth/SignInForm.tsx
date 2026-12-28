@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { FormError } from "./AuthHeader";
 import { authApi, describeError, isEmailNotVerified } from "./auth-api";
-import { rememberSignIn } from "./last-sign-in";
 import { readRememberedLogin, rememberLogin } from "./remembered-login";
 import { useSession } from "./session";
 import { pendingCredentials } from "./pending-credentials";
@@ -39,7 +38,6 @@ export function SignInForm({ onForgotPassword, onEmailNotVerified }: SignInFormP
   const login = useMutation({
     mutationFn: authApi.login,
     onSuccess: async ({ token }, variables) => {
-      await rememberSignIn("email");
       await signIn(token, keepSignedIn);
       await rememberLogin(variables, keepSignedIn);
     },

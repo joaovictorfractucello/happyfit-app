@@ -8,7 +8,6 @@ import { pendingCredentials } from "./pending-credentials";
 import { rememberLogin } from "./remembered-login";
 import { useSession } from "./session";
 import { Button } from "../../ui/Button";
-import { rememberSignIn } from "./last-sign-in";
 import { TextLink } from "../../ui/TextLink";
 import { useInk } from "../../ui/ink";
 import { fonts, spacing } from "../../ui/theme";
@@ -42,7 +41,6 @@ export function CheckEmailForm({ email, onBack }: { email: string; onBack: () =>
     try {
       const { token } = await authApi.login(waiting.credentials);
       pendingCredentials.clear();
-      await rememberSignIn("email");
       await signIn(token, waiting.keepSignedIn);
       await rememberLogin(waiting.credentials, waiting.keepSignedIn);
     } catch (error) {

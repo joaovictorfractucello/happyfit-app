@@ -56,6 +56,11 @@ export async function recordConsents(userId: string, input: ConsentInput, ip: st
   logSecurityEvent("consent_recorded", { userId, ip });
 }
 
+export async function withdrawAiConsent(userId: string, ip: string) {
+  await prisma.consent.deleteMany({ where: { userId, type: "AI" } });
+  logSecurityEvent("consent_withdrawn", { userId, ip });
+}
+
 export async function suggestGoals(user: User, input: ProfileInput, ip: string, now = new Date()) {
   const { birthDate, ...body } = input;
   const age = await assertAdultAndValid(user, birthDate, ip, now);

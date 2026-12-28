@@ -4,6 +4,7 @@ import {
   canonicalEmail,
   normalizeEmail,
   type ChangePasswordInput,
+  type DeleteAccountInput,
   type LoginInput,
   type RegisterInput,
   type ResetPasswordInput,
@@ -329,7 +330,7 @@ export function createAuthService({
       { ip }: RequestOrigin,
       now = new Date(),
     ) {
-      await consumeRateLimit("passwordChangePerUser", user.id, now);
+      await consumeRateLimit("passwordCheckPerUser", user.id, now);
       if (!user.passwordHash) throw new PasswordNotSetError();
 
       if (!(await verifyPassword(user.passwordHash, currentPassword))) {
@@ -350,6 +351,25 @@ export function createAuthService({
       } catch (error) {
         console.error("password_changed_email_failed", (error as Error).name);
       }
+    },
+
+    async deleteAccount(
+      { password }: DeleteAccountInput,
+      user: User,
+      { ip }: RequestOrigin,
+      now = new Date(),
+    ) {
+      await consumeRateLimit("passwordCheckPerUser", user.id, now);
+      const confirmed =
+        !user.passwordHash ||
+        (password !== undefined && (await verifyPassword(user.passwordHash, password)));
+      if (!confirmed) {
+        logSecurityEvent("account_delete_failure", { userId: user.id, ip });
+        throw new InvalidCurrentPasswordError();
+      }
+
+      await prisma.user.delete({ where: { id: user.id } });
+      logSecurityEvent("account_deleted", { userId: user.id, ip });
     },
 
     async logout(token: string, { ip }: RequestOrigin) {

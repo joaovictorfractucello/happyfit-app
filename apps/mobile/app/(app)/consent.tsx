@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { AuthHeader, FormError } from "../../src/features/auth/AuthHeader";
 import { accountQueryKey, type Account } from "../../src/features/auth/account";
@@ -11,6 +12,7 @@ import { Screen } from "../../src/ui/Screen";
 import { TextLink } from "../../src/ui/TextLink";
 
 export default function ConsentScreen() {
+  const router = useRouter();
   const queryClient = useQueryClient();
   const { signOut } = useSession();
   const [accepted, setAccepted] = useState(false);
@@ -41,6 +43,7 @@ export default function ConsentScreen() {
         loading={record.isPending}
       />
       <TextLink label="Sair" onPress={() => void signOut()} />
+      <TextLink label="Excluir minha conta" onPress={() => router.push("/delete-account")} />
     </Screen>
   );
 }

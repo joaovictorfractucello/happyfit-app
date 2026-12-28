@@ -8,6 +8,11 @@ const deployed = {
   GMAIL_APP_PASSWORD: "example",
 } as const;
 
+const contact = {
+  PRIVACY_CONTACT_NAME: "Pessoa Exemplo",
+  PRIVACY_CONTACT_EMAIL: "privacy@example.com",
+};
+
 describe("parseEnv", () => {
   it("treats a deploy as development unless APP_ENV says production", () => {
     expect(() => parseEnv(deployed)).toThrow("EMAIL_DEV_ALLOWLIST");
@@ -17,6 +22,10 @@ describe("parseEnv", () => {
   });
 
   it("drops the allowlist requirement only in production", () => {
-    expect(parseEnv({ ...deployed, APP_ENV: "production" }).appEnv).toBe("production");
+    expect(parseEnv({ ...deployed, ...contact, APP_ENV: "production" }).appEnv).toBe("production");
+  });
+
+  it("refuses production without the contact shown in the privacy policy", () => {
+    expect(() => parseEnv({ ...deployed, APP_ENV: "production" })).toThrow("PRIVACY_CONTACT_EMAIL");
   });
 });

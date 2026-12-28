@@ -157,6 +157,20 @@ describe("analysis", () => {
     expect(otherQuota.body).toEqual({ limit, remaining: limit });
   });
 
+  it("refuses the analysis again after the AI consent is withdrawn", async () => {
+    const user = await createAiUser("a@example.com");
+    const other = await createAiUser("b@example.com");
+
+    const withdrawn = await request(app)
+      .delete("/me/consents/ai")
+      .set("Authorization", user.auth)
+      .expect(200);
+
+    expect(withdrawn.body.consents.sort()).toEqual(["AGE18", "HEALTH", "TERMS"]);
+    expect((await analyze(user.auth)).body.error.details.missing).toEqual(["AI"]);
+    expect((await analyze(other.auth)).status).toBe(200);
+  });
+
   it("gives the analysis back when the AI fails", async () => {
     const user = await createAiUser("a@example.com");
     estimator.failure = new AiUnavailableError("timeout");
