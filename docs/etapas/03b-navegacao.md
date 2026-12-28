@@ -12,7 +12,7 @@
 | Cabeçalho | só no Início: avatar à esquerda; à direita, sequência e moedas em pills com espaço para o valor; data e saudação embaixo |
 | Perfil | abre pelo avatar; o nível fica só no anel |
 | Avatar | retrato do imperador para todos, por enquanto; o pacote para escolher fica para depois do MVP |
-| Início | só métricas; água, sono e creatina são anotados no Registrar, na chave "Prato \| Água e sono" |
+| Início | só métricas; água, sono e creatina são anotados no Registrar, na chave "Prato \| Água \| Sono" |
 | "Em breve" | Evolução, Coleção e Treino com cadeado; sequência e moedas mostram 0 e abrem a gaveta "Em breve" |
 | Arrastar entre abas | arrastar para o lado troca de aba, com elástico nas pontas (27/12); travado quando a barra está escondida. O gesto é do nosso código (`ui/SwipePager.tsx`, ligado em `metro.config.js`) porque o paginador nativo trocava de aba em gesto vertical; voltar ao nativo quando o Expo trouxer o `react-native-pager-view` 10 |
 | Setas de dia | saem do Início e do Registrar |

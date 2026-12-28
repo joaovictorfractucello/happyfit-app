@@ -37,7 +37,7 @@ Sem confirmar o e-mail e sem o consentimento, o app não abre. As metas podem se
 |---|---|
 | **Início** | Cabeçalho com avatar, sequência, moedas, data e saudação; anel de nível com pinguim e estágio; calorias em número grande com barra; os três pilares; macros; refeições do dia; só mostra, sem anotar água, creatina ou sono |
 | **Treino** | "Em breve" (seção 12) |
-| **Registrar** (botão do meio) | Uma pílula no topo, "Prato \| Água", com ícones e o destaque deslizando. Em Prato, câmera ao vivo em tela cheia, com só três botões: Galeria, foto e Escrever; as análises restantes aparecem quando faltam 3 ou menos. **Escrever** abre uma gaveta com um campo, "O que você comeu?", "Calcular calorias" e o link "**Repetir** um prato", que abre a lista. A pessoa não digita calorias nem macros: a IA estima. A exceção é o link "Tenho o rótulo", para quem tem a embalagem, não aceita a IA ou ficou sem análises (decidido em 27/12). Prévia da foto com um campo opcional; espera com uma varredura de luz sobre a foto; conferir antes de salvar, com as calorias sobre a foto e uma lista resumida em que se ajustam só os gramas, com − e +. "Adicionar item" abre a mesma gaveta e gasta uma análise. Em Água, só uma gota gigante com o número dentro, que enche conforme a pessoa bebe; bolhas sobem dentro dela; ao bater a meta, a gota estoura, o mar sobe sob a aurora, o pinguim salta e cai na boia, e aparecem "Meta batida!", os +20 XP e o nível da Água; botões +250 ml, +500 ml e −250 ml, sem sono nem creatina nessa tela (decidido em 27/12; o novo lugar deles está a definir) |
+| **Registrar** (botão do meio) | Uma pílula no topo, "Prato \| Água \| Sono", com ícones e o destaque deslizando. Em Prato, câmera ao vivo em tela cheia, com só três botões: Galeria, foto e Escrever; as análises restantes aparecem quando faltam 3 ou menos. **Escrever** abre uma gaveta com um campo, "O que você comeu?", "Calcular calorias" e o link "**Repetir** um prato", que abre a lista. A pessoa não digita calorias nem macros: a IA estima. A exceção é o link "Tenho o rótulo", para quem tem a embalagem, não aceita a IA ou ficou sem análises (decidido em 27/12). Prévia da foto com um campo opcional; espera com uma varredura de luz sobre a foto; conferir antes de salvar, com as calorias sobre a foto e uma lista resumida em que se ajustam só os gramas, com − e +. "Adicionar item" abre a mesma gaveta e gasta uma análise. Em Água, só uma gota gigante com o número dentro, que enche conforme a pessoa bebe; bolhas sobem dentro dela; ao bater a meta, a gota estoura, o mar sobe sob a aurora, o pinguim salta e cai na boia, e aparecem "Meta batida!", os +20 XP e o nível da Água; botões +250 ml, +500 ml e −250 ml, sem creatina nessa tela (o novo lugar dela está a definir). Em Sono (decidido em 27/12), um relógio de 24 h com um botão para a hora de deitar e outro para a de acordar, de 15 em 15 min, o total no meio, dois cartões com − e + e "Registrar noite"; abre com os horários da última noite anotada. Com 7 h ou mais, o céu fica roxo e o pinguim desce dormindo na meia-lua e solta um Zzz de vez em quando, com "Noite completa!", os +20 XP, o nível do Sono e o botão "Ajustar horários" |
 | **Evolução** (aba, com cadeado) | Histórico por semana, com a tela de cada dia; gráfico de peso e de abdômen; gráfico das calorias dos últimos 7 dias; medir e salvar; aviso de peso |
 | **Coleção** (aba, com cadeado) | "Em breve": ovos, baús e espécies (seção 12) |
 | **Perfil** (avatar no Início) | Meus dados, trocar nome e senha, metas, recalcular, exportar dados, sair, excluir conta, termos e política |
@@ -65,7 +65,7 @@ Escuro, ícones preenchidos sem caixa, fonte Plus Jakarta Sans, sem card dentro 
 | Azul gelo `#8FCBEA` (marca e navegação) | Cores dos dados |
 |---|---|
 | Ícone, abertura, nome, aba selecionada, botões principais, campo selecionado | Alimentação e calorias: laranja `#ff8a3d` |
-| Nunca em anel, barra ou número | Água: azul `#45c4f0` · Sono: índigo `#7f83f2` (aprovado em 18/12) · Treino: rosa `#ff6fb5` |
+| Nunca em anel, barra ou número | Água: azul `#45c4f0` · Sono: roxo `#a98bfa` (decidido em 27/12; era índigo) · Treino: rosa `#ff6fb5` |
 
 ## 4. Metas
 
@@ -103,6 +103,8 @@ Quem pular usa metas genéricas (2000 kcal, 100 g de proteína, 250 g de carboid
 - Água: botões +250 ml, +500 ml e −250 ml. Toques seguidos viram uma gravação só. Os 20 XP contam uma vez por dia; se a água ficar abaixo da meta, eles saem (e o nível pode descer, sem repetir a comemoração ao voltar).
 - A creatina é só anotada, junto da Água: não vale XP por enquanto (a rever depois).
 - Máximo de 80 XP por dia. Passar da meta não dá XP. Se a meta do dia for desfeita, o XP sai.
+- Passar de 10% acima da meta de calorias tira os 20 XP das calorias, de propósito (confirmado em 28/12): quem quer perder peso e come mais do que o previsto está se prejudicando. Os 20 XP da proteína ficam.
+- **Vitória da Alimentação** (decidido em 28/12; ainda não programada): como a da Água e a do Sono, uma vez por dia, quando as duas metas de Alimentação são batidas ao salvar um prato. Se depois o XP sair, não há tela de perda.
 - Começa no nível 1. Subir do nível n para o n+1 custa 30 + 10×n XP. Total para chegar ao nível N: 30×(N−1) + 5×N×(N−1).
 - Ao subir: comemoração (animação e vibração), uma vez só.
 
@@ -244,13 +246,14 @@ Deploy automático e CI/CD no GitHub serão definidos depois.
 | `Profile` | userId, birthDate, sex, heightCm, weightKg, activity, goal, kcal, proteinG, carbsG, fatG, waterMl |
 | `Meal` | id, userId, date, source, createdAt |
 | `MealItem` | mealId, name, grams, kcal, proteinG, carbsG, fatG |
-| `DailyLog` | userId, date, waterMl, creatine, sleepHours, kcalGoal, proteinGoal, waterGoal |
+| `DailyLog` | userId, date, waterMl, creatine, sleepHours, bedMinutes, wakeMinutes, kcalGoal, proteinGoal, waterGoal |
 | `BodyMeasure` | userId, date, weightKg, waistCm |
 | `AiUsage` | userId, date, count |
 
 - `date` é o dia no horário do celular (AAAA-MM-DD).
 - O `DailyLog` é criado na primeira anotação do dia (refeição, água, sono ou creatina), já com as metas daquele momento.
 - XP e nível são calculados a partir do histórico, não são gravados.
+- `bedMinutes` e `wakeMinutes` são minutos desde a meia-noite. Quando os dois chegam, a API calcula `sleepHours`; a noite conta para o dia em que a pessoa acordou.
 - A meta guardada no dia impede que mudar a meta altere pontos antigos.
 - Excluir o `User` apaga em cascata o que é dele.
 
@@ -270,7 +273,7 @@ Tudo em JSON. As rotas de `/auth` são abertas (menos sair); as outras exigem se
 | `POST /me/profile/suggest` | calcula metas sem gravar |
 | `PATCH /me` · `POST /me/password` | troca nome ou senha |
 | `GET /me/export` · `DELETE /me` | exporta e exclui |
-| `GET /days/:date` · `PATCH /days/:date` | o dia; água, creatina e sono |
+| `GET /days/:date` · `PATCH /days/:date` | o dia; água, creatina e sono (hora de deitar e de acordar) |
 | `GET /days?from&to` | resumo dos dias anotados no período (histórico e gráfico) |
 | `POST /meals` · `PATCH` e `DELETE /meals/:id` | refeições |
 | `GET /meals/frequent` | até 10 pratos para repetir |
