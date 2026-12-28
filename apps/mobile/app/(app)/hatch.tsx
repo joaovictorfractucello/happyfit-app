@@ -12,8 +12,6 @@ import Animated, {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
-  withRepeat,
-  withSequence,
   withTiming,
 } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -27,6 +25,7 @@ import { Hatching } from "../../src/features/hatch/Hatching";
 import { useMarkHatched } from "../../src/features/hatch/hatch-store";
 import { parseRarity, RARITY_LOOKS, tapPath } from "../../src/features/hatch/rarity";
 import { StepButton } from "../../src/features/onboarding/StepButton";
+import { TapHint } from "../../src/ui/TapHint";
 import { colors, fonts, spacing } from "../../src/ui/theme";
 
 const SCENE = { width: 1440, height: 2560 } as const;
@@ -256,22 +255,6 @@ function placeScene(screen: { width: number; height: number }) {
   };
 }
 
-function TapHint({ label }: { label: string }) {
-  const reducedMotion = useReducedMotion();
-  const pulse = useSharedValue(1);
-
-  useEffect(() => {
-    if (reducedMotion) return;
-    pulse.value = withRepeat(
-      withSequence(withTiming(0.45, { duration: 700 }), withTiming(1, { duration: 700 })),
-      -1,
-    );
-  }, [pulse, reducedMotion]);
-
-  const style = useAnimatedStyle(() => ({ opacity: pulse.value }));
-  return <Animated.Text style={[styles.hint, style]}>{label}</Animated.Text>;
-}
-
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   overlay: {
@@ -312,5 +295,4 @@ const styles = StyleSheet.create({
     textAlign: "center",
     textTransform: "uppercase",
   },
-  hint: { fontFamily: fonts.semiBold, fontSize: 16, textAlign: "center", color: colors.brand },
 });

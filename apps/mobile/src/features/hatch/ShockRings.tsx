@@ -8,7 +8,9 @@ const RING_MS = 760;
 
 type RingScene = { startsAt: number; clock: SharedValue<number>; center: Point; size: number };
 
-export function ShockRings({ look, startsAt, ...scene }: RingScene & { look: RarityLook }) {
+type RingLook = Pick<RarityLook, "rings" | "color" | "light">;
+
+export function ShockRings({ look, startsAt, ...scene }: RingScene & { look: RingLook }) {
   return Array.from({ length: look.rings }, (_, index) => (
     <ShockRing
       key={index}
