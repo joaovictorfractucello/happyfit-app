@@ -1,3 +1,4 @@
+import { setTimeout as sleep } from "node:timers/promises";
 import { estimateSchema, type MealItemInput } from "@happyfit/shared";
 import { z } from "zod";
 import { AiUnavailableError } from "./errors";
@@ -12,6 +13,8 @@ export interface MealEstimator {
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions";
 const MODEL = "gemini-3.5-flash-lite";
 const TIMEOUT_MS = 25_000;
+const RETRY_DELAYS_MS = [1_000, 2_000];
+const TRANSIENT_STATUSES = new Set([500, 502, 503, 504]);
 const BLOCKED_CODES = new Set(["safety", "jailbreak", "prohibited_content", "blocklist"]);
 
 const INSTRUCTIONS = `Você estima valores nutricionais de comida, com foco em pratos brasileiros.
@@ -70,11 +73,14 @@ function readItems(payload: unknown): MealItemInput[] {
 }
 
 export class GeminiMealEstimator implements MealEstimator {
-  constructor(private readonly apiKey: string | undefined) {}
+  constructor(
+    private readonly apiKey: string | undefined,
+    private readonly retryDelaysMs = RETRY_DELAYS_MS,
+  ) {}
 
   async estimate(meal: MealDescription): Promise<MealItemInput[]> {
     if (!this.apiKey) throw new AiUnavailableError("not_configured");
-    const { status, payload } = await this.send(this.apiKey, meal);
+    const { status, payload } = await this.sendWithRetry(this.apiKey, meal);
     if (status === 200) return readItems(payload);
 
     const failure = errorSchema.safeParse(payload);
@@ -82,15 +88,30 @@ export class GeminiMealEstimator implements MealEstimator {
     throw new AiUnavailableError("rejected", status);
   }
 
-  private async send(apiKey: string, meal: MealDescription) {
+  private async sendWithRetry(apiKey: string, meal: MealDescription) {
+    const deadline = AbortSignal.timeout(TIMEOUT_MS);
+    let reply = await this.send(apiKey, meal, deadline);
+    for (const delayMs of this.retryDelaysMs) {
+      if (!TRANSIENT_STATUSES.has(reply.status)) break;
+      console.info(JSON.stringify({ type: "analysis_retry", providerStatus: reply.status }));
+      await sleep(delayMs);
+      reply = await this.send(apiKey, meal, deadline);
+    }
+    return reply;
+  }
+
+  private async send(apiKey: string, meal: MealDescription, deadline: AbortSignal) {
     try {
       const response = await fetch(ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
         body: JSON.stringify(buildRequest(meal)),
-        signal: AbortSignal.timeout(TIMEOUT_MS),
+        signal: deadline,
       });
-      const payload: unknown = await response.json();
+      // An overloaded provider may answer with an HTML page instead of JSON.
+      const payload: unknown = response.ok
+        ? await response.json()
+        : await response.json().catch(() => null);
       return { status: response.status, payload };
     } catch (error) {
       const timedOut = (error as Error).name === "TimeoutError";

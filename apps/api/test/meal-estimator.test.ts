@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { GeminiMealEstimator } from "../src/lib/meal-estimator";
 
 const egg = { name: "Ovo", grams: 50, kcal: 70, proteinG: 6, carbsG: 0.5, fatG: 5 };
-const estimator = new GeminiMealEstimator("test-key");
+const estimator = new GeminiMealEstimator("test-key", [0, 0]);
 
 const modelAnswer = (text: string) => ({
   status: "completed",
@@ -61,6 +61,30 @@ describe("GeminiMealEstimator", () => {
       reason: "rejected",
       providerStatus: 429,
     });
+  });
+
+  it("tries again when the provider is overloaded", async () => {
+    const fetchMock = mockFetch(200, modelAnswer(JSON.stringify({ items: [egg] })));
+    fetchMock.mockResolvedValueOnce(new Response("<html>overloaded</html>", { status: 503 }));
+    expect(await estimator.estimate({ text: "ovo" })).toEqual([egg]);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("gives up after three attempts", async () => {
+    const fetchMock = mockFetch(503, { error: { code: "unavailable" } });
+    await expect(estimator.estimate({ text: "ovo" })).rejects.toMatchObject({
+      reason: "rejected",
+      providerStatus: 503,
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it("does not repeat a request refused for quota", async () => {
+    const fetchMock = mockFetch(429, { error: { code: "resource_exhausted" } });
+    await expect(estimator.estimate({ text: "ovo" })).rejects.toMatchObject({
+      providerStatus: 429,
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it("reports timeouts and network failures", async () => {
