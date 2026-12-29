@@ -4,7 +4,7 @@
     "slug": "happyfit",
     "owner": "joaovictorfractucello",
     "scheme": "happyfit",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "runtimeVersion": { "policy": "appVersion" },
     "updates": { "url": "https://u.expo.dev/a6b3d26a-310e-4508-bcc8-68dec8989d50" },
     "extra": { "eas": { "projectId": "a6b3d26a-310e-4508-bcc8-68dec8989d50" } },
