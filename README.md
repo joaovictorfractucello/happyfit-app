@@ -1,29 +1,23 @@
 # HappyFit
 
-App Android para registrar comida, água, sono e treino e evoluir um pinguim. Cada meta batida rende XP, e o pinguim evolui em três estágios (filhote, jovem e adulto) conforme o nível.
+App Android para registrar comida, água e sono e evoluir um pinguim. Cada meta batida rende XP, e o pinguim evolui em três estágios (filhote, jovem e adulto) conforme o nível.
 
 Projeto de portfólio, tratado como produto real. Só para o Brasil por enquanto.
 
-## Estado atual
+## Baixar
 
-| Etapa | O que é                       | Situação                       |
-| ----- | ----------------------------- | ------------------------------ |
-| 1     | Banco, contas e API do diário | Pronta e testada no computador |
-| 2     | App (Expo) e telas            | Pronta e testada no celular    |
-| 3     | Foto e texto com IA           | Programada; falta testar       |
-| 4     | Privacidade e Perfil          | Pronta e testada no celular    |
-| 5     | Evolução                      | Pronta e testada no celular    |
-| 6 e 7 | Comemorações e publicação     | Planejadas                     |
+**[Baixar o APK da versão mais recente](https://github.com/joaovictorfractucello/happyfit-app/releases/latest)** (Android 7 ou mais novo, cerca de 65 MB).
 
-Ainda não há app para instalar: ele roda pelo Expo Go, em desenvolvimento. Já existem as contas, as metas, o registro digitado do dia, os níveis e o perfil.
+O app ainda não está na Play Store: o Android pede para permitir a instalação dessa fonte, e o Play Protect pode mostrar um aviso.
 
-## O que o app vai fazer
+## O que o app faz
 
-- Cadastro e login com e-mail e senha.
+- Cadastro e login com e-mail e senha. O login com Google e GitHub aparece na tela, mas chega depois.
 - Registro do prato por foto ou texto, com estimativa de calorias e macros por IA.
 - Calorias, proteína, água e sono do dia, com metas calculadas a partir do corpo de cada pessoa.
-- Níveis por pilar (Alimentação, Sono e Água) e um pinguim-imperador que cresce com o XP. Outras espécies chegam depois do MVP.
+- Níveis por pilar (Alimentação, Sono e Água) e um pinguim-imperador que cresce com o XP. Outras espécies chegam depois.
 - Peso, abdômen e calorias com gráficos.
+- Aviso quando há versão nova.
 - Exportar os dados e excluir a conta.
 
 ## Como foi construído
@@ -36,7 +30,7 @@ packages/shared  validações, tipos e contas: metas, XP e níveis
 apps/mobile      Expo (React Native)
 ```
 
-Testes com Vitest, mais ESLint e Prettier.
+Testes com Vitest, mais ESLint e Prettier. A API roda na Vercel, o banco no Neon e o APK é gerado pelo EAS Build. Desenvolvimento e produção são separados.
 
 Alguns pontos de projeto:
 
