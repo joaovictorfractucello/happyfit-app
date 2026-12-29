@@ -2,6 +2,8 @@ import { Redirect, useRouter } from "expo-router";
 import {
   evolutionBetween,
   PENGUIN_STAGES,
+  REMINDER_KINDS,
+  dailyReminderText,
   type Evolution,
   type LevelSummary,
 } from "@happyfit/shared";
@@ -20,6 +22,7 @@ import { useResetHatched } from "../../../src/features/hatch/hatch-store";
 import { RARITIES, RARITY_LOOKS } from "../../../src/features/hatch/rarity";
 import { LevelUp } from "../../../src/features/level-up/LevelUp";
 import { PenguinEvolution } from "../../../src/features/level-up/PenguinEvolution";
+import { sendTestReminder } from "../../../src/features/reminders/notifications";
 import { UpdateRequired } from "../../../src/features/version/UpdateRequired";
 import { UpdateSheet } from "../../../src/features/version/UpdateSheet";
 import { SubpageScreen } from "../../../src/ui/SubpageScreen";
@@ -85,6 +88,14 @@ export default function LabScreen() {
     <>
       <SubpageScreen backLabel="Perfil" title="Testes">
         <View>
+          {REMINDER_KINDS.map((kind) => (
+            <SettingRow
+              key={kind}
+              label={`Lembrete: ${dailyReminderText(kind, new Date()).title}`}
+              description="Toque e saia do app; chega em 10 segundos"
+              onPress={() => void sendTestReminder(kind)}
+            />
+          ))}
           <SettingRow
             label="Onboarding completo"
             description="Do começo ao ovo, sem mudar suas metas"

@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Stroke } from "../features/home/HomeIcons";
 import { colors, fonts, spacing } from "./theme";
+import { Toggle } from "./Toggle";
 
 type SettingRowProps = {
   label: string;
@@ -8,15 +9,26 @@ type SettingRowProps = {
   value?: string;
   danger?: boolean;
   busy?: boolean;
+  checked?: boolean;
   onPress?: () => void;
 };
 
-export function SettingRow({ label, description, value, danger, busy, onPress }: SettingRowProps) {
+export function SettingRow({
+  label,
+  description,
+  value,
+  danger,
+  busy,
+  checked,
+  onPress,
+}: SettingRowProps) {
   const tint = danger ? colors.danger : colors.text;
+  const isSwitch = checked !== undefined;
+  const pressRole = isSwitch ? "switch" : "button";
   return (
     <Pressable
-      accessibilityRole={onPress ? "button" : "text"}
-      accessibilityState={{ busy }}
+      accessibilityRole={onPress ? pressRole : "text"}
+      accessibilityState={{ busy, checked }}
       disabled={!onPress || busy}
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && styles.pressed, busy && styles.busy]}
@@ -26,7 +38,8 @@ export function SettingRow({ label, description, value, danger, busy, onPress }:
         {description ? <Text style={styles.description}>{description}</Text> : null}
       </View>
       {value ? <Text style={styles.value}>{value}</Text> : null}
-      {onPress ? (
+      {isSwitch ? <Toggle on={checked} /> : null}
+      {onPress && !isSwitch ? (
         <Stroke name="next" color={danger ? colors.danger : colors.textMuted} size={22} />
       ) : null}
     </Pressable>

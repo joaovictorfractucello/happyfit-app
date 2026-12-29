@@ -22,6 +22,10 @@ const OPTION_HEIGHT = 54;
 
 export type RegisterMode = (typeof OPTIONS)[number]["mode"];
 
+export function isRegisterMode(value: unknown): value is RegisterMode {
+  return OPTIONS.some((option) => option.mode === value);
+}
+
 function indexOfMode(mode: RegisterMode) {
   return OPTIONS.findIndex((option) => option.mode === mode);
 }

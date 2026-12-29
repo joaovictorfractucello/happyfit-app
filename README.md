@@ -23,6 +23,7 @@ O app ainda não está na Play Store: o Android pede para permitir a instalaçã
 - Calorias, proteína, água e sono do dia, com metas calculadas a partir do corpo de cada pessoa.
 - Níveis por pilar (Alimentação, Sono e Água) e um pinguim-imperador que cresce com o XP. Outras espécies chegam depois.
 - Peso, abdômen e calorias com gráficos.
+- Lembretes do pinguim para prato, água e sono, agendados no próprio celular.
 - Aviso quando há versão nova.
 - Exportar os dados e excluir a conta.
 

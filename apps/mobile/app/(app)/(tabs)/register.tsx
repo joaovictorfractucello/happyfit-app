@@ -1,4 +1,4 @@
-import { useIsFocused, useRouter } from "expo-router";
+import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { BackHandler, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -12,6 +12,7 @@ import { FoodVictory } from "../../../src/features/day/FoodVictory";
 import {
   RegisterSwitch,
   RegisterSwitchSpace,
+  isRegisterMode,
   type RegisterMode,
 } from "../../../src/features/day/RegisterSwitch";
 import { RoutineToday } from "../../../src/features/day/RoutineToday";
@@ -38,6 +39,7 @@ export default function RegisterScreen() {
   const hideTabDock = useHideTabDock();
   const insets = useSafeAreaInsets();
   const today = useToday();
+  const { mode: requestedMode } = useLocalSearchParams<{ mode?: string }>();
   const [mode, setMode] = useState<RegisterMode>("meal");
   const [mealAllowsSwitch, setMealAllowsSwitch] = useState(true);
   const focused = useIsFocused();
@@ -103,6 +105,12 @@ export default function RegisterScreen() {
     setVictoryPrepared(false);
     setMode(next);
   }
+
+  useEffect(() => {
+    if (!requestedMode) return;
+    router.setParams({ mode: undefined });
+    if (isRegisterMode(requestedMode) && !switchHidden) changeMode(requestedMode);
+  }, [requestedMode, router, switchHidden]);
 
   return (
     <View style={styles.root}>

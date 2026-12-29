@@ -11,6 +11,7 @@ import {
 } from "react";
 import { connectSession } from "../../lib/api-client";
 import { sessionStore } from "../../lib/session-store";
+import { cancelReminders } from "../reminders/notifications";
 
 type SessionState = { status: "loading" | "signedOut" | "signedIn" };
 
@@ -30,6 +31,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     tokenRef.current = null;
     queryClient.clear();
     setStatus("signedOut");
+    void cancelReminders();
     await sessionStore.clear();
   }, [queryClient]);
 

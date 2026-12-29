@@ -7,6 +7,7 @@ import { useSession } from "../auth/session";
 import { forgetVictories } from "../day/victory-seen";
 import { forgetHatched } from "../hatch/hatch-store";
 import { forgetCelebratedLevel } from "../level-up/celebrated-level";
+import { forgetReminderSwitches } from "../reminders/reminder-preferences";
 
 export function useUpdateName() {
   const queryClient = useQueryClient();
@@ -52,6 +53,7 @@ export function useDeleteAccount(userId: string) {
         forgetHatched(userId),
         forgetVictories(userId),
         forgetCelebratedLevel(userId),
+        forgetReminderSwitches(userId),
       ]);
       await signOut();
     },

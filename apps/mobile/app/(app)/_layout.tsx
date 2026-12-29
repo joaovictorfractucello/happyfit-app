@@ -44,6 +44,7 @@ export default function AppLayout() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="profile/index" />
         <Stack.Screen name="profile/goals" />
+        <Stack.Screen name="profile/reminders" />
         <Stack.Screen name="profile/account" />
         <Stack.Screen name="profile/privacy" />
         <Stack.Screen name="profile/lab" />

@@ -42,11 +42,27 @@ Sem confirmar o e-mail e sem o consentimento, o app não abre. As metas podem se
 | **Registrar** (botão do meio) | Uma pílula no topo, "Prato \| Água \| Sono", com ícones e o destaque deslizando. Em Prato, câmera ao vivo em tela cheia, com só três botões: Galeria, foto e Escrever; as análises restantes aparecem quando faltam 3 ou menos. **Escrever** abre uma gaveta com um campo, "O que você comeu?", "Calcular calorias" e o link "**Repetir** um prato", que abre a lista. A pessoa não digita calorias nem macros: a IA estima. A exceção é o link "Tenho o rótulo", para quem tem a embalagem, não aceita a IA ou ficou sem análises (decidido em 27/12). Prévia da foto com um campo opcional; espera com uma varredura de luz sobre a foto; conferir antes de salvar, com as calorias sobre a foto e uma lista resumida em que se ajustam só os gramas, com − e +. "Adicionar item" abre a mesma gaveta e gasta uma análise. Em Água, só uma gota gigante com o número dentro, que enche conforme a pessoa bebe; bolhas sobem dentro dela; ao bater a meta, a gota estoura, o mar sobe sob a aurora, o pinguim salta e cai na boia, e aparecem "Meta batida!", os +20 XP e o nível da Água; botões +250 ml, +500 ml e −250 ml. Em Sono (decidido em 27/12), um relógio de 24 h com um botão para a hora de deitar e outro para a de acordar, de 15 em 15 min, o total no meio, dois cartões com − e + e "Registrar noite"; abre com os horários da última noite anotada. Com 7 h ou mais, o céu fica roxo e o pinguim desce dormindo na meia-lua e solta um Zzz de vez em quando, com "Noite completa!", os +20 XP, o nível do Sono e o botão "Ajustar horários" |
 | **Evolução** (aba) | Decidido em 28/12. "Sua semana": setas para trocar de semana, quantos dias ficaram na meta com o pinguim adulto e 7 barras de calorias com a linha da meta (barra viva = dentro de 10%; apagada = fora); tocar em uma barra abre aquele dia. Embaixo, Peso e Abdômen com uma linha pequena e "Medir hoje". Tocar em Peso ou Abdômen abre a tela com o número gigante, quanto mudou, o período (Mês, 3 meses, Tudo) e a linha |
 | **Coleção** (aba, com cadeado) | "Em breve": ovos, baús e espécies (seção 12) |
-| **Perfil** (avatar no Início) | Decidido em 28/12. Paisagem do Início no topo, avatar redondo, nome e "Nível N" (sem o estágio, que é do pinguim, não da pessoa); três linhas que abrem subpáginas: Minhas metas (lista limpa, um valor por linha; tocar edita só aquela meta em uma gaveta; embaixo, recalcular pelo corpo), Conta (nome e senha) e Privacidade (baixar dados, desligar a IA, política, termos e excluir conta, que também retira a permissão de saúde); Sair e versão no rodapé. Conta bloqueada só baixa os dados, exclui a conta ou sai |
+| **Perfil** (avatar no Início) | Decidido em 28/12. Paisagem do Início no topo, avatar redondo, nome e "Nível N" (sem o estágio, que é do pinguim, não da pessoa); quatro linhas que abrem subpáginas: Minhas metas (lista limpa, um valor por linha; tocar edita só aquela meta em uma gaveta; embaixo, recalcular pelo corpo), Lembretes (uma chave por tipo; decidido em 29/12), Conta (nome e senha) e Privacidade (baixar dados, desligar a IA, política, termos e excluir conta, que também retira a permissão de saúde); Sair e versão no rodapé. Conta bloqueada só baixa os dados, exclui a conta ou sai |
 
 **Repetir um prato** (decidido em 26/12): mostra os pratos mais comidos nos últimos 30 dias; no empate, o mais recente primeiro. É o mesmo prato quando os nomes dos alimentos são os mesmos, sem contar maiúsculas nem ordem, e valem os gramas da última vez. O toque abre a tela de conferir já preenchida: não gasta análise da IA e nada é salvo sem confirmar.
 
 Início e Registrar são sempre de hoje. Dias passados ficam na Evolução: dá para anotar e corrigir até **7 dias atrás**; os mais antigos só podem ser vistos (decidido em 26/12).
+
+**Lembretes** (decidido em 29/12; app 1.1.0): avisos na voz do pinguim, agendados no próprio celular, sem passar pela API.
+
+| Lembrete | Quando | Só aparece se |
+|---|---|---|
+| Sono | 9h30 | a noite não foi anotada |
+| Prato | 13h30 | nenhum prato foi salvo desde 10h30 |
+| Água | 16h | bebeu menos da metade da meta |
+| Quase lá | 20h30 | bebeu 80% ou mais da água, sem bater a meta |
+| Prato | 20h30 | nenhum prato foi salvo desde 17h30 e o "quase lá" não vale |
+| Saudade | 19h, no 2º e no 5º dia sem abrir | a pessoa não voltou |
+
+- No máximo 3 por dia; se passar, sai o da Água. Horários fixos, no relógio do celular. Um dia sem abrir ainda traz os do dia; depois, só Saudade e silêncio.
+- O texto nunca cobra comida nem mostra peso, calorias ou quantidades da pessoa, porque aparece na tela bloqueada.
+- A permissão é pedida uma vez, depois do primeiro registro, em uma gaveta do app; a janela do Android só abre com "Sim". Cada tipo tem uma chave no Perfil, guardada só no celular. Sair da conta cancela tudo.
+- O toque abre o Registrar na aba certa; Saudade abre o Início.
 
 ## 3. Visual
 
@@ -351,7 +367,6 @@ Tudo em JSON. As rotas de `/auth` são abertas (menos sair); as outras exigem se
 
 - **Treino:** plano (exercícios, séries, repetições, carga), sessão do dia, modo treino com descanso de 90 s; só conta com 100% das séries. Volta como 4º pilar (20 XP, mais 5 por recorde, 1 por dia). Base: `HappyFit/backend/prisma/schema.prisma`, `docs/screens/MODO_TREINO.md` e os 25 exercícios do seed. **A decidir:** troca de exercício por dor ou aparelho quebrado.
 - **Cardápio com IA:** sugestão do dia, trocar refeição, "comi isto"; respeita alimentos que a pessoa não come.
-- **Notificações:** água e refeições.
 - **Check-in diário** (decidido em 18/12): abrir o app em dias seguidos dá recompensa; faltar um dia zera a sequência. Os prêmios crescem com os dias seguidos e podem ser XP, moedas do jogo futuro, **ovos** ou **baús** (veja "Ovos de pinguim" e "Baús" abaixo), e outras coisinhas, a definir. Regras já decididas para não fugir do resto do app:
   - O dia é o de `America/Sao_Paulo`, contado **pela API**, nunca pelo relógio do celular (senão basta mudar a hora para ganhar). Um check-in por pessoa por dia; repetir não dá nada.
   - Entra no que já existe: XP e nível saem do histórico, então o XP do check-in também sai dos registros de check-in, sem campo gravado. Moedas viram um **extrato** (cada ganho é uma linha), não um saldo solto, e só começam a existir quando o jogo existir; até lá o check-in só registra o prêmio.
@@ -359,7 +374,7 @@ Tudo em JSON. As rotas de `/auth` são abertas (menos sair); as outras exigem se
   - **O XP do check-in conta no nível do pinguim** (decidido em 18/12, como incentivo extra). Soma só no XP da conta, que define o nível e o pinguim; **não entra em nenhum pilar** (Alimentação, Sono, Água, Treino), para o nível de cada pilar continuar medindo só o que a pessoa fez ali. Fica fora do teto de 80 XP por dia das metas, mas com valores pequenos, para abrir o app não pesar mais que se cuidar.
   - **Perdão limitado** (decidido em 18/12): dá para **restaurar** um dia perdido e manter a sequência, mas só até uma **cota mensal** de restaurações, não infinitas. O dia perdido volta como um check-in marcado como restaurado em `CheckIn`; a cota usada no mês é contada desses registros (sem contador gravado), no mês de `America/Sao_Paulo`, e não acumula para o mês seguinte. A API recusa quando a cota acabou. Restaurar não dá o prêmio do dia, só mantém a sequência.
   - **Cota e alcance** (decidido em 18/12): **3 restaurações por mês**, e só **1 dia perdido** por vez (o de ontem). Faltar 2 dias seguidos zera a sequência, sem restauração.
-  - **A decidir:** (1) se a restauração é automática ao abrir o app depois de faltar, ou a pessoa escolhe usar (proposta: escolhe, para não gastar sem querer); (2) o que é cada prêmio e a tabela de dias (7, 14, 30...), incluindo quanto XP vale cada check-in; (3) aviso de lembrança, que depende de Notificações.
+  - **A decidir:** (1) se a restauração é automática ao abrir o app depois de faltar, ou a pessoa escolhe usar (proposta: escolhe, para não gastar sem querer); (2) o que é cada prêmio e a tabela de dias (7, 14, 30...), incluindo quanto XP vale cada check-in; (3) aviso de lembrança, que pode entrar como mais um tipo de Lembrete (seção 2).
 - **Catálogo de espécies** (decidido em 18/12; fora do MVP): outras espécies de pinguim, cada uma com 3 estágios e o próprio nível. A pessoa escolhe o pinguim ativo e o XP vai para ele, como num Pokémon, mas sem batalhas: o objetivo é dar o que conquistar enquanto registra dieta e treino.
   - **Base já no MVP:** o `DailyLog` grava a espécie do pinguim ativo do dia (no MVP, sempre imperador), como já grava as metas daquele momento. O XP de cada pinguim continua saindo do histórico (ADR 005), sem contador gravado. Coluna `DailyLog.species` (padrão `emperor`) criada em 21/12.
   - **A decidir:** como desbloquear as outras espécies (decidido em 25/12: **sempre por ovos**, descritos abaixo); se a troca de pinguim ativo tem limite; o que fazer com o XP de um pinguim que já está no máximo.

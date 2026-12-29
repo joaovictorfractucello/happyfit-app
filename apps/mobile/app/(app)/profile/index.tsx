@@ -54,6 +54,11 @@ export default function ProfileScreen() {
             onPress={() => router.push("/profile/goals")}
           />
           <SettingRow
+            label="Lembretes"
+            description="Quando o pinguim te chama"
+            onPress={() => router.push("/profile/reminders")}
+          />
+          <SettingRow
             label="Conta"
             description="Nome e senha"
             onPress={() => router.push("/profile/account")}
