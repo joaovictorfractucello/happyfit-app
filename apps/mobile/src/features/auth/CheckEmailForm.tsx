@@ -7,6 +7,7 @@ import { authApi, describeError, isEmailNotVerified } from "./auth-api";
 import { pendingCredentials } from "./pending-credentials";
 import { rememberLogin } from "./remembered-login";
 import { useSession } from "./session";
+import { rememberSignIn } from "./last-sign-in";
 import { Button } from "../../ui/Button";
 import { TextLink } from "../../ui/TextLink";
 import { useInk } from "../../ui/ink";
@@ -41,6 +42,7 @@ export function CheckEmailForm({ email, onBack }: { email: string; onBack: () =>
     try {
       const { token } = await authApi.login(waiting.credentials);
       pendingCredentials.clear();
+      await rememberSignIn("email");
       await signIn(token, waiting.keepSignedIn);
       await rememberLogin(waiting.credentials, waiting.keepSignedIn);
     } catch (error) {
