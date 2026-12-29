@@ -1,15 +1,19 @@
-import { PASSWORD_MAX_LENGTH, changePasswordSchema } from "@happyfit/shared";
+import { PASSWORD_MAX_LENGTH } from "@happyfit/shared";
 import * as Haptics from "expo-haptics";
 import { useRouter } from "expo-router";
 import { useState } from "react";
+import { StyleSheet, View } from "react-native";
 import { FormError } from "../../src/features/auth/AuthHeader";
-import { describeError } from "../../src/features/auth/auth-api";
+import { PasswordHints } from "../../src/features/auth/PasswordHints";
+import { describeError, isNewPasswordRefused } from "../../src/features/auth/auth-api";
 import { replaceRememberedPassword } from "../../src/features/auth/remembered-login";
+import { newPasswordError } from "../../src/features/auth/validation";
 import { FormHeader } from "../../src/features/profile/FormHeader";
 import { useChangePassword } from "../../src/features/profile/profile-api";
 import { Button } from "../../src/ui/Button";
 import { Field } from "../../src/ui/Field";
 import { Screen } from "../../src/ui/Screen";
+import { spacing } from "../../src/ui/theme";
 
 type Errors = { current?: string; next?: string; repeat?: string };
 
@@ -32,8 +36,8 @@ export default function ChangePasswordScreen() {
     const input = { currentPassword: current, newPassword: next };
     const found: Errors = {};
     if (!current) found.current = "Digite a senha atual.";
-    if (!changePasswordSchema.shape.newPassword.safeParse(next).success)
-      found.next = "A senha precisa ter de 8 a 128 caracteres.";
+    const nextError = newPasswordError(next);
+    if (nextError) found.next = nextError;
     if (repeat !== next) found.repeat = "As senhas não são iguais.";
     setErrors(found);
     if (Object.keys(found).length > 0) return;
@@ -43,8 +47,13 @@ export default function ChangePasswordScreen() {
         void replaceRememberedPassword(next);
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       },
+      onError: (error) => {
+        if (isNewPasswordRefused(error)) setErrors({ next: describeError(error) });
+      },
     });
   }
+
+  const showFormError = changePassword.isError && !isNewPasswordRefused(changePassword.error);
 
   if (changePassword.isSuccess) {
     return (
@@ -79,19 +88,22 @@ export default function ChangePasswordScreen() {
         textContentType="password"
         maxLength={PASSWORD_MAX_LENGTH}
       />
-      <Field
-        label="Nova senha"
-        placeholder="Pelo menos 8 caracteres"
-        value={next}
-        onChangeText={edit(setNext)}
-        shakeOn={errors}
-        error={errors.next}
-        secureTextEntry
-        autoCapitalize="none"
-        autoComplete="new-password"
-        textContentType="newPassword"
-        maxLength={PASSWORD_MAX_LENGTH}
-      />
+      <View style={styles.newPassword}>
+        <Field
+          label="Nova senha"
+          placeholder="Crie uma senha"
+          value={next}
+          onChangeText={edit(setNext)}
+          shakeOn={errors}
+          error={errors.next}
+          secureTextEntry
+          autoCapitalize="none"
+          autoComplete="new-password"
+          textContentType="newPassword"
+          maxLength={PASSWORD_MAX_LENGTH}
+        />
+        <PasswordHints password={next} highlightMissing={Boolean(errors.next)} />
+      </View>
       <Field
         label="Repita a nova senha"
         placeholder="Digite a nova senha de novo"
@@ -107,8 +119,10 @@ export default function ChangePasswordScreen() {
         returnKeyType="done"
         onSubmitEditing={save}
       />
-      <FormError message={changePassword.isError ? describeError(changePassword.error) : null} />
+      <FormError message={showFormError ? describeError(changePassword.error) : null} />
       <Button label="Trocar senha" onPress={save} loading={changePassword.isPending} />
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({ newPassword: { gap: spacing.sm } });

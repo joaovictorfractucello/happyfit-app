@@ -10,11 +10,11 @@ import type { GoogleIdentityVerifier, GoogleProfile } from "../src/lib/google-id
 import type { MealDescription, MealEstimator } from "../src/lib/meal-estimator";
 import { hashPassword } from "../src/lib/password";
 import { prisma } from "../src/lib/prisma";
-import type { PasswordBreachChecker } from "../src/lib/pwned-passwords";
+import type { CommonPasswordChecker } from "../src/lib/pwned-passwords";
 import { canonicalEmail } from "@happyfit/shared";
 
-export const TEST_PASSWORD = "correct horse battery staple";
-export const BREACHED_PASSWORD = "breached-password-123";
+export const TEST_PASSWORD = "Correct horse battery 42";
+export const COMMON_PASSWORD = "Senha123";
 export const today = () => todayInReferenceZone();
 
 export class FakeEmailService implements EmailService {
@@ -56,8 +56,8 @@ export class FakeMealEstimator implements MealEstimator {
   }
 }
 
-const fakeBreachChecker: PasswordBreachChecker = async (password) =>
-  password === BREACHED_PASSWORD ? "breached" : "safe";
+const fakeCommonPasswordChecker: CommonPasswordChecker = async (password) =>
+  password === COMMON_PASSWORD ? "common" : "acceptable";
 
 export function buildTestApp() {
   const email = new FakeEmailService();
@@ -67,7 +67,7 @@ export function buildTestApp() {
     email,
     googleIdentity: google,
     mealEstimator: estimator,
-    checkPasswordBreach: fakeBreachChecker,
+    checkCommonPassword: fakeCommonPasswordChecker,
   };
   return { app: createApp(deps), email, google, estimator };
 }

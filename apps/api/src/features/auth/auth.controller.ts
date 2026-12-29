@@ -10,9 +10,10 @@ import type { Request, Response } from "express";
 import { z } from "zod";
 import {
   AppError,
-  BreachedPasswordError,
+  CommonPasswordError,
   InvalidTokenError,
   RateLimitedError,
+  WeakPasswordError,
 } from "../../lib/errors";
 import { getClientIp } from "../../lib/client-ip";
 import { parseInput } from "../../lib/validate";
@@ -51,7 +52,9 @@ export function createAuthController(authService: AuthService) {
         .type("html")
         .send(renderPage({ key: "tooManyAttempts" }));
     }
-    if (error instanceof BreachedPasswordError && retryForm) {
+    const passwordRefused =
+      error instanceof WeakPasswordError || error instanceof CommonPasswordError;
+    if (passwordRefused && retryForm) {
       return response
         .status(400)
         .type("html")
@@ -164,7 +167,7 @@ export function createAuthController(authService: AuthService) {
         const retryForm = tokenOnly.success
           ? renderPage({
               key: "resetForm",
-              error: "A senha precisa ter de 8 a 128 caracteres.",
+              error: new WeakPasswordError().message,
               form: {
                 action: "/auth/reset-password",
                 token: tokenOnly.data.token,

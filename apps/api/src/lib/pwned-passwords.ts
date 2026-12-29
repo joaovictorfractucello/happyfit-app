@@ -2,18 +2,20 @@ import { createHash } from "node:crypto";
 
 const RANGE_URL = "https://api.pwnedpasswords.com/range/";
 const TIMEOUT_MS = 3_000;
+const COMMON_PASSWORD_MIN_COUNT = 10_000;
 
-export type PasswordBreachResult = "breached" | "safe" | "unavailable";
-export type PasswordBreachChecker = (password: string) => Promise<PasswordBreachResult>;
+export type CommonPasswordResult = "common" | "acceptable" | "unavailable";
+export type CommonPasswordChecker = (password: string) => Promise<CommonPasswordResult>;
 
-function rangeContains(range: string, suffix: string): boolean {
-  return range.split("\n").some((line) => {
-    const [lineSuffix, count] = line.trim().split(":");
-    return lineSuffix === suffix && Number(count) > 0;
-  });
+function countInRange(range: string, suffix: string): number {
+  const match = range
+    .split("\n")
+    .map((line) => line.trim().split(":"))
+    .find(([lineSuffix]) => lineSuffix === suffix);
+  return Number(match?.[1] ?? 0);
 }
 
-export const checkPasswordBreach: PasswordBreachChecker = async (password) => {
+export const checkCommonPassword: CommonPasswordChecker = async (password) => {
   const sha1 = createHash("sha1").update(password).digest("hex").toUpperCase();
   try {
     const response = await fetch(`${RANGE_URL}${sha1.slice(0, 5)}`, {
@@ -21,7 +23,8 @@ export const checkPasswordBreach: PasswordBreachChecker = async (password) => {
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (!response.ok) return "unavailable";
-    return rangeContains(await response.text(), sha1.slice(5)) ? "breached" : "safe";
+    const count = countInRange(await response.text(), sha1.slice(5));
+    return count >= COMMON_PASSWORD_MIN_COUNT ? "common" : "acceptable";
   } catch {
     return "unavailable";
   }

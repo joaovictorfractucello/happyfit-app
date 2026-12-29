@@ -8,6 +8,7 @@ const HOUR_MS = 60 * MINUTE_MS;
 export const rateLimitRules = {
   loginPerAccount: { limit: 5, windowMs: 15 * MINUTE_MS },
   loginPerIp: { limit: 30, windowMs: 15 * MINUTE_MS },
+  signUpPasswordPerIp: { limit: 20, windowMs: 15 * MINUTE_MS },
   registerPerIp: { limit: 5, windowMs: HOUR_MS },
   emailPerAddress: { limit: 3, windowMs: HOUR_MS },
   emailPerIp: { limit: 10, windowMs: HOUR_MS },

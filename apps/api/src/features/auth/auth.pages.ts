@@ -19,7 +19,7 @@ const MESSAGES = {
   },
   resetForm: {
     title: "Criar nova senha",
-    text: "Escolha uma senha com pelo menos 8 caracteres.",
+    text: "Use pelo menos 8 caracteres, com uma letra maiúscula e um número.",
   },
   resetDone: {
     title: "Senha trocada",

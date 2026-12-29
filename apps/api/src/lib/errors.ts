@@ -82,12 +82,22 @@ export class InvalidTokenError extends AppError {
   }
 }
 
-export class BreachedPasswordError extends AppError {
+export class WeakPasswordError extends AppError {
   constructor() {
     super(
       "VALIDATION",
-      "BREACHED_PASSWORD",
-      "Esta senha apareceu em vazamentos de dados. Escolha outra.",
+      "WEAK_PASSWORD",
+      "Use pelo menos 8 caracteres, com uma letra maiúscula e um número.",
+    );
+  }
+}
+
+export class CommonPasswordError extends AppError {
+  constructor() {
+    super(
+      "VALIDATION",
+      "COMMON_PASSWORD",
+      "Essa senha é muito comum e fácil de adivinhar. Tente juntar duas palavras e um número.",
     );
   }
 }

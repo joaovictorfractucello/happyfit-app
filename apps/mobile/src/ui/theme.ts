@@ -17,6 +17,7 @@ export const colors = {
   carbs: "#F5C451",
   fat: "#A98BFA",
   danger: "#FF6B6B",
+  success: "#6FD3A0",
 } as const;
 
 export const fonts = {

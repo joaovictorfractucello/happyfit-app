@@ -2,6 +2,7 @@ import {
   NAME_MAX_LENGTH,
   POLICY_VERSION,
   canonicalEmail,
+  meetsPasswordRules,
   normalizeEmail,
   type ChangePasswordInput,
   type DeleteAccountInput,
@@ -13,13 +14,14 @@ import type { Deps } from "../../deps";
 import type { User } from "../../generated/prisma/client";
 import type { EmailTokenType } from "../../generated/prisma/enums";
 import {
-  BreachedPasswordError,
+  CommonPasswordError,
   EmailNotVerifiedError,
   GoogleEmailNotVerifiedError,
   InvalidCredentialsError,
   InvalidCurrentPasswordError,
   InvalidTokenError,
   PasswordNotSetError,
+  WeakPasswordError,
 } from "../../lib/errors";
 import {
   alreadyRegisteredEmail,
@@ -58,15 +60,16 @@ function nameFromGoogle(name: string | undefined, email: string) {
 export function createAuthService({
   email: emailService,
   googleIdentity,
-  checkPasswordBreach,
+  checkCommonPassword,
 }: Deps) {
-  async function assertPasswordNotBreached(password: string, ip: string) {
-    const result = await checkPasswordBreach(password);
-    if (result === "breached") {
-      logSecurityEvent("password_breached", { ip });
-      throw new BreachedPasswordError();
+  async function assertPasswordAllowed(password: string, ip: string) {
+    if (!meetsPasswordRules(password)) throw new WeakPasswordError();
+    const result = await checkCommonPassword(password);
+    if (result === "common") {
+      logSecurityEvent("password_common", { ip });
+      throw new CommonPasswordError();
     }
-    if (result === "unavailable") logSecurityEvent("password_breach_check_failed", { ip });
+    if (result === "unavailable") logSecurityEvent("password_common_check_failed", { ip });
   }
 
   async function createEmailToken(
@@ -157,9 +160,10 @@ export function createAuthService({
       { ip }: RequestOrigin,
       now = new Date(),
     ) {
+      await consumeRateLimit("signUpPasswordPerIp", ip, now);
+      await assertPasswordAllowed(password, ip);
       await consumeRateLimit("registerPerIp", ip, now);
       await consumeRateLimit("emailPerAddress", canonicalEmail(email), now);
-      await assertPasswordNotBreached(password, ip);
 
       const passwordHash = await hashPassword(password);
       const existingUser = await findUserByEmail(email);
@@ -284,7 +288,7 @@ export function createAuthService({
       });
       if (!emailToken) throw new InvalidTokenError();
 
-      await assertPasswordNotBreached(password, ip);
+      await assertPasswordAllowed(password, ip);
       const passwordHash = await hashPassword(password);
 
       const consumed = await prisma.$transaction(async (tx) => {
@@ -338,7 +342,7 @@ export function createAuthService({
         throw new InvalidCurrentPasswordError();
       }
 
-      await assertPasswordNotBreached(newPassword, ip);
+      await assertPasswordAllowed(newPassword, ip);
       const passwordHash = await hashPassword(newPassword);
       await prisma.$transaction([
         prisma.user.update({ where: { id: user.id }, data: { passwordHash } }),

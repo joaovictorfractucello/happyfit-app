@@ -18,6 +18,12 @@ export function describeError(error: unknown): string {
   return "Algo deu errado. Tente de novo.";
 }
 
+const REFUSED_PASSWORD_CODES = new Set(["WEAK_PASSWORD", "COMMON_PASSWORD"]);
+
+export function isNewPasswordRefused(error: unknown): boolean {
+  return error instanceof ApiError && REFUSED_PASSWORD_CODES.has(error.code);
+}
+
 export function isEmailNotVerified(error: unknown): boolean {
   return error instanceof ApiError && error.code === "EMAIL_NOT_VERIFIED";
 }

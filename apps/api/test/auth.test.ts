@@ -2,7 +2,7 @@ import request from "supertest";
 import { beforeEach, describe, expect, it } from "vitest";
 import { prisma } from "../src/lib/prisma";
 import {
-  BREACHED_PASSWORD,
+  COMMON_PASSWORD,
   TEST_PASSWORD,
   asIp,
   buildTestApp,
@@ -76,10 +76,36 @@ describe("register and confirm e-mail", () => {
     expect((await register({ ...registration, blockedAt: null })).status).toBe(400);
   });
 
-  it("refuses breached passwords", async () => {
-    const response = await register({ ...registration, password: BREACHED_PASSWORD });
+  it.each([
+    [COMMON_PASSWORD, "COMMON_PASSWORD"],
+    ["pinguim gelado 42", "WEAK_PASSWORD"],
+    ["Pinguim Gelado", "WEAK_PASSWORD"],
+  ])("refuses the password %s with %s", async (password, code) => {
+    const response = await register({ ...registration, password });
     expect(response.status).toBe(400);
-    expect(response.body.error.code).toBe("BREACHED_PASSWORD");
+    expect(response.body.error.code).toBe(code);
+    expect(await prisma.user.count()).toBe(0);
+  });
+
+  it("still accepts a good password after several refused ones", async () => {
+    for (let attempt = 0; attempt < 6; attempt++) {
+      expect((await register({ ...registration, password: COMMON_PASSWORD })).status).toBe(400);
+    }
+    expect((await register()).status).toBe(202);
+    expect(await prisma.user.count()).toBe(1);
+  });
+
+  it("limits how many passwords one address can try on sign-up", async () => {
+    const weak = { ...registration, password: "pinguim gelado 42" };
+    for (let attempt = 0; attempt < 20; attempt++) {
+      expect((await register(weak)).status).toBe(400);
+    }
+    expect((await register(weak)).status).toBe(429);
+  });
+
+  it("keeps letting in accounts whose password predates the rules", async () => {
+    await createUser("ana@example.com", { password: "senha antiga" });
+    expect((await login({ email: "ana@example.com", password: "senha antiga" })).status).toBe(200);
   });
 
   it("answers the same whether or not the e-mail already exists", async () => {
@@ -166,18 +192,21 @@ describe("password reset and change", () => {
     const done = await request(app)
       .post("/auth/reset-password")
       .type("form")
-      .send({ token, password: "a brand new passphrase" });
+      .send({ token, password: "A brand new passphrase 7" });
     expect(done.status).toBe(200);
     expect(done.headers["set-cookie"]).toBeUndefined();
 
     expect((await request(app).get("/me").set("Authorization", user.auth)).status).toBe(401);
-    const newLogin = await login({ email: "ana@example.com", password: "a brand new passphrase" });
+    const newLogin = await login({
+      email: "ana@example.com",
+      password: "A brand new passphrase 7",
+    });
     expect(newLogin.status).toBe(200);
 
     const reuse = await request(app)
       .post("/auth/reset-password")
       .type("form")
-      .send({ token, password: "another passphrase here" });
+      .send({ token, password: "Another passphrase here 8" });
     expect(reuse.status).toBe(400);
   });
 
@@ -189,21 +218,29 @@ describe("password reset and change", () => {
     expect(email.outbox).toHaveLength(0);
   });
 
-  it("keeps the reset link valid when the new password is breached", async () => {
+  it("keeps the reset link valid when the new password is refused", async () => {
     await createUser("ana@example.com");
     await asIp(request(app).post("/auth/forgot-password").send({ email: "ana@example.com" }));
     const token = email.tokenFor("ana@example.com");
 
-    const refused = await request(app)
-      .post("/auth/reset-password")
-      .type("form")
-      .send({ token, password: BREACHED_PASSWORD });
-    expect(refused.status).toBe(400);
+    for (const [password, reason] of [
+      [COMMON_PASSWORD, "muito comum"],
+      ["pinguim gelado 42", 'class="error">Use pelo menos 8'],
+      ["Curta1", 'class="error">Use pelo menos 8'],
+    ] as const) {
+      const refused = await request(app)
+        .post("/auth/reset-password")
+        .type("form")
+        .send({ token, password });
+      expect(refused.status).toBe(400);
+      expect(refused.text).toContain(reason);
+      expect(refused.text).toContain(token);
+    }
 
     const accepted = await request(app)
       .post("/auth/reset-password")
       .type("form")
-      .send({ token, password: "a brand new passphrase" });
+      .send({ token, password: "A brand new passphrase 7" });
     expect(accepted.status).toBe(200);
   });
 
@@ -214,7 +251,7 @@ describe("password reset and change", () => {
     const changed = await request(app)
       .post("/me/password")
       .set("Authorization", current.auth)
-      .send({ currentPassword: TEST_PASSWORD, newPassword: "a brand new passphrase" });
+      .send({ currentPassword: TEST_PASSWORD, newPassword: "A brand new passphrase 7" });
     expect(changed.status).toBe(204);
 
     expect((await request(app).get("/me").set("Authorization", current.auth)).status).toBe(200);
@@ -224,12 +261,26 @@ describe("password reset and change", () => {
     expect(otherSession.status).toBe(401);
   });
 
+  it.each([
+    [COMMON_PASSWORD, "COMMON_PASSWORD"],
+    ["pinguim gelado 42", "WEAK_PASSWORD"],
+  ])("refuses to change the password to %s", async (newPassword, code) => {
+    const user = await createUser("ana@example.com");
+    const response = await request(app)
+      .post("/me/password")
+      .set("Authorization", user.auth)
+      .send({ currentPassword: TEST_PASSWORD, newPassword });
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe(code);
+    expect((await login({ email: "ana@example.com", password: TEST_PASSWORD })).status).toBe(200);
+  });
+
   it("asks for the current password when changing", async () => {
     const user = await createUser("ana@example.com");
     const response = await request(app)
       .post("/me/password")
       .set("Authorization", user.auth)
-      .send({ currentPassword: "wrong", newPassword: "a brand new passphrase" });
+      .send({ currentPassword: "wrong", newPassword: "A brand new passphrase 7" });
     expect(response.status).toBe(400);
     expect(response.body.error.code).toBe("INVALID_CURRENT_PASSWORD");
   });

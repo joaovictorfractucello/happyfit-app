@@ -1,11 +1,12 @@
-import { registerSchema } from "@happyfit/shared";
+import { PASSWORD_MAX_LENGTH, registerSchema } from "@happyfit/shared";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { FormError } from "./AuthHeader";
-import { authApi, describeError } from "./auth-api";
+import { PasswordHints } from "./PasswordHints";
+import { authApi, describeError, isNewPasswordRefused } from "./auth-api";
 import { pendingCredentials } from "./pending-credentials";
-import { collectFieldErrors, type FieldErrors } from "./validation";
+import { collectFieldErrors, newPasswordError, type FieldErrors } from "./validation";
 import { LegalLinks } from "../legal/LegalLinks";
 import { Button } from "../../ui/Button";
 import { CheckRow } from "../../ui/CheckRow";
@@ -19,6 +20,7 @@ export function SignUpForm({ onRegistered }: { onRegistered: (email: string) => 
   const [age18, setAge18] = useState(false);
   const [terms, setTerms] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [passwordError, setPasswordError] = useState<string>();
   const [formError, setFormError] = useState<string | null>(null);
 
   const register = useMutation({
@@ -27,17 +29,24 @@ export function SignUpForm({ onRegistered }: { onRegistered: (email: string) => 
       pendingCredentials.hold({ email: variables.email, password: variables.password });
       onRegistered(variables.email);
     },
-    onError: (error) => setFormError(describeError(error)),
+    onError: (error) => {
+      if (isNewPasswordRefused(error)) setPasswordError(describeError(error));
+      else setFormError(describeError(error));
+    },
   });
+
+  function editPassword(value: string) {
+    setPassword(value);
+    setPasswordError(undefined);
+  }
 
   function submit() {
     setFormError(null);
     const parsed = registerSchema.safeParse({ name, email, password, age18, terms });
-    if (!parsed.success) {
-      setFieldErrors(collectFieldErrors(parsed.error));
-      return;
-    }
-    setFieldErrors({});
+    const foundPasswordError = newPasswordError(password);
+    setFieldErrors(parsed.success ? {} : collectFieldErrors(parsed.error));
+    setPasswordError(foundPasswordError);
+    if (!parsed.success || foundPasswordError) return;
     register.mutate(parsed.data);
   }
 
@@ -69,20 +78,23 @@ export function SignUpForm({ onRegistered }: { onRegistered: (email: string) => 
         shakeOn={fieldErrors}
         error={fieldErrors.email}
       />
-      <Field
-        label="Senha"
-        placeholder="Pelo menos 8 caracteres"
-        icon="lock"
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-        autoCapitalize="none"
-        autoComplete="new-password"
-        textContentType="newPassword"
-        maxLength={128}
-        shakeOn={fieldErrors}
-        error={fieldErrors.password}
-      />
+      <View style={styles.password}>
+        <Field
+          label="Senha"
+          placeholder="Crie uma senha"
+          icon="lock"
+          value={password}
+          onChangeText={editPassword}
+          secureTextEntry
+          autoCapitalize="none"
+          autoComplete="new-password"
+          textContentType="newPassword"
+          maxLength={PASSWORD_MAX_LENGTH}
+          shakeOn={fieldErrors}
+          error={passwordError}
+        />
+        <PasswordHints password={password} highlightMissing={Boolean(passwordError)} />
+      </View>
       <View>
         <CheckRow
           label="Tenho 18 anos ou mais"
@@ -110,4 +122,5 @@ export function SignUpForm({ onRegistered }: { onRegistered: (email: string) => 
 
 const styles = StyleSheet.create({
   form: { gap: spacing.md },
+  password: { gap: spacing.sm },
 });

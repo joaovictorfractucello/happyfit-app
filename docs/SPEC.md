@@ -141,7 +141,7 @@ Já existem o gentoo adulto e o saltador-das-rochas (ainda a refazer de frente),
 
 Base: o repositório `daily-coffee-store` (`auth.service.ts`, `session.service.ts`, `lib/password.ts`, `lib/tokens.ts`, `rate-limit.service.ts`, `lib/pwned-passwords.ts`, `lib/auth-schemas.ts`, `lib/email`).
 
-- **Senha:** argon2id; recusa senha que já vazou. A resposta é igual exista ou não a conta.
+- **Senha:** argon2id. A nova senha pede 8 caracteres, uma letra maiúscula e um número; caractere especial é aceito, não exigido. Também recusa as muito comuns: 10 mil aparições ou mais no Pwned Passwords (decidido em 29/12; antes bastava uma). No app, as três exigências se marcam enquanto a pessoa digita, e a mensagem não fala em vazamento. Vale no cadastro, na troca e na recuperação; quem já tinha conta continua entrando com a senha antiga. A resposta é igual exista ou não a conta. **Risco aceito:** uma senha que vazou menos vezes passa.
 - **E-mail:** confirmação e recuperação por link de uso único, enviados com Nodemailer e Gmail (limite de cerca de 500 por dia). Só o hash do token fica no banco; pedir um link novo invalida o anterior.
   - Confirmação vale 24 horas; recuperação, 30 minutos.
   - O link abre uma página da API com um botão: o token só é gasto quando a pessoa confirma (antivírus de e-mail abrem links sozinhos). Por isso confirmar e redefinir a senha não são rotas JSON do app.
@@ -172,6 +172,7 @@ Base: o repositório `daily-coffee-store` (`auth.service.ts`, `session.service.t
 |---|---|
 | Login | 5 por conta e 30 por IP a cada 15 min |
 | Cadastro | 5 por IP por hora |
+| Senha testada no cadastro | 20 por IP a cada 15 min; senha recusada não gasta os limites de cadastro nem de e-mail |
 | E-mails (confirmação, recuperação) | 3 por endereço e 10 por IP por hora |
 | Usar link do e-mail | 10 por IP a cada 15 min |
 | Troca de senha e exclusão da conta (somadas) | 5 por usuário a cada 15 min |

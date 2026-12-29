@@ -4,7 +4,7 @@ import { AllowlistEmailService } from "./lib/email/allowlist-email-service";
 import { GmailEmailService } from "./lib/email/gmail-email-service";
 import { GoogleIdTokenVerifier } from "./lib/google-identity";
 import { GeminiMealEstimator } from "./lib/meal-estimator";
-import { checkPasswordBreach } from "./lib/pwned-passwords";
+import { checkCommonPassword } from "./lib/pwned-passwords";
 
 function createEmailService() {
   const gmail = new GmailEmailService(env.gmail?.user ?? "", env.gmail?.appPassword ?? "");
@@ -18,6 +18,6 @@ export function buildApp() {
     email: createEmailService(),
     googleIdentity: new GoogleIdTokenVerifier(env.googleClientIds),
     mealEstimator: new GeminiMealEstimator(env.geminiApiKey),
-    checkPasswordBreach,
+    checkCommonPassword,
   });
 }

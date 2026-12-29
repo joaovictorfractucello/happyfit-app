@@ -34,7 +34,7 @@ apps/api          Express 5 + Prisma 7 (Neon) + Nodemailer
 ```
 
 Fluxo: rota → middleware → controller → service → Prisma. Os services falam direto com o Prisma (sem repository), como o CLAUDE.md permite enquanto nenhuma consulta se repete.
-O que sai do processo (e-mail, verificação do Google, consulta de senha vazada) entra por `Deps`, em `createApp(deps)`. Nos testes, entram versões falsas.
+O que sai do processo (e-mail, verificação do Google, consulta de senha comum) entra por `Deps`, em `createApp(deps)`. Nos testes, entram versões falsas.
 
 ## Rotas
 
@@ -57,7 +57,7 @@ O que sai do processo (e-mail, verificação do Google, consulta de senha vazada
 - **Link do e-mail abre uma página da API.** O `GET` só mostra um botão (ou formulário); o `POST` gasta o token. Por isso as rotas JSON `verify-email` e `reset-password` não existem. Antivírus de e-mail abrem links sozinhos e gastariam um link de `GET`.
 - **Redefinir a senha não faz login** e apaga todas as sessões.
 - **Resposta igual exista ou não a conta** no cadastro, no login e no "esqueci a senha". No login, um hash falso mantém o tempo parecido.
-- **Senha vazada é recusada** (consulta por k-anonimato ao Pwned Passwords). Se o serviço estiver fora do ar, a senha passa (falha aberta, de propósito: não travar o cadastro).
+- **Senha muito comum é recusada** (consulta por k-anonimato ao Pwned Passwords; o corte está no SPEC §6). Se o serviço estiver fora do ar, a senha passa (falha aberta, de propósito: não travar o cadastro).
 - **Gmail canônico:** pontos, `+etiqueta` e `googlemail.com` são ignorados na comparação. Fica em `User.emailNormalized`, que é único.
 - **Limites** contados no Postgres, com um `INSERT ... ON CONFLICT` atômico (ADR 004). Os números estão no SPEC §6.
 - **`requireVerifiedEmail` não existe.** O plano previa esse middleware, mas só se cria sessão depois de confirmar o e-mail (ou entrando pelo Google, já confirmado). Seria redundante.
@@ -105,6 +105,6 @@ npm run dev                                              # sobe a API em localho
 
 - **`npm audit`:** 3 vulnerabilidades altas, todas na ferramenta `prisma` (dependência `effect`, ReDoS). Só roda no PC, não na API em execução. A correção automática exigiria baixar para o Prisma 6. Mantido: Prisma 7.10.1.
 - **IP do cliente** vem de `x-real-ip` e `x-forwarded-for`. Na Vercel são confiáveis; rodando local, quem quiser pode forjá-los, o que só afeta os próprios limites.
-- **Senha vazada com falha aberta** (acima).
+- **Senha comum com falha aberta** (acima).
 - **A suíte de integração leva uns 3 minutos**, porque cada teste conversa com o Neon pela internet.
 - **Sem `GET /days?from&to`:** o resumo por período entra com os gráficos (etapa 4).
