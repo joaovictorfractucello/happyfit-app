@@ -18,3 +18,4 @@ Vira ADR a decisão difícil de reverter ou que alguém questionaria. Um ADR nã
 | [010](010-login-github-com-troca-na-api.md) | Login com GitHub, com a troca do código feita na API |
 | [011](011-estilos-com-stylesheet.md) | Estilos com `StyleSheet` e tema, sem NativeWind |
 | [012](012-gemini-flash-lite-com-aceite-proprio.md) | Gemini Flash-Lite, 5 análises por dia e aceite próprio (atualiza a 006) |
+| [013](013-identificador-do-app.md) | Identificador `app.happyfit.mobile`, APK primeiro e Play Store depois |

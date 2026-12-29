@@ -20,6 +20,8 @@ import { useResetHatched } from "../../../src/features/hatch/hatch-store";
 import { RARITIES, RARITY_LOOKS } from "../../../src/features/hatch/rarity";
 import { LevelUp } from "../../../src/features/level-up/LevelUp";
 import { PenguinEvolution } from "../../../src/features/level-up/PenguinEvolution";
+import { UpdateRequired } from "../../../src/features/version/UpdateRequired";
+import { UpdateSheet } from "../../../src/features/version/UpdateSheet";
 import { SubpageScreen } from "../../../src/ui/SubpageScreen";
 import { SettingRow } from "../../../src/ui/SettingRow";
 import { colors } from "../../../src/ui/theme";
@@ -44,19 +46,22 @@ export default function LabScreen() {
   const [levelUp, setLevelUp] = useState<LevelSummary>();
   const [evolution, setEvolution] = useState<Evolution>();
   const [party, setParty] = useState<LevelSummary>();
+  const [offeringUpdate, setOfferingUpdate] = useState(false);
+  const [requiringUpdate, setRequiringUpdate] = useState(false);
   const xpBefore = {
     food: useXpBeforeToday(day, "food"),
     water: useXpBeforeToday(day, "water"),
     sleep: useXpBeforeToday(day, "sleep"),
   };
   useEffect(() => {
-    if (!celebrating) return;
+    if (!celebrating && !requiringUpdate) return;
     const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
       setCelebrating(undefined);
+      setRequiringUpdate(false);
       return true;
     });
     return () => subscription.remove();
-  }, [celebrating]);
+  }, [celebrating, requiringUpdate]);
 
   if (!__DEV__) return <Redirect href="/profile" />;
 
@@ -110,6 +115,12 @@ export default function LabScreen() {
             description="Sobe um nível no Início; toque para fechar"
             onPress={startParty}
           />
+          <SettingRow label="Aviso de versão nova" onPress={() => setOfferingUpdate(true)} />
+          <SettingRow
+            label="Versão obrigatória"
+            description="Volte para fechar"
+            onPress={() => setRequiringUpdate(true)}
+          />
           <SettingRow label="Primeiro ovo da conta" onPress={() => void replayHatching()} />
           {RARITIES.map((rarity) => (
             <SettingRow
@@ -120,6 +131,8 @@ export default function LabScreen() {
           ))}
         </View>
       </SubpageScreen>
+      <UpdateSheet open={offeringUpdate} onClose={() => setOfferingUpdate(false)} />
+      {requiringUpdate ? <UpdateRequired /> : null}
       {day && celebrating === "food" ? (
         <FoodVictory day={day} visible xpBefore={xpBefore.food} onLeave={leaveVictory} />
       ) : null}

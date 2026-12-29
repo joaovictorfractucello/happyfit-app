@@ -14,7 +14,7 @@ Só para o Brasil por enquanto. Aberto a outras pessoas, instalado por APK (sem 
 - Peso, abdômen e calorias com gráficos.
 - Termos, política de privacidade, exportar dados e excluir conta.
 
-**Saíram do MVP em 28/12, para lançar antes:** login com Google e GitHub, aviso de peso e creatina (seção 12).
+**Saíram do MVP em 28/12, para lançar antes:** login com Google e GitHub (os botões ficam na tela, com aviso de "em breve"), aviso de peso e creatina (seção 12).
 
 **Depois:** ver a seção 12. **Fora do escopo:** iPhone e login com Apple. O app é só para Android.
 
@@ -149,7 +149,7 @@ Base: o repositório `daily-coffee-store` (`auth.service.ts`, `session.service.t
 - **Google:** login nativo do Android. A API verifica assinatura, emissor, público (`aud`), validade e `email_verified` do token.
   - Conta existente **com e-mail confirmado**: o Google é ligado a ela.
   - Conta existente **sem confirmação**: fica com quem entrou pelo Google e a senha cadastrada é apagada (senão quem cadastrou o e-mail de outra pessoa entraria na conta dela).
-- **Login com Google e GitHub adiado** (28/12): os botões saíram do app. A rota do Google fica na API, recusando tudo enquanto `GOOGLE_CLIENT_IDS` estiver vazio; a do GitHub não foi feita. As regras abaixo e acima valem para quando voltarem.
+- **Login com Google e GitHub adiado** (28/12): os botões continuam na tela de entrada e, ao toque, avisam que ainda está sendo feito. A rota do Google fica na API, recusando tudo enquanto `GOOGLE_CLIENT_IDS` estiver vazio; a do GitHub não foi feita. As regras abaixo e acima valem para quando voltarem.
 - **GitHub** (decidido em 21/12; ADR 010): OAuth com `state` e PKCE; o app recebe o código e a API faz a troca com o segredo, que nunca vai no APK. Só vale o e-mail principal e confirmado do GitHub. Ligação de contas igual à do Google.
 - **Uma conta por pessoa:** cada conta Google ou GitHub liga a uma só conta do app. No Gmail (`gmail.com` e `googlemail.com`), a API ignora pontos e `+...` antes de comparar, no cadastro, no login e no Google. Outros provedores não mudam.
 - **IA só com e-mail confirmado** (o do Google já vem confirmado).
@@ -222,12 +222,12 @@ packages/shared  validações Zod, tipos e contas (metas, níveis)
 
 **Atualizações** (o APK é baixado pelo GitHub Releases)
 
-- **Mudança de tela ou de lógica:** o app baixa sozinho (EAS Update) e aplica na próxima abertura.
-- **Mudança nativa** (permissão ou biblioteca nova): precisa de APK novo. Ao abrir, o app consulta `GET /version` e mostra "há uma versão nova", com o botão de baixar. Quem instala confirma na tela do Android.
+- **Mudança de tela ou de lógica:** o app baixa sozinho (EAS Update) e aplica na próxima abertura. A atualização só chega a APKs da mesma versão do app.
+- **Mudança nativa** (permissão ou biblioteca nova): precisa de APK novo, com a versão do app aumentada. Ao abrir, o app consulta `GET /version` e mostra "há uma versão nova", com o botão de baixar. Quem instala confirma na tela do Android.
 - **Versão que deixou de funcionar com a API:** a tela obriga a atualizar.
 - O APK novo usa a mesma assinatura e instala por cima.
 
-O identificador do app não muda depois de publicado (ver seção 13).
+O identificador do app é `app.happyfit.mobile` e não muda depois de publicado (ADR 013). O endereço do botão de baixar é definido em cada build, para uma versão de loja não apontar para o GitHub.
 
 Deploy automático e CI/CD no GitHub serão definidos depois.
 
@@ -336,6 +336,7 @@ Tudo em JSON. As rotas de `/auth` são abertas (menos sair); as outras exigem se
 
 ## 12. Depois do MVP
 
+- **Play Store** (decidido em 28/12: o lançamento é só por APK): exige conta paga, teste fechado, formulários de dados de saúde e uma página web para pedir a exclusão da conta.
 - **Login com Google e GitHub** (adiado em 28/12): regras na seção 6 e nas ADRs 009 e 010.
 - **Creatina** (saiu em 28/12): onde anotar e se vale XP, a decidir.
 - **Títulos do jogador** (ideia de 28/12): um título próprio da pessoa no Perfil, separado do estágio do pinguim. Mudar de título terá uma tela cheia própria, "O imperador": uma coroa cai na cabeça do pinguim em uma caverna de cristais. Subir de nível, no MVP, usa sempre o foguete.
@@ -380,9 +381,10 @@ Tudo em JSON. As rotas de `/auth` são abertas (menos sair); as outras exigem se
     | Raro | real, azul |
     | Épico | saltador-das-rochas, macaroni |
     | Lendário | africano, olho-amarelo |
-    | Mítico | inkayacu |
+    | Mítico | inkayacu, puffin |
 
   - **Míticos** (decidido em 25/12): só pinguins pré-históricos extintos, de anatomia visivelmente diferente; é a raridade mais alta e a cor dela no app é o **vermelho**. Começa com o **Inkayacu** (Peru, cerca de 36 milhões de anos; bico muito longo, penas cinza e marrom-avermelhadas), que soma uma 13ª espécie às 12 da primeira leva. Filhote e Jovem são interpretação artística: o app não os apresenta como fato.
+  - **Puffin** (decidido em 28/12): o papagaio-do-mar (*Fratercula arctica*) entra como **Mítico por escolha do dono**, como exceção à regra acima: não é pinguim, não é pré-histórico e não está extinto. É a 14ª espécie, o app não o chama de pinguim e os 0,1% do Mítico passam a ser divididos entre ele e o Inkayacu.
 
   - **Animação do ovo por raridade** (decidido em 25/12): no ninho, três toques só racham o ovo, **sem cor**, na altura do polegar; o quarto leva o ovo para o centro, com brilho cinza. No centro, **cada toque sobe uma cor, em ordem e sem pular**, até a raridade sorteada, e há **um toque a mais, em que a cor não sobe**, para a pessoa nunca saber se ainda vai subir. No Mítico não há esse toque: o quinto vira vermelho. São 1 toque no Comum, 2 no Incomum, 3 no Raro, 4 no Épico e 5 no Lendário e no Mítico. Depois o ovo faz o efeito da raridade e abre sozinho (Épico levita com faíscas; Lendário tem feixe de luz e chuva dourada; Mítico tem batidas de coração, tremor e brasas). As rachaduras continuam pretas. A animação já existe no app; no Perfil em desenvolvimento dá para testar cada raridade.
   - **Pinguim repetido** (decidido em 25/12): **o sorteio pode repetir**. Sem repetir, a pessoa teria todas as espécies em poucos ovos e a raridade não valeria nada. **O repetido vira moedas**, e quanto mais raro, mais moedas; **nunca XP nem nível**, porque o nível mede o cuidado da pessoa, não a sorte. O retorno médio por ovo precisa ficar bem abaixo do preço de um ovo, para os repetidos não pagarem os ovos sem parar. **A decidir:** o valor de cada raridade.
@@ -399,7 +401,7 @@ Tudo em JSON. As rotas de `/auth` são abertas (menos sair); as outras exigem se
 
 1. **Contato da política:** qual nome e e-mail aparecem na política e nos termos. O remetente está resolvido: um Gmail próprio do app (decidido em 17/12).
 2. **Região dos servidores:** o Neon foi criado em Virgínia (EUA, `us-east-1`); a API na Vercel fica na mesma região.
-3. **Identificador do app** (nome neutro, a escolher): antes de configurar o login do Google.
+3. ~~**Identificador do app**~~: decidido em 28/12: `app.happyfit.mobile` (ADR 013).
 4. **CI/CD:** o que o GitHub roda e como a API e o app são publicados.
 5. ~~**Estágios do pinguim**~~: decidido em 21/12: 1, 5 e 12, sem fases (seção 5).
 6. **Como animar o pinguim:** no MVP, por camadas (decidido em 21/12). Fica em aberto se o Rive substitui depois. Teste de uma hora: separar o Filhote em 5 ou 6 peças com fundo transparente, montar respirar e piscar no Rive e comparar com o vídeo atual. A confirmar: o que o plano grátis do Rive permite exportar.

@@ -46,7 +46,7 @@ export const privacyPolicy = (contact: LegalContact): LegalDocument => ({
       title: "Com quem compartilhamos",
       paragraphs: [
         "Não vendemos dados e não mostramos anúncios.",
-        "Usamos empresas que prestam serviço ao app: Vercel (servidor), Neon (banco de dados) e Google (envio de e-mails e, se você aceitar, IA).",
+        "Usamos empresas que prestam serviço ao app: Vercel (servidor), Neon (banco de dados), Expo (entrega das atualizações do app; recebe dados técnicos do aparelho, sem seu nome, e-mail ou registros) e Google (envio de e-mails e, se você aceitar, IA).",
         "Quando você cria ou troca a senha, conferimos se ela já apareceu em vazamentos no serviço Have I Been Pwned. Só um pedaço de um código da senha é enviado, nunca a senha.",
       ],
     },

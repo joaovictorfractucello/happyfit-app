@@ -2,13 +2,18 @@
   "expo": {
     "name": "HappyFit",
     "slug": "happyfit",
+    "owner": "joaovictorfractucello",
     "scheme": "happyfit",
-    "version": "0.1.0",
+    "version": "1.0.0",
+    "runtimeVersion": { "policy": "appVersion" },
+    "updates": { "url": "https://u.expo.dev/a6b3d26a-310e-4508-bcc8-68dec8989d50" },
+    "extra": { "eas": { "projectId": "a6b3d26a-310e-4508-bcc8-68dec8989d50" } },
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#061B29",
     "android": {
+      "package": "app.happyfit.mobile",
       "adaptiveIcon": {
         "backgroundColor": "#0B1620",
         "foregroundImage": "./assets/android-icon-foreground.png",

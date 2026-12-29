@@ -9,7 +9,7 @@
 | Tema | Decisão |
 |---|---|
 | Ordem | privacidade e Perfil antes da Evolução; APK por último |
-| Saiu do MVP | login com Google e GitHub, aviso de peso e creatina |
+| Saiu do MVP | login com Google e GitHub (botões na tela, "em breve"), aviso de peso e creatina |
 | Perfil | paisagem do Início no topo, avatar redondo, nome e "Nível N"; três linhas que abrem subpáginas |
 | "Jovem" no Perfil | não aparece: é o estágio do pinguim, não da pessoa |
 
