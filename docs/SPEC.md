@@ -3,7 +3,7 @@
 App Android para registrar comida, água e rotina, acompanhar peso e abdômen e evoluir um pinguim.
 Só para o Brasil por enquanto. Aberto a outras pessoas, instalado por APK (sem Play Store), a custo zero.
 
-> **Aprovado em 16/12/2026, revisado no mesmo dia.** A API da etapa 1 está programada e testada no PC (ver `docs/etapas/01-banco-contas-api.md`); o app ainda não. Pendências na seção 13. O artifact HappyFit segue em uso para testar ideias.
+> **Aprovado em 16/12/2026, revisado no mesmo dia.** **No ar desde 28/12/2026:** API em produção e APK 1.0.0 nos Releases do GitHub (ver `docs/etapas/`). Pendências na seção 13. O artifact HappyFit segue em uso para testar ideias.
 
 ## 1. O que entra no MVP
 
@@ -115,7 +115,7 @@ Quem pular usa metas genéricas (2000 kcal, 100 g de proteína, 250 g de carboid
 
 Os três estágios usam o mesmo azul gelo (`#B8D8F0`) no anel e no nível (decidido em 26/12).
 
-- O pinguim fica "completo" no nível 20: cerca de 1 mês com dias perfeitos, ou 6 semanas no ritmo real. Depois do 20 o número continua subindo e o pinguim segue Adulto.
+- Não há nível máximo. Depois do 12 o número continua subindo e o pinguim segue Adulto.
 - Níveis de corte, cores e **sem "fases"** dentro do estágio: decididos em 21/12. O anel mostra só o progresso até o próximo nível.
 - O catálogo de outras espécies fica para depois do MVP (seção 12).
 - **Tamanho entre estágios, em todas as espécies** (28/12): a cabeça nunca encolhe quando o pinguim cresce. Quando dois estágios aparecem na mesma cena, o filhote tem 60% da altura do jovem, e o adulto, 125% (`GROWTH`, em `penguin-stages.ts`).

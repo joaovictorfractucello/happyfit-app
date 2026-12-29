@@ -200,7 +200,7 @@ export default function HatchScreen() {
             ) : leftNest ? null : (
               <Animated.View key="egg" exiting={FadeOut.duration(200)} style={styles.titles}>
                 <Text style={styles.headline}>Seu ovo chegou!</Text>
-                <Text style={styles.lead}>Algo se mexe aí dentro. Toque no ovo para chocar.</Text>
+                <Text style={styles.lead}>Algo se mexe aí dentro.</Text>
               </Animated.View>
             )}
           </View>
@@ -274,11 +274,11 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   lead: {
-    fontFamily: fonts.regular,
-    fontSize: 16,
+    fontFamily: fonts.semiBold,
+    fontSize: 17,
     lineHeight: 24,
     textAlign: "center",
-    color: colors.textMuted,
+    color: colors.text,
   },
   bottom: { minHeight: 96, justifyContent: "center", paddingBottom: spacing.lg },
   action: { alignSelf: "stretch" },
