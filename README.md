@@ -4,6 +4,12 @@ App Android para registrar comida, água e sono e evoluir um pinguim. Cada meta 
 
 Projeto de portfólio, tratado como produto real. Só para o Brasil por enquanto.
 
+## Por que eu criei
+
+Por causa dos treinos, eu precisava controlar a alimentação, a água e o sono. Comecei com um artifact simples feito com o Claude, só para mim, e a partir dele desenvolvi este aplicativo.
+
+Resolveu o meu problema: passei a me alimentar melhor, a dormir melhor e a treinar melhor.
+
 ## Baixar
 
 **[Baixar o APK da versão mais recente](https://github.com/joaovictorfractucello/happyfit-app/releases/latest)** (Android 7 ou mais novo, cerca de 65 MB).
