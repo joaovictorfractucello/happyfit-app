@@ -12,7 +12,7 @@ Resolveu o meu problema: passei a me alimentar melhor, a dormir melhor e a trein
 
 ## Baixar
 
-**[Baixar o APK da versão mais recente](https://github.com/joaovictorfractucello/happyfit-app/releases/latest)** (Android 7 ou mais novo, cerca de 65 MB).
+**[Baixar o APK da versão mais recente](https://github.com/joaovictorfractucello/happyfit-app/releases/latest/download/happyfit.apk)** (Android 7 ou mais novo, cerca de 65 MB). Novidades de cada versão em [Releases](https://github.com/joaovictorfractucello/happyfit-app/releases).
 
 O app ainda não está na Play Store: o Android pede para permitir a instalação dessa fonte, e o Play Protect pode mostrar um aviso.
 
