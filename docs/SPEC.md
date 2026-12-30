@@ -35,6 +35,8 @@ Sem confirmar o e-mail e sem o consentimento, o app não abre. As metas podem se
 
 **Telas principais** (decidido em 26/12: cinco abas, do mais usado para o menos usado, com a câmera no meio)
 
+A barra de baixo (29/12) é um bloco de gelo com neve, com ícones coloridos e o nome de cada aba. Os cinco botões têm o mesmo tamanho: a aba aberta fica afundada e azul-clara, as outras em relevo.
+
 | Tela | O que tem |
 |---|---|
 | **Início** | Cabeçalho com avatar, sequência, moedas, data e saudação; anel de nível com pinguim e estágio; calorias em número grande com barra; os três pilares; macros; refeições do dia; só mostra, sem anotar água, creatina ou sono |
