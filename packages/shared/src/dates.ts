@@ -29,6 +29,25 @@ export function todayInReferenceZone(now: Date = new Date()): string {
   }).format(now);
 }
 
+export type Clock = { date: string; minutes: number };
+
+export function referenceClock(now: Date = new Date()): Clock {
+  const [hours = 0, minutes = 0] = new Intl.DateTimeFormat("en-GB", {
+    timeZone: REFERENCE_TIME_ZONE,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  })
+    .format(now)
+    .split(":")
+    .map(Number);
+  return { date: todayInReferenceZone(now), minutes: hours * 60 + minutes };
+}
+
+export function hasTimeArrived(date: string, minutes: number, clock: Clock): boolean {
+  return date < clock.date || (date === clock.date && minutes <= clock.minutes);
+}
+
 export function addDays(date: string, days: number): string {
   return new Date(parseDay(date) + days * DAY_MS).toISOString().slice(0, 10);
 }
@@ -65,4 +84,14 @@ export function ageOn(birthDate: string, today: string): number {
   const [year = 0, month = 0, day = 0] = today.split("-").map(Number);
   const hadBirthday = month > birthMonth || (month === birthMonth && day >= birthDay);
   return year - birthYear - (hadBirthday ? 0 : 1);
+}
+
+export function maskTimeOfDay(text: string): string {
+  const digits = text.replace(/\D/g, "").slice(0, 4);
+  return [digits.slice(0, 2), digits.slice(2)].filter(Boolean).join(":");
+}
+
+export function parseTimeOfDay(text: string): number | null {
+  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(text);
+  return match ? Number(match[1]) * 60 + Number(match[2]) : null;
 }

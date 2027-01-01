@@ -29,4 +29,11 @@ export const GOAL_FIELDS: GoalField[] = [
     range: "De 500 a 10.000 ml.",
     format: formatLiters,
   },
+  {
+    key: "sleepGoalHours",
+    label: "Sono",
+    unit: "horas",
+    range: "De 6 a 9 horas.",
+    format: (value) => `${value} horas`,
+  },
 ];

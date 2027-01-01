@@ -17,7 +17,7 @@ import { prisma } from "../../lib/prisma";
 import { logSecurityEvent } from "../../lib/security-log";
 
 const MAX_AGE = 120;
-const GOAL_KEYS = ["kcal", "proteinG", "carbsG", "fatG", "waterMl"] as const;
+const GOAL_KEYS = ["kcal", "proteinG", "carbsG", "fatG", "waterMl", "sleepGoalHours"] as const;
 const BODY_KEYS = ["birthDate", "sex", "heightCm", "weightKg", "activity", "objective"] as const;
 const CONSENT_TYPES: Record<string, ConsentType> = {
   health: "HEALTH",
@@ -64,7 +64,11 @@ export async function withdrawAiConsent(userId: string, ip: string) {
 export async function suggestGoals(user: User, input: ProfileInput, ip: string, now = new Date()) {
   const { birthDate, ...body } = input;
   const age = await assertAdultAndValid(user, birthDate, ip, now);
-  return calculateGoals({ ...body, age });
+  const profile = await prisma.profile.findUnique({ where: { userId: user.id } });
+  return {
+    ...calculateGoals({ ...body, age }),
+    sleepGoalHours: profile?.sleepGoalHours ?? GENERIC_GOALS.sleepGoalHours,
+  };
 }
 
 export async function updateProfile(
@@ -92,6 +96,7 @@ export async function updateProfile(
         carbsG: existing.carbsG,
         fatG: existing.fatG,
         waterMl: existing.waterMl,
+        sleepGoalHours: existing.sleepGoalHours,
       }
     : GENERIC_GOALS;
 
@@ -104,6 +109,7 @@ export async function updateProfile(
       carbsG: input.carbsG ?? goals.carbsG,
       fatG: input.fatG ?? goals.fatG,
       waterMl: input.waterMl ?? goals.waterMl,
+      sleepGoalHours: input.sleepGoalHours ?? goals.sleepGoalHours,
     };
   } else if (
     changedBody &&
@@ -115,14 +121,17 @@ export async function updateProfile(
     merged.objective
   ) {
     const age = ageOn(merged.birthDate, todayInReferenceZone(now));
-    goals = calculateGoals({
-      sex: merged.sex,
-      heightCm: merged.heightCm,
-      weightKg: merged.weightKg,
-      activity: merged.activity,
-      objective: merged.objective,
-      age,
-    });
+    goals = {
+      ...goals,
+      ...calculateGoals({
+        sex: merged.sex,
+        heightCm: merged.heightCm,
+        weightKg: merged.weightKg,
+        activity: merged.activity,
+        objective: merged.objective,
+        age,
+      }),
+    };
   }
 
   const data = { ...merged, ...goals };

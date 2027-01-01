@@ -10,9 +10,15 @@ import {
   xpToReachLevel,
 } from "./levels";
 
-const goals = { kcalGoal: 2000, proteinGoal: 100, waterGoal: 2000 };
+const goals = { kcalGoal: 2000, proteinGoal: 100, waterGoal: 2000, sleepGoalHours: 7 };
 
 describe("calculateDayXp", () => {
+  it("follows the person's own sleep goal", () => {
+    const night = { kcal: 0, proteinG: 0, sleepHours: 6, waterMl: 0 };
+    expect(calculateDayXp(night, goals).sleep).toBe(0);
+    expect(calculateDayXp(night, { ...goals, sleepGoalHours: 6 }).sleep).toBe(20);
+  });
+
   it("gives 20 XP per goal, 80 when every goal is reached", () => {
     const xp = calculateDayXp({ kcal: 2000, proteinG: 100, sleepHours: 8, waterMl: 2000 }, goals);
     expect(xp).toEqual({ food: 40, sleep: 20, water: 20 });
@@ -53,7 +59,7 @@ describe("calculateDayXp", () => {
   });
 
   it("gives nothing when goals are zero", () => {
-    const zeroGoals = { kcalGoal: 0, proteinGoal: 0, waterGoal: 0 };
+    const zeroGoals = { kcalGoal: 0, proteinGoal: 0, waterGoal: 0, sleepGoalHours: 7 };
     const xp = calculateDayXp({ kcal: 0, proteinG: 0, sleepHours: null, waterMl: 0 }, zeroGoals);
     expect(xp).toEqual({ food: 0, sleep: 0, water: 0 });
   });

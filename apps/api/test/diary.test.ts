@@ -50,7 +50,10 @@ describe("diary", () => {
   it("computes the hours slept from the bed and wake times", async () => {
     const user = await createUser("a@example.com");
     const send = (body: object) =>
-      request(app).patch(`/days/${today()}`).set("Authorization", user.auth).send(body);
+      request(app)
+        .patch(`/days/${addDays(today(), -1)}`)
+        .set("Authorization", user.auth)
+        .send(body);
 
     const night = await send({ bedMinutes: 23 * 60, wakeMinutes: 6 * 60 + 30 });
     expect(night.body).toMatchObject({ sleepHours: 7.5, bedMinutes: 1380, wakeMinutes: 390 });
@@ -58,6 +61,34 @@ describe("diary", () => {
 
     const typed = await send({ sleepHours: 6 });
     expect(typed.body).toMatchObject({ sleepHours: 6, bedMinutes: null, wakeMinutes: null });
+  });
+
+  it("rejects a wake time that has not arrived", async () => {
+    const user = await createUser("a@example.com");
+    const tomorrow = addDays(today(), 1);
+    const response = await request(app)
+      .patch(`/days/${tomorrow}`)
+      .set("Authorization", user.auth)
+      .send({ bedMinutes: 23 * 60, wakeMinutes: 23 * 60 - 1 });
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe("FUTURE_WAKE_TIME");
+  });
+
+  it("keeps the sleep goal within 6 to 9 hours and applies it to the day", async () => {
+    const user = await createUser("a@example.com");
+    const setGoal = (sleepGoalHours: number) =>
+      request(app).patch("/me/profile").set("Authorization", user.auth).send({ sleepGoalHours });
+
+    expect((await setGoal(5)).status).toBe(400);
+    expect((await setGoal(10)).status).toBe(400);
+    expect((await setGoal(6)).body.goals.sleepGoalHours).toBe(6);
+
+    const day = await request(app)
+      .patch(`/days/${addDays(today(), -1)}`)
+      .set("Authorization", user.auth)
+      .send({ bedMinutes: 0, wakeMinutes: 6 * 60 });
+    expect(day.body.goals.sleepGoalHours).toBe(6);
+    expect(day.body.xp.sleep).toBe(20);
   });
 
   it("rejects incomplete or contradictory sleep times", async () => {

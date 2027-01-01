@@ -1,19 +1,30 @@
 import {
   GENERIC_GOALS,
   calculateDayXp,
+  hasTimeArrived,
   isInDiaryEditWindow,
+  referenceClock,
   sleepHoursBetween,
   type Goals,
   type Period,
 } from "@happyfit/shared";
 import type { z } from "zod";
 import type { updateDaySchema } from "@happyfit/shared";
-import { DateOutOfWindowError } from "../../lib/errors";
+import { DateOutOfWindowError, FutureWakeTimeError } from "../../lib/errors";
 import { prisma } from "../../lib/prisma";
 import { sumMealsByDate } from "../meals/meal-totals";
 import { presentMeal } from "../meals/meal.presenter";
 
 type UpdateDayInput = z.output<typeof updateDaySchema>;
+
+// A phone can be ahead of Brasília (Fernando de Noronha, a fast clock), so the API allows an hour.
+const WAKE_TOLERANCE_MS = 60 * 60_000;
+
+function assertWakeTimeArrived(date: string, wakeMinutes: number | undefined, now: Date) {
+  if (wakeMinutes === undefined) return;
+  const latest = referenceClock(new Date(now.getTime() + WAKE_TOLERANCE_MS));
+  if (!hasTimeArrived(date, wakeMinutes, latest)) throw new FutureWakeTimeError();
+}
 
 export function assertInDiaryWindow(date: string, now: Date) {
   if (!isInDiaryEditWindow(date, now)) throw new DateOutOfWindowError();
@@ -28,12 +39,18 @@ export async function currentGoals(userId: string): Promise<Goals> {
         carbsG: profile.carbsG,
         fatG: profile.fatG,
         waterMl: profile.waterMl,
+        sleepGoalHours: profile.sleepGoalHours,
       }
     : GENERIC_GOALS;
 }
 
 export function goalsSnapshot(goals: Goals) {
-  return { kcalGoal: goals.kcal, proteinGoal: goals.proteinG, waterGoal: goals.waterMl };
+  return {
+    kcalGoal: goals.kcal,
+    proteinGoal: goals.proteinG,
+    waterGoal: goals.waterMl,
+    sleepGoalHours: goals.sleepGoalHours,
+  };
 }
 
 export async function ensureDailyLog(userId: string, date: string) {
@@ -69,11 +86,17 @@ export async function getDay(userId: string, date: string) {
   const waterMl = log?.waterMl ?? 0;
   const sleepHours = log?.sleepHours ?? null;
   const dayGoals = log
-    ? { ...goals, kcal: log.kcalGoal, proteinG: log.proteinGoal, waterMl: log.waterGoal }
+    ? {
+        ...goals,
+        kcal: log.kcalGoal,
+        proteinG: log.proteinGoal,
+        waterMl: log.waterGoal,
+        sleepGoalHours: log.sleepGoalHours,
+      }
     : goals;
   const xp = calculateDayXp(
     { kcal: totals.kcal, proteinG: totals.proteinG, sleepHours, waterMl },
-    { kcalGoal: dayGoals.kcal, proteinGoal: dayGoals.proteinG, waterGoal: dayGoals.waterMl },
+    goalsSnapshot(dayGoals),
   );
 
   return {
@@ -133,6 +156,7 @@ export async function updateDay(
   now = new Date(),
 ) {
   assertInDiaryWindow(date, now);
+  assertWakeTimeArrived(date, input.wakeMinutes, now);
   const goals = await currentGoals(userId);
   const changes = sleepChanges(input);
   await prisma.dailyLog.upsert({

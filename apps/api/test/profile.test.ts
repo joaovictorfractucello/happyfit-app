@@ -28,6 +28,7 @@ describe("profile and goals", () => {
       carbsG: 250,
       fatG: 65,
       waterMl: 2000,
+      sleepGoalHours: 7,
     });
   });
 

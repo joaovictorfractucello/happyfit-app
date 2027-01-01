@@ -8,6 +8,10 @@ import {
   parseDayMonthYear,
   startOfWeek,
   todayInReferenceZone,
+  hasTimeArrived,
+  maskTimeOfDay,
+  parseTimeOfDay,
+  referenceClock,
 } from "./dates";
 
 describe("parseDayMonthYear", () => {
@@ -66,5 +70,39 @@ describe("date arithmetic", () => {
   it("computes age around the birthday", () => {
     expect(ageOn("2000-12-18", "2026-12-17")).toBe(25);
     expect(ageOn("2000-12-17", "2026-12-17")).toBe(26);
+  });
+});
+
+describe("hasTimeArrived", () => {
+  const clock = referenceClock(new Date("2027-01-01T12:26:00Z"));
+
+  it("reads the clock in Brasília", () => {
+    expect(clock).toEqual({ date: "2027-01-01", minutes: 9 * 60 + 26 });
+  });
+
+  it("refuses a time later today or on a later day", () => {
+    expect(hasTimeArrived("2027-01-01", 9 * 60 + 30, clock)).toBe(false);
+    expect(hasTimeArrived("2027-01-02", 0, clock)).toBe(false);
+  });
+
+  it("accepts the current minute and earlier days", () => {
+    expect(hasTimeArrived("2027-01-01", 9 * 60 + 26, clock)).toBe(true);
+    expect(hasTimeArrived("2026-12-31", 23 * 60, clock)).toBe(true);
+  });
+});
+
+describe("typed time of day", () => {
+  it("puts the colon in as the digits arrive", () => {
+    expect(maskTimeOfDay("09")).toBe("09");
+    expect(maskTimeOfDay("092")).toBe("09:2");
+    expect(maskTimeOfDay("09:26")).toBe("09:26");
+  });
+
+  it("reads any minute of the day and refuses what is not a time", () => {
+    expect(parseTimeOfDay("09:26")).toBe(566);
+    expect(parseTimeOfDay("23:59")).toBe(1439);
+    expect(parseTimeOfDay("24:00")).toBeNull();
+    expect(parseTimeOfDay("25:70")).toBeNull();
+    expect(parseTimeOfDay("09:2")).toBeNull();
   });
 });

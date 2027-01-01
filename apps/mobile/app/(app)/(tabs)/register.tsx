@@ -1,6 +1,7 @@
 import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
-import { BackHandler, StyleSheet, View } from "react-native";
+import { BackHandler, StyleSheet, View, type LayoutChangeEvent } from "react-native";
+import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useDay } from "../../../src/features/day/day-api";
 import { useXpBeforeToday } from "../../../src/features/day/GoalReward";
@@ -22,8 +23,9 @@ import { useLevelUp } from "../../../src/features/level-up/useLevelUp";
 import { markMealSaved } from "../../../src/features/meals/meals-saved";
 import { RegisterMeal } from "../../../src/features/meals/RegisterMeal";
 import { tabDockHeight } from "../../../src/ui/TabBar";
-import { spacing } from "../../../src/ui/theme";
+import { colors, spacing } from "../../../src/ui/theme";
 import { useHideTabDock } from "../../../src/ui/useHideTabDock";
+import { useKeyboardHeight } from "../../../src/ui/useKeyboardHeight";
 
 const PILLARS: Record<RegisterMode, VictoryPillar> = {
   meal: "food",
@@ -55,6 +57,19 @@ export default function RegisterScreen() {
   const waterXpBefore = useXpBeforeToday(day, "water");
   const sleepXpBefore = useXpBeforeToday(day, "sleep");
   const switchHidden = Boolean(celebrating) || (mode === "meal" && !mealAllowsSwitch);
+  const typesInPlace = mode === "sleep" && !celebrating;
+  const [restingHeight, setRestingHeight] = useState<number>();
+  const keyboardHeight = useKeyboardHeight();
+  const dockHeight = tabDockHeight(insets);
+  const aboveKeyboard = useAnimatedStyle(() => ({
+    transform: [{ translateY: typesInPlace ? -Math.max(keyboardHeight.value - dockHeight, 0) : 0 }],
+  }));
+
+  // The tab bar leaves while the keyboard is up; the smallest height is the one to keep.
+  function keepRestingHeight({ nativeEvent }: LayoutChangeEvent) {
+    const { height } = nativeEvent.layout;
+    setRestingHeight((current) => Math.min(current ?? height, height));
+  }
 
   const followMeal = useCallback((allowsSwitch: boolean) => {
     setMealAllowsSwitch(allowsSwitch);
@@ -113,57 +128,66 @@ export default function RegisterScreen() {
   }, [requestedMode, router, switchHidden]);
 
   return (
-    <View style={styles.root}>
-      {/* Water stays mounted under the camera so it is already laid out when revealed. */}
-      <View
-        style={[StyleSheet.absoluteFill, mode !== "water" && styles.covered]}
-        pointerEvents={mode === "water" ? "auto" : "none"}
-        importantForAccessibility={mode === "water" ? "auto" : "no-hide-descendants"}
+    <View style={styles.frame} onLayout={keepRestingHeight}>
+      <Animated.View
+        style={[
+          styles.root,
+          typesInPlace && restingHeight ? { flex: 0, height: restingHeight } : null,
+          aboveKeyboard,
+        ]}
       >
-        <RoutineToday
-          date={today}
-          active={mode === "water" && !celebrating}
-          switcher={<RegisterSwitchSpace />}
-        />
-      </View>
-      {mode === "sleep" ? (
-        <View style={StyleSheet.absoluteFill}>
-          <SleepToday date={today} switcher={<RegisterSwitchSpace />} />
+        {/* Water stays mounted under the camera so it is already laid out when revealed. */}
+        <View
+          style={[StyleSheet.absoluteFill, mode !== "water" && styles.covered]}
+          pointerEvents={mode === "water" ? "auto" : "none"}
+          importantForAccessibility={mode === "water" ? "auto" : "no-hide-descendants"}
+        >
+          <RoutineToday
+            date={today}
+            active={mode === "water" && !celebrating}
+            switcher={<RegisterSwitchSpace />}
+          />
         </View>
-      ) : null}
-      {mode === "meal" && celebrating !== "food" ? (
-        <RegisterMeal
-          date={today}
-          switcher={<RegisterSwitchSpace />}
-          onSwitcherAllowed={followMeal}
-          tabDock={{ height: tabDockHeight(insets), onHide: hideTabDock }}
-          onSaved={finishMeal}
-        />
-      ) : null}
-      {day && (celebrating === "food" || (mode === "meal" && victoryPrepared)) ? (
-        <FoodVictory
-          day={day}
-          visible={celebrating === "food"}
-          xpBefore={foodXpBefore}
-          onLeave={leaveVictory}
-        />
-      ) : null}
-      {day && celebrating === "water" ? (
-        <WaterVictory day={day} xpBefore={waterXpBefore} onLeave={leaveVictory} />
-      ) : null}
-      {day && celebrating === "sleep" ? (
-        <SleepVictory day={day} xpBefore={sleepXpBefore} onLeave={leaveVictory} />
-      ) : null}
-      <View
-        style={[styles.switch, { top: insets.top + spacing.md }, switchHidden && styles.hidden]}
-      >
-        <RegisterSwitch mode={mode} onChange={changeMode} />
-      </View>
+        {mode === "sleep" ? (
+          <View style={StyleSheet.absoluteFill}>
+            <SleepToday date={today} switcher={<RegisterSwitchSpace />} />
+          </View>
+        ) : null}
+        {mode === "meal" && celebrating !== "food" ? (
+          <RegisterMeal
+            date={today}
+            switcher={<RegisterSwitchSpace />}
+            onSwitcherAllowed={followMeal}
+            tabDock={{ height: tabDockHeight(insets), onHide: hideTabDock }}
+            onSaved={finishMeal}
+          />
+        ) : null}
+        {day && (celebrating === "food" || (mode === "meal" && victoryPrepared)) ? (
+          <FoodVictory
+            day={day}
+            visible={celebrating === "food"}
+            xpBefore={foodXpBefore}
+            onLeave={leaveVictory}
+          />
+        ) : null}
+        {day && celebrating === "water" ? (
+          <WaterVictory day={day} xpBefore={waterXpBefore} onLeave={leaveVictory} />
+        ) : null}
+        {day && celebrating === "sleep" ? (
+          <SleepVictory day={day} xpBefore={sleepXpBefore} onLeave={leaveVictory} />
+        ) : null}
+        <View
+          style={[styles.switch, { top: insets.top + spacing.md }, switchHidden && styles.hidden]}
+        >
+          <RegisterSwitch mode={mode} onChange={changeMode} />
+        </View>
+      </Animated.View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  frame: { flex: 1, overflow: "hidden", backgroundColor: colors.background },
   root: { flex: 1 },
   switch: { position: "absolute", left: spacing.lg - 4, right: spacing.lg - 4 },
   covered: { opacity: 0 },

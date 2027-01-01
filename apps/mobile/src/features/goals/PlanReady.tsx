@@ -1,4 +1,4 @@
-import { MIN_SLEEP_HOURS, type Goals } from "@happyfit/shared";
+import type { Goals } from "@happyfit/shared";
 import type { ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
@@ -38,7 +38,7 @@ function dailyGoalsOf(goals: Goals): DailyGoal[] {
       icon: "moon",
       color: colors.sleep,
       action: "Dormir",
-      amount: `${MIN_SLEEP_HOURS} horas`,
+      amount: `${goals.sleepGoalHours} horas`,
       detail: "ou mais por noite",
     },
   ];

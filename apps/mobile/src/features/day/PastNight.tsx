@@ -5,11 +5,12 @@ import { StyleSheet, Text, View } from "react-native";
 import { colors, fonts, spacing } from "../../ui/theme";
 import { Glyph } from "../home/HomeIcons";
 import type { Day } from "./day-api";
-import { formatHours } from "./format";
+import { formatHours, formatTimeOfDay } from "./format";
 import { sameTimes, savedTimes, USUAL_TIMES } from "./sleep-times";
 import { PillarButton } from "./PillarButton";
 import type { SleepTimes } from "./SleepDial";
 import { SleepTimeCards } from "./SleepTimeCards";
+import { useHasTimeArrived } from "./today";
 
 type PastNightProps = { day: Day; onRegister: (times: SleepTimes) => void };
 
@@ -18,6 +19,7 @@ export function PastNight({ day, onRegister }: PastNightProps) {
   const saved = savedTimes(day);
   const times = picked ?? saved ?? USUAL_TIMES;
   const registered = sameTimes(saved, times);
+  const woken = useHasTimeArrived(day.date, times.wakeMinutes);
   const hours = picked ? sleepHoursBetween(picked.bedMinutes, picked.wakeMinutes) : day.sleepHours;
 
   function register() {
@@ -37,8 +39,14 @@ export function PastNight({ day, onRegister }: PastNightProps) {
       <SleepTimeCards times={times} onChange={setPicked} />
       <PillarButton
         pillar="sleep"
-        label={registered ? "Noite registrada" : "Registrar noite"}
-        disabled={registered}
+        label={
+          registered
+            ? "Noite registrada"
+            : woken
+              ? "Registrar noite"
+              : `Ainda não são ${formatTimeOfDay(times.wakeMinutes)}`
+        }
+        disabled={registered || !woken}
         onPress={register}
       />
     </View>

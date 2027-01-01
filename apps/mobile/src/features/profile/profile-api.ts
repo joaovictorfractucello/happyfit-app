@@ -30,7 +30,7 @@ export function useUpdateGoals() {
     mutationFn: (goals: Partial<Goals>) => api.patch<Account>("/me/profile", goals),
     onSuccess: (account) => {
       queryClient.setQueryData(accountQueryKey, account);
-      return queryClient.invalidateQueries({ queryKey: ["day"] });
+      void queryClient.invalidateQueries({ queryKey: ["day"] });
     },
   });
 }

@@ -1,6 +1,5 @@
 import {
   KCAL_TOLERANCE,
-  MIN_SLEEP_HOURS,
   PROTEIN_GOAL_SHARE,
   levelFromXp,
   xpToReachLevel,
@@ -49,8 +48,8 @@ function pillarsOf(day: Day, levels?: LevelSummary): Pillar[] {
       note:
         day.sleepHours === null
           ? "Sono não anotado"
-          : `${formatHours(day.sleepHours)} de sono · meta ${MIN_SLEEP_HOURS}h`,
-      todayProgress: share(day.sleepHours ?? 0, MIN_SLEEP_HOURS),
+          : `${formatHours(day.sleepHours)} de sono · meta ${goals.sleepGoalHours}h`,
+      todayProgress: share(day.sleepHours ?? 0, goals.sleepGoalHours),
       pillarXp: levels?.sleepXp ?? 0,
     },
     {

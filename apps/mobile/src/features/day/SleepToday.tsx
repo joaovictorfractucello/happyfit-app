@@ -1,4 +1,4 @@
-import { addDays, MIN_SLEEP_HOURS, sleepHoursBetween } from "@happyfit/shared";
+import { addDays, SLEEP_GOAL_HOURS, sleepHoursBetween } from "@happyfit/shared";
 import * as Haptics from "expo-haptics";
 import { useState, type ReactNode } from "react";
 import {
@@ -13,12 +13,14 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "../../ui/Button";
 import { colors, fonts, spacing } from "../../ui/theme";
 import { describeError } from "../auth/auth-api";
+import { formatTimeOfDay } from "./format";
 import { useDay, useRecordedDays, useUpdateDay, type Day } from "./day-api";
 import { sameTimes, savedTimes, USUAL_TIMES } from "./sleep-times";
 import { PillarButton } from "./PillarButton";
 import { SleepDial, type SleepTimes } from "./SleepDial";
 import { NightSky } from "./SleepScene";
 import { SleepTimeCards } from "./SleepTimeCards";
+import { useHasTimeArrived } from "./today";
 
 const LOOK_BACK_DAYS = 7;
 const LARGEST_DIAL = 320;
@@ -34,11 +36,13 @@ export function SleepToday({ date, switcher }: { date: string; switcher: ReactNo
   const times = picked ?? savedTimes(day.data) ?? lastNight ?? USUAL_TIMES;
   const hours = sleepHoursBetween(times.bedMinutes, times.wakeMinutes);
 
+  const sleepGoal = day.data?.goals.sleepGoalHours ?? SLEEP_GOAL_HOURS.default;
+
   const header = <View style={{ paddingTop: insets.top + spacing.md }}>{switcher}</View>;
 
   return (
     <View style={styles.root}>
-      <NightSky bright={hours >= MIN_SLEEP_HOURS} />
+      <NightSky bright={hours >= sleepGoal} />
       {day.data && !recent.isPending ? (
         <SleepNight
           header={header}
@@ -80,6 +84,7 @@ function SleepNight({ header, date, day, times, hours, onPick }: SleepNightProps
   const [dialRoom, setDialRoom] = useState(0);
 
   const unchanged = sameTimes(savedTimes(day), times);
+  const woken = useHasTimeArrived(date, times.wakeMinutes);
   const dialSize = Math.max(
     Math.min(dialRoom, width - spacing.lg * 2, LARGEST_DIAL),
     SMALLEST_DIAL,
@@ -105,7 +110,7 @@ function SleepNight({ header, date, day, times, hours, onPick }: SleepNightProps
                 size={dialSize}
                 times={times}
                 hours={hours}
-                goalReached={hours >= MIN_SLEEP_HOURS}
+                goalReached={hours >= day.goals.sleepGoalHours}
                 onChange={onPick}
               />
             ) : null}
@@ -118,8 +123,14 @@ function SleepNight({ header, date, day, times, hours, onPick }: SleepNightProps
           ) : null}
           <PillarButton
             pillar="sleep"
-            label={unchanged ? "Noite registrada" : "Registrar noite"}
-            disabled={unchanged}
+            label={
+              unchanged
+                ? "Noite registrada"
+                : woken
+                  ? "Registrar noite"
+                  : `Ainda não são ${formatTimeOfDay(times.wakeMinutes)}`
+            }
+            disabled={unchanged || !woken}
             onPress={register}
           />
         </View>

@@ -10,6 +10,7 @@ import { SleepDialFace } from "./SleepDialFace";
 import { SleepMarker } from "./SleepMarker";
 
 export const SLEEP_STEP_MINUTES = 15;
+const DRAG_STEP_MINUTES = 5;
 const RING = 32;
 const HANDLE = 25;
 const MARKER_SIZE = 28;
@@ -75,7 +76,7 @@ export function SleepDial({ size, times, hours, goalReached, onChange }: SleepDi
     const finger = { x: start.x + dx, y: start.y + dy };
     const minutes = snapMinutes(
       minutesAt(finger, dial.center) + minutesFromFinger,
-      SLEEP_STEP_MINUTES,
+      DRAG_STEP_MINUTES,
     );
     const next = { ...dial.times, [time]: minutes };
     if (minutes === drag.current.sentMinutes || next.bedMinutes === next.wakeMinutes) return;

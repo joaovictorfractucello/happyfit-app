@@ -100,7 +100,12 @@ function applyChanges(day: Day, changes: DayChanges): Day {
       sleepHours: next.sleepHours,
       waterMl: next.waterMl,
     },
-    { kcalGoal: next.goals.kcal, proteinGoal: next.goals.proteinG, waterGoal: next.goals.waterMl },
+    {
+      kcalGoal: next.goals.kcal,
+      proteinGoal: next.goals.proteinG,
+      waterGoal: next.goals.waterMl,
+      sleepGoalHours: next.goals.sleepGoalHours,
+    },
   );
   return { ...next, xp: { ...xp, total: xp.food + xp.sleep + xp.water } };
 }

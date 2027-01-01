@@ -18,7 +18,11 @@ export type Sex = (typeof SEXES)[number];
 export type Activity = (typeof ACTIVITIES)[number];
 export type Objective = (typeof OBJECTIVES)[number];
 
-export type Goals = {
+export const SLEEP_GOAL_HOURS = { min: 6, max: 9, default: 7 } as const;
+
+export type Goals = BodyGoals & { sleepGoalHours: number };
+
+export type BodyGoals = {
   kcal: number;
   proteinG: number;
   carbsG: number;
@@ -32,6 +36,7 @@ export const GENERIC_GOALS: Goals = {
   carbsG: 250,
   fatG: 65,
   waterMl: 2000,
+  sleepGoalHours: SLEEP_GOAL_HOURS.default,
 };
 
 export const profileInputSchema = z.strictObject({
@@ -49,6 +54,7 @@ export const goalsSchema = z.strictObject({
   carbsG: z.number().int().min(0).max(1000),
   fatG: z.number().int().min(0).max(400),
   waterMl: z.number().int().min(500).max(10_000),
+  sleepGoalHours: z.number().int().min(SLEEP_GOAL_HOURS.min).max(SLEEP_GOAL_HOURS.max),
 });
 
 export const updateProfileSchema = z
@@ -58,7 +64,9 @@ export const updateProfileSchema = z
 
 export type ProfileInput = z.infer<typeof profileInputSchema>;
 
-export function calculateGoals(profile: Omit<ProfileInput, "birthDate"> & { age: number }): Goals {
+export function calculateGoals(
+  profile: Omit<ProfileInput, "birthDate"> & { age: number },
+): BodyGoals {
   const baseMetabolicRate =
     10 * profile.weightKg + 6.25 * profile.heightCm - 5 * profile.age + SEX_OFFSET[profile.sex];
   const kcal = Math.round(

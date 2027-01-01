@@ -34,6 +34,7 @@ export async function getAccountView(userId: string) {
           carbsG: profile.carbsG,
           fatG: profile.fatG,
           waterMl: profile.waterMl,
+          sleepGoalHours: profile.sleepGoalHours,
         }
       : GENERIC_GOALS,
     goalsAreGeneric: profile === null,

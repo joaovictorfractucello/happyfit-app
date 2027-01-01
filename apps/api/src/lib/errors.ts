@@ -120,6 +120,12 @@ export class DateOutOfWindowError extends AppError {
   }
 }
 
+export class FutureWakeTimeError extends AppError {
+  constructor() {
+    super("VALIDATION", "FUTURE_WAKE_TIME", "Esse horário de acordar ainda não chegou.");
+  }
+}
+
 export class RateLimitedError extends AppError {
   constructor(readonly retryAfterSeconds: number) {
     super("RATE_LIMITED", "RATE_LIMITED", "Muitas tentativas. Aguarde um pouco e tente de novo.");

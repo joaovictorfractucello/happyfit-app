@@ -1,11 +1,13 @@
 import * as Haptics from "expo-haptics";
-import { StyleSheet, Text, View } from "react-native";
+import { useCallback, useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { StepPressable } from "../../ui/StepPressable";
 import { colors, fonts, radius, spacing } from "../../ui/theme";
 import { Glyph } from "../home/HomeIcons";
 import { formatTimeOfDay } from "./format";
 import { shiftTime, SLEEP_STEP_MINUTES, type SleepTimes } from "./SleepDial";
 import { SleepMarker } from "./SleepMarker";
+import { SleepTimeInput } from "./SleepTimeInput";
 
 const CARDS = [
   { key: "bedMinutes", label: "Deitei" },
@@ -15,8 +17,12 @@ const CARDS = [
 type SleepTimeCardsProps = { times: SleepTimes; onChange: (times: SleepTimes) => void };
 
 export function SleepTimeCards({ times, onChange }: SleepTimeCardsProps) {
-  function step(key: keyof SleepTimes, direction: 1 | -1) {
-    const next = { ...times, [key]: shiftTime(times[key], direction) };
+  const [typing, setTyping] = useState<keyof SleepTimes>();
+
+  const stopTyping = useCallback(() => setTyping(undefined), []);
+
+  function set(key: keyof SleepTimes, minutes: number) {
+    const next = { ...times, [key]: minutes };
     if (next.bedMinutes === next.wakeMinutes) return;
     void Haptics.selectionAsync();
     onChange(next);
@@ -30,14 +36,29 @@ export function SleepTimeCards({ times, onChange }: SleepTimeCardsProps) {
             <SleepMarker time={key} size={30} />
             <Text style={styles.label}>{label}</Text>
           </View>
-          <Text style={styles.time}>{formatTimeOfDay(times[key])}</Text>
+          {typing === key ? (
+            <SleepTimeInput
+              label={label}
+              minutes={times[key]}
+              onTyped={(minutes) => set(key, minutes)}
+              onClose={stopTyping}
+            />
+          ) : (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${label} às ${formatTimeOfDay(times[key])}. Tocar para digitar`}
+              onPress={() => setTyping(key)}
+            >
+              <Text style={styles.time}>{formatTimeOfDay(times[key])}</Text>
+            </Pressable>
+          )}
           <View style={styles.buttons}>
             {([-1, 1] as const).map((direction) => (
               <StepPressable
                 key={direction}
                 accessibilityRole="button"
                 accessibilityLabel={`${label}: ${SLEEP_STEP_MINUTES} minutos ${direction > 0 ? "mais tarde" : "mais cedo"}`}
-                onPress={() => step(key, direction)}
+                onPress={() => set(key, shiftTime(times[key], direction))}
                 stepColor="#1C1440"
                 style={styles.button}
                 faceStyle={styles.buttonFace}
@@ -70,6 +91,8 @@ const styles = StyleSheet.create({
     fontSize: 34,
     color: colors.text,
     fontVariant: ["tabular-nums"],
+    textDecorationLine: "underline",
+    textDecorationColor: "#8274B5",
   },
   buttons: { flexDirection: "row", gap: spacing.sm, alignSelf: "stretch" },
   button: { flex: 1 },

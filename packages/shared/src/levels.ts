@@ -6,7 +6,6 @@ export const MAX_DAILY_XP_BY_PILLAR = {
 } as const;
 export const MAX_DAILY_XP =
   MAX_DAILY_XP_BY_PILLAR.food + MAX_DAILY_XP_BY_PILLAR.sleep + MAX_DAILY_XP_BY_PILLAR.water;
-export const MIN_SLEEP_HOURS = 7;
 export const PROTEIN_GOAL_SHARE = 0.9;
 export const KCAL_TOLERANCE = 0.1;
 
@@ -21,6 +20,7 @@ export type DayGoals = {
   kcalGoal: number;
   proteinGoal: number;
   waterGoal: number;
+  sleepGoalHours: number;
 };
 
 export type DayXp = { food: number; sleep: number; water: number };
@@ -33,7 +33,7 @@ export function calculateDayXp(totals: DayTotals, goals: DayGoals): DayXp {
   const proteinReached =
     goals.proteinGoal > 0 && totals.proteinG >= goals.proteinGoal * PROTEIN_GOAL_SHARE;
   const kcalOnTarget = isKcalOnTarget(totals.kcal, goals.kcalGoal);
-  const sleepReached = (totals.sleepHours ?? 0) >= MIN_SLEEP_HOURS;
+  const sleepReached = (totals.sleepHours ?? 0) >= goals.sleepGoalHours;
   const waterReached = goals.waterGoal > 0 && totals.waterMl >= goals.waterGoal;
   return {
     food: (proteinReached ? XP_PER_GOAL : 0) + (kcalOnTarget ? XP_PER_GOAL : 0),
